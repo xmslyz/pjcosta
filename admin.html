@@ -583,5 +583,9 @@ window.addEventListener('hashchange',fromHash);
 fromHash();
 }
 </script>
+<script>
+/* dentro de la página: «Volver» y «Ver la página» cierran la capa en vez de abrir otra página */
+if(window.parent!==window)document.addEventListener("click",e=>{const a=e.target.closest('a[href^="./"]');if(!a)return;e.preventDefault();const h=a.getAttribute("href").split("#")[1]||"";parent.postMessage({pj:"cerrar",hash:h},"*")},true);
+</script>
 </body>
 </html>
