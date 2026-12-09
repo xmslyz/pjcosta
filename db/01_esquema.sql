@@ -179,3 +179,35 @@ create table pj.formularios (
   atendido_en  timestamptz
 );
 create index formularios_diocesis on pj.formularios (diocesis_id, enviado desc);
+
+-- Grupos de Pastoral Juvenil de cada parroquia ---------------------------------
+-- Una parroquia puede tener varios grupos (confirmación, juvenil, misionero...).
+create table pj.grupos (
+  id           uuid primary key default gen_random_uuid(),
+  parroquia_id uuid not null references pj.parroquias(id) on delete cascade,
+  diocesis_id  text references pj.diocesis(id),       -- se completa desde la parroquia
+  zona_id      uuid references pj.zonas(id),           -- se completa desde la parroquia
+  nombre       text not null,
+  descripcion  text,
+  horario      text,                                   -- "Sábados 16:00"
+  edades       text,                                   -- "15 a 25 años"
+  contacto     jsonb not null default '{}',            -- {"whatsapp":..,"instagram":..}
+  activo       boolean not null default true,
+  creado       timestamptz not null default now(),
+  actualizado  timestamptz not null default now()
+);
+
+-- Solicitudes del equipo a A1/A2 (p. ej. añadir una parroquia nueva) -------------
+create table pj.solicitudes (
+  id           uuid primary key default gen_random_uuid(),
+  tipo         text not null check (tipo in ('nueva_parroquia', 'corregir_datos', 'ayuda', 'otro')),
+  diocesis_id  text references pj.diocesis(id),
+  texto        text not null check (length(texto) between 3 and 2000),
+  datos        jsonb not null default '{}',            -- {"nombre":..,"ciudad":..} para nueva_parroquia
+  estado       text not null default 'pendiente' check (estado in ('pendiente', 'hecha', 'rechazada')),
+  respuesta    text,
+  autor_id     uuid references pj.personas(id),
+  creada       timestamptz not null default now(),
+  respondida_por uuid references pj.personas(id),
+  respondida_en  timestamptz
+);

@@ -342,7 +342,47 @@ select prueba.como('ana@x');
 select prueba.cuenta('un usuario C NO lee formularios', $$select * from pj.formularios$$, 0);
 reset role;
 
--- 10. Superadmin (A1) -------------------------------------------------------------
+-- 10. Parroquias, grupos PJ y solicitudes -----------------------------------------
+select prueba.como('mod.daule@x');
+select prueba.error('B1 NO da de alta parroquias (lo hace A)',
+  $$insert into pj.parroquias (diocesis_id, nombre) values ('daule', 'Parroquia nueva')$$);
+select prueba.error('B1 NO renombra una parroquia',
+  $$update pj.parroquias set nombre = 'Otro nombre' where id = '00000000-0000-0000-0000-0000000000b2'$$);
+select prueba.filas('B1 asigna una parroquia a una zona',
+  $$update pj.parroquias set zona_id = '00000000-0000-0000-0000-0000000000a1' where id = '00000000-0000-0000-0000-0000000000b2'$$, 1);
+select prueba.ok('B1 pide a A una parroquia nueva',
+  $$insert into pj.solicitudes (tipo, diocesis_id, texto, datos)
+    values ('nueva_parroquia', 'daule', 'Falta la parroquia de Pedro Carbo', '{"nombre": "San Pedro", "ciudad": "Pedro Carbo"}')$$);
+select prueba.error('B1 NO envía solicitudes en nombre de otra diócesis',
+  $$insert into pj.solicitudes (tipo, diocesis_id, texto) values ('otro', 'guayaquil', 'hola')$$);
+select prueba.filas('B1 NO responde su propia solicitud', $$update pj.solicitudes set estado = 'hecha'$$, 0);
+select prueba.ok('B1 crea un grupo PJ en una parroquia',
+  $$insert into pj.grupos (parroquia_id, nombre, horario) values ('00000000-0000-0000-0000-0000000000b2', 'Jóvenes Santa Lucía', 'Sábados 16:00')$$);
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.ok('B3 crea un grupo en su parroquia',
+  $$insert into pj.grupos (parroquia_id, nombre) values ('00000000-0000-0000-0000-0000000000b1', 'Grupo de confirmación')$$);
+select prueba.cuenta('el grupo se completa con diócesis y zona',
+  $$select * from pj.grupos where nombre = 'Grupo de confirmación' and diocesis_id = 'daule' and zona_id is not null$$, 1);
+select prueba.error('B3 NO crea grupos en otra parroquia',
+  $$insert into pj.grupos (parroquia_id, nombre) values ('00000000-0000-0000-0000-0000000000b3', 'x')$$);
+select prueba.ok('B3 también puede enviar una solicitud a A',
+  $$insert into pj.solicitudes (tipo, diocesis_id, texto) values ('corregir_datos', 'daule', 'El horario de misa cambió')$$);
+reset role;
+select prueba.como('');
+select prueba.cuenta('el público ve los grupos activos', $$select * from pj.grupos$$, 2);
+select prueba.error('un visitante NO envía solicitudes', $$insert into pj.solicitudes (tipo, diocesis_id, texto) values ('otro', 'daule', 'hola')$$);
+reset role;
+select prueba.como('admin@x');
+select prueba.ok('A2 da de alta la parroquia pedida',
+  $$insert into pj.parroquias (diocesis_id, nombre, ciudad) values ('daule', 'San Pedro', 'Pedro Carbo')$$);
+select prueba.filas('A2 marca la solicitud como hecha',
+  $$update pj.solicitudes set estado = 'hecha', respuesta = 'Añadida', texto = 'cambiado' where tipo = 'nueva_parroquia'$$, 1);
+select prueba.cuenta('la respuesta queda registrada y el texto original no cambia',
+  $$select * from pj.solicitudes where estado = 'hecha' and texto like 'Falta%' and respondida_por = pj.yo()$$, 1);
+reset role;
+
+-- 11. Superadmin (A1) -------------------------------------------------------------
 select prueba.como('super@x');
 select prueba.ok('superadmin crea evento de toda la Costa',
   $$insert into pj.eventos (titulo, inicio) values ('JNJ Babahoyo', now())$$);

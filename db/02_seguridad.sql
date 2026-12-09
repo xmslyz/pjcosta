@@ -166,7 +166,7 @@ language plpgsql security definer set search_path = pj, public as $$
 begin
   if new.parroquia_id is not null then
     select diocesis_id into strict new.diocesis_id from pj.parroquias where id = new.parroquia_id;
-    if tg_table_name = 'eventos' then
+    if tg_table_name in ('eventos', 'grupos') then
       select zona_id into new.zona_id from pj.parroquias where id = new.parroquia_id;
     end if;
   elsif new.zona_id is not null then
@@ -179,21 +179,30 @@ create or replace trigger completar_ambito before insert or update on pj.eventos
   for each row execute function pj.completar_ambito();
 create or replace trigger completar_ambito before insert or update on pj.permisos
   for each row execute function pj.completar_ambito();
+create or replace trigger completar_ambito before insert or update on pj.grupos
+  for each row execute function pj.completar_ambito();
 
 -- Parroquias y zonas: la zona debe ser de la misma diócesis, y solo el admin
 -- de la diócesis (o superadmin) cambia la estructura o el nombre.
 create or replace function pj.proteger_estructura() returns trigger
-language plpgsql security definer set search_path = pj, public as $$
+language plpgsql set search_path = pj, public as $$
 begin
   if tg_table_name = 'parroquias' and new.zona_id is not null
      and (select diocesis_id from pj.zonas where id = new.zona_id) <> new.diocesis_id then
     raise exception 'La zona no pertenece a la diócesis %', new.diocesis_id;
   end if;
-  if tg_op = 'UPDATE' and not (pj.puede_diocesis(old.diocesis_id) and pj.puede_diocesis(new.diocesis_id)) then
-    if new.diocesis_id is distinct from old.diocesis_id
-       or new.nombre is distinct from old.nombre
-       or (tg_table_name = 'parroquias' and (to_jsonb(new) ->> 'zona_id') is distinct from (to_jsonb(old) ->> 'zona_id')) then
-      raise exception 'Solo el administrador de la diócesis puede cambiar nombre o estructura';
+  if tg_op = 'UPDATE' and not pj.es_sistema() then
+    -- nombre y diócesis de una parroquia: solo A1/A2 (las parroquias las da de alta A)
+    if tg_table_name = 'parroquias' and not pj.es_admin()
+       and (new.diocesis_id is distinct from old.diocesis_id or new.nombre is distinct from old.nombre) then
+      raise exception 'El nombre de la parroquia lo cambia A1/A2: envía una solicitud';
+    end if;
+    -- asignar la parroquia a otra zona, o renombrar una zona: B1 de la diócesis
+    if not (pj.puede_diocesis(old.diocesis_id) and pj.puede_diocesis(new.diocesis_id))
+       and (new.diocesis_id is distinct from old.diocesis_id
+            or new.nombre is distinct from old.nombre
+            or (to_jsonb(new) ->> 'zona_id') is distinct from (to_jsonb(old) ->> 'zona_id')) then
+      raise exception 'Solo el moderador diocesano puede cambiar nombre o estructura';
     end if;
   end if;
   return new;
@@ -314,14 +323,15 @@ create policy borrar on pj.zonas for delete using (pj.puede_diocesis(diocesis_id
 
 drop policy if exists leer on pj.parroquias;
 create policy leer on pj.parroquias for select using (true);
+-- Las parroquias las da de alta A1/A2 (los datos oficiales están publicados); B1 pide una nueva con una solicitud
 drop policy if exists crear on pj.parroquias;
-create policy crear on pj.parroquias for insert with check (pj.puede_diocesis(diocesis_id));
+create policy crear on pj.parroquias for insert with check (pj.es_admin());
 drop policy if exists editar on pj.parroquias;
 create policy editar on pj.parroquias for update
   using (pj.puede_diocesis(diocesis_id) or pj.puede_zona(zona_id) or pj.tiene_rol('moderador_parroquial', id::text))
   with check (pj.puede_diocesis(diocesis_id) or pj.puede_zona(zona_id) or pj.tiene_rol('moderador_parroquial', id::text));
 drop policy if exists borrar on pj.parroquias;
-create policy borrar on pj.parroquias for delete using (pj.puede_diocesis(diocesis_id));
+create policy borrar on pj.parroquias for delete using (pj.es_admin());
 
 -- Personas del equipo: invitan A1, A2, B1 y B2; los usuarios (C) se registran con pj.registrarme()
 drop policy if exists leer on pj.personas;
@@ -420,6 +430,56 @@ create policy atender on pj.formularios for update
   using (pj.es_admin() or pj.puede_diocesis(diocesis_id) or pj.puede_parroquia(parroquia_id));
 drop policy if exists borrar on pj.formularios;
 create policy borrar on pj.formularios for delete using (pj.es_admin());
+
+-- Grupos PJ parroquiales -------------------------------------------------------------
+create or replace trigger tocar before update on pj.grupos for each row execute function pj.tocar_actualizado();
+create or replace trigger anotar after insert or update or delete on pj.grupos for each row execute function pj.anotar();
+alter table pj.grupos enable row level security;
+drop policy if exists leer on pj.grupos;
+create policy leer on pj.grupos for select using (activo or pj.puede_parroquia(parroquia_id));
+drop policy if exists crear on pj.grupos;
+create policy crear on pj.grupos for insert with check (pj.puede_parroquia(parroquia_id));
+drop policy if exists editar on pj.grupos;
+create policy editar on pj.grupos for update
+  using (pj.puede_parroquia(parroquia_id)) with check (pj.puede_parroquia(parroquia_id));
+drop policy if exists borrar on pj.grupos;
+create policy borrar on pj.grupos for delete using (pj.puede_diocesis(diocesis_id));
+
+-- Solicitudes a A1/A2 ----------------------------------------------------------------
+-- ¿Tengo algún rango B verificado en esta diócesis?
+create or replace function pj.soy_equipo_de(d text) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select pj.es_admin() or pj.puede_diocesis(d)
+      or exists (select 1 from pj.permisos x where x.persona_id = pj.yo() and x.diocesis_id = d
+                 and pj.tiene_rol(x.rol, case x.rol when 'moderador_zonal' then x.zona_id::text
+                                                    else x.parroquia_id::text end))
+$$;
+
+create or replace function pj.preparar_solicitud() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.autor_id := pj.yo(); new.creada := now(); new.estado := 'pendiente';
+    new.respuesta := null; new.respondida_por := null; new.respondida_en := null;
+  else
+    new.autor_id := old.autor_id; new.creada := old.creada; new.tipo := old.tipo;
+    new.texto := old.texto; new.datos := old.datos; new.diocesis_id := old.diocesis_id;
+    new.respondida_por := pj.yo(); new.respondida_en := now();
+  end if;
+  return new;
+end $$;
+create or replace trigger preparar_solicitud before insert or update on pj.solicitudes
+  for each row execute function pj.preparar_solicitud();
+create or replace trigger anotar after insert or update or delete on pj.solicitudes for each row execute function pj.anotar();
+
+alter table pj.solicitudes enable row level security;
+drop policy if exists enviar on pj.solicitudes;
+create policy enviar on pj.solicitudes for insert with check (pj.soy_equipo_de(diocesis_id));
+drop policy if exists leer on pj.solicitudes;
+create policy leer on pj.solicitudes for select
+  using (autor_id = pj.yo() or pj.es_admin() or pj.puede_diocesis(diocesis_id));
+drop policy if exists responder on pj.solicitudes;
+create policy responder on pj.solicitudes for update using (pj.es_admin()) with check (pj.es_admin());
 
 -- Usuarios (C) -----------------------------------------------------------------
 -- Registro con cédula. Desde 15 años consiente el propio joven; con menos de 15 hace falta
@@ -529,4 +589,6 @@ grant insert, delete on pj.permisos to pj_web;
 grant update on pj.identidades to pj_web;
 grant insert, delete on pj.documentos to pj_web;
 grant insert, update, delete on pj.formularios to pj_web;
+grant insert, update, delete on pj.grupos to pj_web;
+grant insert, update on pj.solicitudes to pj_web;
 grant execute on all functions in schema pj to pj_web;
