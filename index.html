@@ -82,7 +82,8 @@ nav .links a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .mapbox{position:relative;background:var(--tint);border-radius:28px;border:1px solid var(--line);padding:12px}
 .map{display:block;width:100%;height:auto;max-height:820px}
 .map .land{fill:color-mix(in srgb,var(--soft) 18%,var(--bg))}
-.map .dio{cursor:pointer}
+.map .dio{cursor:pointer;outline:none}
+.map .dio:focus-visible .top{transform:translateY(-2px);filter:brightness(1.1)}
 .map .dio .top{transition:transform .2s}
 .map .dio:hover .top{transform:translateY(-2px)}
 
@@ -96,12 +97,9 @@ nav .links a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .map .sea-l{font:600 italic 14px Figtree,sans-serif;fill:var(--sea);stroke:none;letter-spacing:.2em}
 .map .isl{font-size:10px;font-weight:600}
 .map .gal-frame{fill:var(--bg);stroke:var(--edge);stroke-width:2;stroke-dasharray:6 5}
-.keys{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
-.keys button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);font:700 15px Figtree,sans-serif;cursor:pointer}
-.keys button i{width:22px;height:22px;border-radius:50%;border:2px solid #14110f;flex:none}
-.keys button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
 .stk{border:3px solid var(--edge);border-radius:24px;box-shadow:6px 6px 0 var(--edge);background:var(--bg);color:var(--ink)}
 .panel{padding:clamp(20px,3vw,34px)}
+@media(min-width:861px){.mapgrid>div:last-child{position:sticky;top:84px}}
 .panel .kind{display:inline-block;font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;border:2px solid var(--edge)}
 .panel h3{font-size:clamp(34px,4.5vw,50px);margin:10px 0 12px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:16px 0}
@@ -257,7 +255,6 @@ footer .dioc{max-width:44em}
     <div class="mapgrid">
       <div class="mapbox"><svg class="map" id="map" role="group" aria-label="Mapa de las diócesis de la zona Costa de Ecuador"></svg></div>
       <div>
-        <ul class="keys" id="keys" aria-label="Elige una diócesis"></ul>
         <article class="panel stk" id="panel" aria-live="polite"></article>
         <p class="note" style="margin-top:14px">Hexágonos de unos 9 km. Límites según el territorio de cada circunscripción eclesiástica, trazados sobre los cantones del INEC (2015). Son aproximados en las parroquias que comparten varias diócesis.</p>
       </div>
@@ -347,7 +344,7 @@ const mapSVG=(sel,mini,nodim)=>{
     const hs=list.filter(h=>h[2]===i);if(!hs.length)return "";
     const d=byId(id);
     const u=(dy)=>hs.map(h=>`<use href="#${ref}" x="${h[0]}" y="${h[1]+dy}"/>`).join("");
-    return `<g class="dio ${dim(id)} ${sel===id?"on":""}" data-id="${id}"><title>${d.n}</title><g style="fill:color-mix(in srgb,${d.c} 66%,#14110f)">${u(depth)}</g><g class="top" fill="${d.c}">${u(0)}</g><path class="top edge" fill="none" d="${outline(hs,rr)}"/></g>`;
+    return `<g class="dio ${dim(id)} ${sel===id?"on":""}" data-id="${id}"${mini?"":` tabindex="0" role="button" aria-label="${d.n}"`}><title>${d.n}</title><g style="fill:color-mix(in srgb,${d.c} 66%,#14110f)">${u(depth)}</g><g class="top" fill="${d.c}">${u(0)}</g><path class="top edge" fill="none" d="${outline(hs,rr)}"/></g>`;
   }).join("");
   let o=`<defs><polygon id="hx" points="${hexPts(r*.9)}"/><polygon id="hxg" points="${hexPts(MAP.galr*.9)}"/></defs>`;
   o+=`<g class="land">${HEX.filter(h=>h[2]===-1).map(h=>`<use href="#hx" x="${h[0]}" y="${h[1]}"/>`).join("")}</g>`;
@@ -362,17 +359,15 @@ const mapSVG=(sel,mini,nodim)=>{
   }
   return {vb:`0 0 ${W} ${H}`,html:o};
 };
-const map=$("#map"),keys=$("#keys"),pn=$("#panel");
-keys.innerHTML=D.map(d=>`<li><button type="button" aria-pressed="false" data-id="${d.id}"><i style="background:${d.c}"></i>${d.n}</button></li>`).join("");
+const map=$("#map"),pn=$("#panel");
 const pickD=id=>{
   const d=byId(id)||byId("guayaquil");
   const m=mapSVG(d.id,false,true);map.setAttribute("viewBox",m.vb);map.innerHTML=m.html;
-  keys.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===d.id));
   pn.innerHTML=`<span class="kind" style="background:${d.c};color:#14110f">${d.k}</span><h3>${d.n}</h3><p>${d.t}</p><div class="facts"><div><small>Territorio</small><b>${d.p}</b></div><div><small>Extensión aprox.</small><b>${MAP.area[d.id].toLocaleString("es-EC")} km²</b></div><div><small>Sede</small><b>${d.id==="galapagos"?"Puerto Baquerizo Moreno":d.id==="san-jacinto"?"Yaguachi":d.n}</b></div></div><a class="btn" href="#${d.id}">Entrar a la página de ${d.n}</a>`;
   try{localStorage.setItem("pjc-dioc",d.id)}catch(e){}
 };
 map.addEventListener("click",e=>{const p=e.target.closest("[data-id]");if(p)pickD(p.dataset.id)});
-keys.addEventListener("click",e=>{const b=e.target.closest("button");if(b)pickD(b.dataset.id)});
+map.addEventListener("keydown",e=>{const p=e.target.closest("[data-id]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickD(p.dataset.id);map.querySelector(`[data-id="${p.dataset.id}"]`)?.focus()}});
 const fd=$("#fd");
 fd.innerHTML=D.map(d=>`<option value="${d.id}">${d.n}</option>`).join("");
 let saved="guayaquil";try{saved=localStorage.getItem("pjc-dioc")||saved}catch(e){}
