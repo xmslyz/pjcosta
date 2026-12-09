@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pastoral Juvenil Costa</title>
-<meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se consulta el calendario litúrgico del día con su color y un reto, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo visual, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
+<meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se consulta el calendario litúrgico del día con su color y un reto, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo visual (también uno sobrio), se navega con una barra de pestañas, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -224,7 +224,7 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 :root[data-skin=sereno] .scene,:root[data-skin=sereno] .map .dio,:root[data-skin=sereno] .shead,:root[data-skin=sereno] .poster li,:root[data-skin=sereno] .steps li,:root[data-skin=sereno] .vive li,:root[data-skin=sereno] .chipl li,:root[data-skin=sereno] .hxt,:root[data-skin=sereno] .kind{filter:saturate(.5)}
 :root[data-skin=sereno] .stk,:root[data-skin=sereno] .poster li,:root[data-skin=sereno] .steps li,:root[data-skin=sereno] .mini{box-shadow:none;border-width:1.5px}
 :root[data-skin=clasico]{--sky1:light-dark(#ffffff,#111315);--sky2:light-dark(#f1f3f5,#1b1e21);--hink:light-dark(#111111,#ffffff);--coral:light-dark(#1f4fd1,#6d8ff0);--mango:light-dark(#1f4fd1,#9fb5f5);--sea2:light-dark(#16181b,#0b0c0d);--sun:light-dark(#e9edf2,#e9edf2)}
-:root[data-skin=clasico] h1,:root[data-skin=clasico] h2,:root[data-skin=clasico] h3,:root[data-skin=clasico] .logo,:root[data-skin=clasico] .burst b,:root[data-skin=clasico] .steps .n,:root[data-skin=clasico] .next b,:root[data-skin=clasico] .hxt .av{font-family:Figtree,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+:root[data-skin=clasico] h1,:root[data-skin=clasico] h2,:root[data-skin=clasico] h3,:root[data-skin=clasico] .logo,:root[data-skin=clasico] .burst b,:root[data-skin=clasico] .steps .n,:root[data-skin=clasico] .next b,:root[data-skin=clasico] .hxt .av,:root[data-skin=clasico] footer b{font-family:Figtree,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
 :root[data-skin=clasico] .scene,:root[data-skin=clasico] .map .dio,:root[data-skin=clasico] .shead,:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .vive li,:root[data-skin=clasico] .chipl li,:root[data-skin=clasico] .hxt,:root[data-skin=clasico] .kind{filter:saturate(.22)}
 :root[data-skin=clasico] .stk,:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .mini,:root[data-skin=clasico] .back{box-shadow:none;border-width:1px;border-radius:12px}
 :root[data-skin=clasico] .poster li{border-radius:12px}
@@ -257,10 +257,56 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 .week button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
 @media(max-width:860px){.mana{grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:start}.page{transform:rotate(-2deg);border-width:2px;border-radius:14px;box-shadow:3px 3px 0 var(--edge)}.page .top{font-size:11px;padding:6px 4px 10px}.page .top::after{top:24px;height:7px;background-size:12px 7px;background-image:radial-gradient(circle at 6px 0,var(--bg) 4px,transparent 4.5px)}.page .day{font-size:44px;padding:8px 0 0}.page .mon{font-size:12px;padding-bottom:8px}.page .lit{display:none}.mtxt blockquote{font-size:22px}}
 @media(max-width:420px){.week{gap:3px;grid-template-columns:22px repeat(7,minmax(0,1fr)) 22px}.week button{font-size:11px;min-height:56px}.week button b{font-size:18px}}
+
+/* navegación tipo app */
+.topnav .links a[aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.tabbar{display:none}
+@media(max-width:760px){
+.topnav .links{display:none}
+.tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;background:var(--bg);border-top:2px solid var(--edge);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabbar a{display:grid;justify-items:center;gap:2px;min-height:50px;padding:4px 0;text-decoration:none;color:var(--soft);font:700 13px/1.1 Figtree,sans-serif;border-radius:14px}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tabbar a[aria-current=page]{color:var(--ink);background:var(--tint)}
+.tabbar a[aria-current=page] svg{stroke:var(--coral)}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+}
+/* modo serio: otro aspecto, no solo color */
+:root[data-skin=clasico] .scene{display:none}
+:root[data-skin=clasico] .htop{padding-bottom:clamp(28px,4vw,48px);align-items:start}
+:root[data-skin=clasico] .hero h1{font-size:clamp(38px,5vw,56px)}
+:root[data-skin=clasico] .nexts{gap:0}
+:root[data-skin=clasico] .next{background:transparent;border:0;border-left:3px solid var(--coral);border-radius:0;padding:6px 16px;margin-bottom:12px}
+:root[data-skin=clasico] .sea,:root[data-skin=clasico] .coral{background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
+:root[data-skin=clasico] .pill h3{color:var(--ink)}
+:root[data-skin=clasico] .pill p,:root[data-skin=clasico] .intro p{color:var(--soft)}
+:root[data-skin=clasico] .pill svg{display:none}
+:root[data-skin=clasico] .chip{border-color:var(--line);color:var(--ink)}
+:root[data-skin=clasico] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:root[data-skin=clasico] .res{border:1px solid var(--line);border-radius:8px}
+:root[data-skin=clasico] .poster{gap:0;border-top:2px solid var(--ink)}
+:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .poster li:nth-child(even){background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink);grid-template-columns:110px minmax(0,1fr) auto;padding:16px 0}
+:root[data-skin=clasico] .poster li:nth-child(even) .burst,:root[data-skin=clasico] .poster li:nth-child(even) .pt,:root[data-skin=clasico] .poster li:nth-child(even) .tag{order:0;text-align:left}
+:root[data-skin=clasico] .burst{width:auto;height:auto;place-items:start;text-align:left;color:var(--soft)}
+:root[data-skin=clasico] .burst svg{display:none}
+:root[data-skin=clasico] .burst span{padding:0}
+:root[data-skin=clasico] .burst b{color:var(--ink);font-size:24px}
+:root[data-skin=clasico] .pt h3{font-size:20px}
+:root[data-skin=clasico] .tag{border-width:1px}
+:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .steps li:nth-child(even){background:transparent!important;margin-left:0;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);width:100%;padding:14px 0}
+:root[data-skin=clasico] .steps .n{width:40px;height:40px;font-size:18px;background:var(--ink);color:var(--bg)}
+:root[data-skin=clasico] .vive li,:root[data-skin=clasico] .chipl li{background:transparent!important;color:var(--ink)!important;border-width:1px;border-radius:8px}
+:root[data-skin=clasico] .vive li svg{display:none}
+:root[data-skin=clasico] .reto{background:transparent!important;border:0;border-left:3px solid var(--coral);border-radius:0;color:var(--ink)}
+:root[data-skin=clasico] .page{transform:none;box-shadow:none;border-width:1px;border-radius:10px}
+:root[data-skin=clasico] .shead{border-bottom:1px solid var(--line)}
+:root[data-skin=clasico] .shead h1{font-size:clamp(40px,6vw,64px)}
+:root[data-skin=clasico] .seg button,:root[data-skin=clasico] .btn,:root[data-skin=clasico] .back{border-radius:8px}
+:root[data-skin=clasico] .hxt::before{display:none}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#mana">Maná</a><a href="#ruta">Mapa</a><a href="#encaja">¿Dónde encajas?</a><a href="#agenda">Agenda</a><a href="#redes">Redes</a><a href="#unete">Únete</a></div><button class="skinbtn" id="skinbtn" type="button">Tu estilo</button></div></nav>
+<nav class="topnav"><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#inicio" data-tab="inicio">Inicio</a><a href="#mana" data-tab="mana">Hoy</a><a href="#ruta" data-tab="ruta">Mapa</a><a href="#agenda" data-tab="agenda">Agenda</a><a href="#redes" data-tab="redes">Redes</a><a href="#unete" data-tab="unete">Únete</a></div><button class="skinbtn" id="skinbtn" type="button">Tu estilo</button></div></nav>
+<nav class="tabbar" aria-label="Secciones"><a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></a><a href="#mana" data-tab="mana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Hoy</span></a><a href="#ruta" data-tab="ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span>Mapa</span></a><a href="#agenda" data-tab="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Agenda</span></a><a href="#redes" data-tab="redes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M9.6 10.6l4.8-3M9.6 13.4l4.8 3"/></svg><span>Redes</span></a><a href="#unete" data-tab="unete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Únete</span></a></nav>
 
 <header class="hero home" id="inicio">
   <div class="htop">
@@ -433,7 +479,7 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
     <div class="skins">
       <label><input type="radio" name="sk" value="fiesta"><span><span class="sw"><i style="background:#ffcf7a"></i><i style="background:#f2552c"></i><i style="background:#00707a"></i><i style="background:#ff6fae"></i></span>Fiesta<small>Colores de playa y afiche</small></span></label>
       <label><input type="radio" name="sk" value="sereno"><span><span class="sw"><i style="background:#e8efec"></i><i style="background:#b8664f"></i><i style="background:#33524f"></i><i style="background:#cfae62"></i></span>Sereno<small>Tonos suaves, sin sombras</small></span></label>
-      <label><input type="radio" name="sk" value="clasico"><span><span class="sw"><i style="background:#ffffff"></i><i style="background:#111111"></i><i style="background:#1f4fd1"></i><i style="background:#d5d9de"></i></span>Clásico<small>Sobrio, blanco y negro</small></span></label>
+      <label><input type="radio" name="sk" value="clasico"><span><span class="sw"><i style="background:#ffffff"></i><i style="background:#111111"></i><i style="background:#1f4fd1"></i><i style="background:#d5d9de"></i></span>Serio<small>Para jóvenes mayores: sobrio, sin dibujos ni etiquetas</small></span></label>
       <label><input type="radio" name="sk" value="noche"><span><span class="sw"><i style="background:#0b1d3a"></i><i style="background:#061a1f"></i><i style="background:#ff7a52"></i><i style="background:#ffc94d"></i></span>Noche<small>Fondo oscuro</small></span></label>
     </div>
     <div class="row">
@@ -530,11 +576,21 @@ const showSub=id=>{
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li style="background:${i%2?"#fff":d.c}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join("");
   fd.value=d.id;
 };
-const HOME=["inicio","mana","vive","ruta","redes","encaja","agenda"];
+const TABS={inicio:["inicio","vive","encaja"],mana:["mana"],ruta:["ruta"],agenda:["agenda"],redes:["redes"],unete:["unete"]};
+const ALL=Object.values(TABS).flat();
 const route=()=>{
   const h=location.hash.slice(1);
-  if(byId(h)){showSub(h);document.body.classList.add("sub-on");scrollTo(0,0)}
-  else if(HOME.includes(h)||h===""){if(document.body.classList.contains("sub-on")){document.body.classList.remove("sub-on");const el=document.getElementById(h||"inicio");if(el)el.scrollIntoView()}}
+  let tab;
+  if(byId(h)){showSub(h);document.body.classList.add("sub-on");tab="ruta";ALL.forEach(id=>{document.getElementById(id).hidden=true});scrollTo(0,0)}
+  else{
+    document.body.classList.remove("sub-on");
+    tab=Object.keys(TABS).find(t=>TABS[t].includes(h))||"inicio";
+    ALL.forEach(id=>{document.getElementById(id).hidden=!TABS[tab].includes(id)});
+    const el=document.getElementById(h);
+    if(el&&h!==TABS[tab][0])el.scrollIntoView();else scrollTo(0,0);
+    if(tab==="redes"&&window.__dc)window.__dc();
+  }
+  document.querySelectorAll("nav [data-tab]").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 };
 route();addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const a=e.target.closest("[data-join]");if(a)fd.value=a.dataset.join});
@@ -631,7 +687,7 @@ $("#snet").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("#slvl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fL=b.dataset.l;$("#slvl").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawComb()});
 $("#sdio").addEventListener("change",e=>{fD=e.target.value;drawComb()});
 comb.addEventListener("click",e=>{const b=e.target.closest(".hxt");if(b)showDet(+b.dataset.i)});
-let lastW=0;const roC=new ResizeObserver(()=>{const w=comb.clientWidth;if(w!==lastW){lastW=w;requestAnimationFrame(drawComb)}});roC.observe(comb);
+window.__dc=()=>requestAnimationFrame(drawComb);let lastW=0;const roC=new ResizeObserver(()=>{const w=comb.clientWidth;if(w!==lastW){lastW=w;requestAnimationFrame(drawComb)}});roC.observe(comb);
 
 /* maná: calendario litúrgico (datos LitCal de la Diócesis de Daule, data/calendario/daule-AAAA.js) */
 const GRADO={solemnity:"Solemnidad",feast:"Fiesta",memorial:"Memoria",triduum:"Triduo pascual",sunday:"Domingo",commemoration:"Conmemoración",ash:"Miércoles de Ceniza",feria:"Feria"};
