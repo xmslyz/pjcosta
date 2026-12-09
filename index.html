@@ -1075,7 +1075,7 @@ const sel2=()=>[...W.querySelectorAll("input:checked")].map(x=>x.value);
 const aprueba=v=>rol==="C"?"B3":v.some(r=>ri(r)<ri(rol))?R[ri(rol)-1][0]:null;
 const prev=()=>{const v=sel2(),ap=aprueba(v);
   $("#ffok").disabled=!v.length;
-  $("#ffprev").textContent=!v.length?"Marca al menos un grupo.":(ap?`Propuesta: la revisan los ${RN[ap]} antes de publicarse. `:"")+(!v.includes(rol)&&rol!=="C"?"Tu propio nivel no lo verá; tú sí, como autor. ":"")+`Lo verán: ${quien(v)}.`;
+  $("#ffprev").textContent=!v.length?"Marca al menos un grupo.":(ap?`Propuesta: la revisan los ${RN[ap]} antes de publicarse. `:"")+(!v.includes(rol)&&rol!=="C"?"Tu propio nivel no lo verá; tú sí, como autor. ":"");$("#ffprev").hidden=!$("#ffprev").textContent;
   $("#ffok").textContent=ap?"Enviar propuesta":"Publicar"};
 W.addEventListener("change",prev);
 $("#fupbox").addEventListener("click",e=>{if(!e.target.closest("#fup"))return;const i=ri(rol);
