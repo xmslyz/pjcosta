@@ -308,3 +308,43 @@ create table pj.materiales (
     or (parroquia_id is null and zona_id is null))
 );
 create index materiales_etiquetas on pj.materiales using gin (etiquetas);
+
+-- Mensajes internos ---------------------------------------------------------------
+-- Se escribe a un EQUIPO (moderadores de una parroquia, zona, diócesis o la administración),
+-- nunca a una persona. Como mucho dos niveles hacia arriba:
+--   joven (C) → su parroquia (B3) o su zona (B2); parroquial (B3) → zona (B2) o diócesis (B1);
+--   zonal (B2) → diócesis (B1) o administración (A); diocesano (B1) → administración (A).
+-- Nadie inicia una conversación con un joven: los moderadores solo responden en la suya,
+-- y lo ve todo el equipo destinatario y los niveles superiores. No se borra ni se edita.
+create table pj.conversaciones (
+  id           uuid primary key default gen_random_uuid(),
+  asunto       text not null check (length(asunto) between 3 and 120),
+  para         text not null check (para in ('B3', 'B2', 'B1', 'A')),  -- equipo destinatario
+  diocesis_id  text references pj.diocesis(id),
+  zona_id      uuid references pj.zonas(id),
+  parroquia_id uuid references pj.parroquias(id),
+  constraint ambito_del_equipo check (
+       (para = 'B3' and parroquia_id is not null)
+    or (para = 'B2' and zona_id is not null and parroquia_id is null)
+    or (para = 'B1' and diocesis_id is not null and zona_id is null and parroquia_id is null)
+    or (para = 'A'  and diocesis_id is null and zona_id is null and parroquia_id is null)),
+  de_joven     boolean not null default false,   -- la inició un joven (C): nunca es privada
+  de_menor     boolean not null default false,   -- y es menor de 18
+  firma        text,                             -- "Parroquia San José" o nombre del moderador
+  estado       text not null default 'abierta' check (estado in ('abierta', 'cerrada')),
+  autor_id     uuid references pj.personas(id),
+  creada       timestamptz not null default now(),
+  actualizado  timestamptz not null default now()
+);
+create index conversaciones_equipo on pj.conversaciones (para, diocesis_id, zona_id, parroquia_id);
+
+create table pj.mensajes (
+  id              uuid primary key default gen_random_uuid(),
+  conversacion_id uuid not null references pj.conversaciones(id),
+  texto           text not null check (length(texto) between 1 and 2000),
+  autor_id        uuid references pj.personas(id),
+  autor_nombre    text,      -- nombre visible al escribir (los jóvenes: solo el nombre de pila)
+  creado          timestamptz not null default now()
+);
+create index mensajes_conv on pj.mensajes (conversacion_id, creado);
+

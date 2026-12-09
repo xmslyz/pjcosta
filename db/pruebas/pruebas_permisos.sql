@@ -604,5 +604,73 @@ select prueba.filas('B1 quita el botón y deja solo el aviso', $$update pj.dioce
 select prueba.filas('B1 NO pone aviso en otra diócesis', $$update pj.diocesis set aviso = 'x' where id = 'guayaquil'$$, 0);
 reset role;
 
+-- 14. Mensajes internos (máximo dos niveles hacia arriba) ---------------------------
+-- un joven menor de edad (16) verificado de San José
+insert into pj.personas (email, diocesis_id, parroquia_id) values ('dani@x', 'daule', '00000000-0000-0000-0000-0000000000b1');
+insert into pj.identidades (persona_id, cedula, nombres, apellidos, fecha_nacimiento, acepto_version, verificada_en)
+select id, '0911111110', 'Dani', 'Menor', (current_date - interval '16 years')::date, 'v1', now() from pj.personas where email = 'dani@x';
+
+select prueba.como('dani@x');
+select prueba.ok('un joven escribe a los moderadores de su parroquia',
+  $$insert into pj.conversaciones (asunto, para, parroquia_id) values ('Quiero ayudar en la misa', 'B3', '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.ok('y escribe al equipo de su zona',
+  $$insert into pj.conversaciones (asunto, para, zona_id) values ('Encuentro zonal', 'B2', '00000000-0000-0000-0000-0000000000a1')$$);
+select prueba.error('un joven NO escribe a la diócesis (tres niveles)',
+  $$insert into pj.conversaciones (asunto, para, diocesis_id) values ('Hola obispo', 'B1', 'daule')$$);
+select prueba.error('un joven NO escribe a otra parroquia',
+  $$insert into pj.conversaciones (asunto, para, parroquia_id) values ('Hola', 'B3', '00000000-0000-0000-0000-0000000000b2')$$);
+select prueba.error('un joven NO escribe a otra zona',
+  $$insert into pj.conversaciones (asunto, para, zona_id) values ('Hola', 'B2', '00000000-0000-0000-0000-0000000000a2')$$);
+select prueba.cuenta('queda marcada como de un joven menor, firmada sin apellido',
+  $$select * from pj.conversaciones where asunto like 'Quiero%' and de_joven and de_menor and firma = 'Joven de Parroquia San José'$$, 1);
+select prueba.ok('el joven escribe el primer mensaje',
+  $$insert into pj.mensajes (conversacion_id, texto) select id, 'Puedo leer las lecturas' from pj.conversaciones where asunto like 'Quiero%'$$);
+select prueba.cuenta('su nombre sale sin apellido', $$select * from pj.mensajes where autor_nombre = 'Dani'$$, 1);
+select prueba.error('el joven NO edita su mensaje', $$update pj.mensajes set texto = 'x'$$);
+select prueba.filas('el joven NO cierra la conversación', $$update pj.conversaciones set estado = 'cerrada' where asunto like 'Quiero%'$$, 0);
+reset role;
+select prueba.como('carla@x');
+select prueba.cuenta('otra joven de la misma parroquia NO la ve', $$select * from pj.conversaciones$$, 0);
+select prueba.cuenta('ni sus mensajes', $$select * from pj.mensajes$$, 0);
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.cuenta('el equipo de la parroquia la ve', $$select * from pj.conversaciones where asunto like 'Quiero%'$$, 1);
+select prueba.ok('el moderador parroquial responde dentro de la conversación',
+  $$insert into pj.mensajes (conversacion_id, texto) select id, '¡Claro! Te esperamos el domingo' from pj.conversaciones where asunto like 'Quiero%'$$);
+select prueba.error('el moderador NO cambia el asunto', $$update pj.conversaciones set asunto = 'otro' where asunto like 'Quiero%'$$);
+select prueba.ok('B3 escribe a su zona', $$insert into pj.conversaciones (asunto, para, zona_id) values ('Necesitamos ayuda con el retiro', 'B2', '00000000-0000-0000-0000-0000000000a1')$$);
+select prueba.ok('B3 escribe a su diócesis (dos niveles)', $$insert into pj.conversaciones (asunto, para, diocesis_id) values ('Propuesta para la diócesis', 'B1', 'daule')$$);
+select prueba.error('B3 NO escribe a la administración (tres niveles)', $$insert into pj.conversaciones (asunto, para) values ('Hola', 'A')$$);
+select prueba.error('B3 NO escribe a otra diócesis', $$insert into pj.conversaciones (asunto, para, diocesis_id) values ('Hola', 'B1', 'guayaquil')$$);
+reset role;
+select prueba.como('mod.zonal@x');
+select prueba.cuenta('el zonal ve lo de su zona y lo de las parroquias de su zona',
+  $$select * from pj.conversaciones where asunto in ('Quiero ayudar en la misa', 'Encuentro zonal', 'Necesitamos ayuda con el retiro')$$, 3);
+select prueba.cuenta('el zonal NO ve lo que B3 mandó a la diócesis', $$select * from pj.conversaciones where para = 'B1'$$, 0);
+select prueba.ok('B2 escribe a la administración (dos niveles)', $$insert into pj.conversaciones (asunto, para) values ('Pregunta para la Costa', 'A')$$);
+select prueba.filas('B2 cierra la conversación con el joven', $$update pj.conversaciones set estado = 'cerrada' where asunto = 'Encuentro zonal'$$, 1);
+reset role;
+select prueba.como('dani@x');
+select prueba.error('en una conversación cerrada ya no se escribe',
+  $$insert into pj.mensajes (conversacion_id, texto) select id, 'hola' from pj.conversaciones where asunto = 'Encuentro zonal'$$);
+select prueba.cuenta('el joven ve la respuesta del moderador', $$select * from pj.mensajes$$, 2);
+reset role;
+select prueba.como('mod.daule@x');
+select prueba.cuenta('el diocesano ve todo lo de su diócesis (supervisión)', $$select * from pj.conversaciones where diocesis_id = 'daule' and para <> 'A'$$, 4);
+select prueba.error('B1 NO abre una conversación con un joven', $$insert into pj.conversaciones (asunto, para) values ('x', 'C')$$);
+select prueba.ok('B1 escribe a la administración', $$insert into pj.conversaciones (asunto, para) values ('Informe de Daule', 'A')$$);
+reset role;
+select prueba.como('mod.gye@x');
+select prueba.cuenta('otra diócesis NO ve nada de Daule', $$select * from pj.conversaciones where diocesis_id = 'daule'$$, 0);
+reset role;
+select prueba.como('');
+select prueba.error('el público NO escribe', $$insert into pj.conversaciones (asunto, para, parroquia_id) values ('Hola', 'B3', '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.cuenta('el público NO lee', $$select * from pj.conversaciones$$, 0);
+reset role;
+select prueba.como('admin@x');
+select prueba.cuenta('la administración ve lo que le escriben', $$select * from pj.conversaciones where para = 'A'$$, 2);
+select prueba.error('nadie borra mensajes', $$delete from pj.mensajes$$);
+reset role;
+
 select 'TODAS LAS PRUEBAS PASARON' as resultado;
 rollback;

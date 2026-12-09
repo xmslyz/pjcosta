@@ -820,6 +820,106 @@ create policy editar on pj.materiales for update
 drop policy if exists borrar on pj.materiales;
 create policy borrar on pj.materiales for delete using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
 
+-- Mensajes internos ----------------------------------------------------------------
+
+-- ¿Puedo abrir una conversación con este equipo? (máximo dos niveles hacia arriba)
+create or replace function pj.puedo_escribir_a(para text, d text, z uuid, p uuid) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  with yo as (select u.parroquia_id as mi_par, x.zona_id as mi_zona, x.diocesis_id as mi_dio
+                from pj.personas u left join pj.parroquias x on x.id = u.parroquia_id
+               where u.id = pj.yo()),
+       rol as (select x.rol, x.diocesis_id, x.zona_id, x.parroquia_id,
+                      coalesce(x.zona_id, (select zona_id from pj.parroquias where id = x.parroquia_id)) as zona_de
+                 from pj.permisos x
+                where x.persona_id = pj.yo()
+                  and pj.tiene_rol(x.rol, case x.rol when 'moderador_diocesano' then x.diocesis_id
+                                                     when 'moderador_zonal' then x.zona_id::text
+                                                     when 'moderador_parroquial' then x.parroquia_id::text end))
+  select case para
+    when 'B3' then pj.puede_parroquia(p)                                    -- equipo o superiores
+                or (pj.puede_participar(pj.yo()) and (select mi_par from yo) = p)  -- joven de esa parroquia
+    when 'B2' then pj.puede_zona(z)
+                or (pj.puede_participar(pj.yo()) and (select mi_zona from yo) = z)
+                or exists (select 1 from rol where rol = 'moderador_parroquial' and zona_de = z)
+    when 'B1' then pj.puede_diocesis(d)
+                or exists (select 1 from rol where rol in ('moderador_parroquial', 'moderador_zonal') and diocesis_id = d)
+    when 'A'  then pj.es_admin()
+                or exists (select 1 from rol where rol in ('moderador_zonal', 'moderador_diocesano'))
+    else false end
+$$;
+
+create or replace function pj.veo_conversacion(c pj.conversaciones) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select c.autor_id = pj.yo() or pj.puede_ambito(c.diocesis_id, c.zona_id, c.parroquia_id)
+$$;
+
+create or replace function pj.preparar_conversacion() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+declare yo uuid := pj.yo(); joven boolean; menor boolean;
+begin
+  if tg_op = 'INSERT' then
+    -- completar el ámbito hacia arriba (sin bajar del nivel del equipo)
+    if new.parroquia_id is not null then
+      select diocesis_id, zona_id into strict new.diocesis_id, new.zona_id from pj.parroquias where id = new.parroquia_id;
+    elsif new.zona_id is not null then
+      select diocesis_id into strict new.diocesis_id from pj.zonas where id = new.zona_id;
+    end if;
+    if not pj.puedo_escribir_a(new.para, new.diocesis_id, new.zona_id, new.parroquia_id) then
+      raise exception 'Solo puedes escribir a tu equipo o hasta dos niveles más arriba';
+    end if;
+    joven := not exists (select 1 from pj.permisos where persona_id = yo);
+    select pj.edad(i.fecha_nacimiento) < 18 into menor from pj.identidades i where i.persona_id = yo;
+    new.autor_id := yo; new.creada := now(); new.estado := 'abierta';
+    new.de_joven := joven; new.de_menor := joven and coalesce(menor, true);
+    new.firma := case when joven then (select 'Joven de ' || pj.nombre_ambito(null, null, parroquia_id) from pj.personas where id = yo)
+                      else (select nombre from pj.personas where id = yo) end;
+  else
+    -- solo se puede cerrar o reabrir, y solo el equipo destinatario (o superiores)
+    if (new.asunto, new.para, new.diocesis_id, new.zona_id, new.parroquia_id, new.de_joven, new.de_menor, new.firma, new.autor_id, new.creada)
+       is distinct from (old.asunto, old.para, old.diocesis_id, old.zona_id, old.parroquia_id, old.de_joven, old.de_menor, old.firma, old.autor_id, old.creada) then
+      raise exception 'Una conversación no se modifica; solo se cierra o se reabre';
+    end if;
+  end if;
+  return new;
+end $$;
+create or replace trigger preparar_conversacion before insert or update on pj.conversaciones
+  for each row execute function pj.preparar_conversacion();
+create or replace trigger anotar after insert or update on pj.conversaciones for each row execute function pj.anotar();
+
+create or replace function pj.preparar_mensaje() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+declare c pj.conversaciones; yo uuid := pj.yo();
+begin
+  select * into c from pj.conversaciones where id = new.conversacion_id;
+  if c.id is null or not pj.veo_conversacion(c) then
+    raise exception 'No participas en esta conversación';
+  end if;
+  if c.estado = 'cerrada' then raise exception 'La conversación está cerrada'; end if;
+  new.autor_id := yo; new.creado := now();
+  new.autor_nombre := coalesce((select nombre from pj.personas where id = yo and exists (select 1 from pj.permisos where persona_id = yo)),
+                               (select nombres from pj.identidades where persona_id = yo),
+                               (select nombre from pj.personas where id = yo));
+  update pj.conversaciones set actualizado = now() where id = c.id;
+  return new;
+end $$;
+create or replace trigger preparar_mensaje before insert on pj.mensajes
+  for each row execute function pj.preparar_mensaje();
+
+alter table pj.conversaciones enable row level security;
+alter table pj.mensajes enable row level security;
+drop policy if exists leer on pj.conversaciones;
+create policy leer on pj.conversaciones for select using (pj.veo_conversacion(conversaciones));
+drop policy if exists abrir on pj.conversaciones;
+create policy abrir on pj.conversaciones for insert with check (true);  -- lo decide preparar_conversacion
+drop policy if exists cerrar on pj.conversaciones;
+create policy cerrar on pj.conversaciones for update
+  using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id)) with check (true);
+drop policy if exists leer on pj.mensajes;
+create policy leer on pj.mensajes for select
+  using (exists (select 1 from pj.conversaciones c where c.id = conversacion_id and pj.veo_conversacion(c)));
+drop policy if exists escribir on pj.mensajes;
+create policy escribir on pj.mensajes for insert with check (true);       -- lo decide preparar_mensaje
+
 -- Privilegios del rol web ------------------------------------------------------
 grant usage on schema pj to pj_web;
 grant select on all tables in schema pj to pj_web;
@@ -833,4 +933,6 @@ grant insert, update, delete on pj.grupos to pj_web;
 grant insert, update on pj.solicitudes to pj_web;
 grant insert, update, delete on pj.retos to pj_web;
 grant insert, update, delete on pj.materiales to pj_web;
+grant insert, update on pj.conversaciones to pj_web;
+grant insert on pj.mensajes to pj_web;
 grant execute on all functions in schema pj to pj_web;

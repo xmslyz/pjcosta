@@ -11,7 +11,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 212 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 245 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -83,6 +83,23 @@ Tabela `pj.materiales`: PDF lub inny plik (do 15 MB, w bazie) albo link `https:/
 - Młody (C) może zaproponować link lub plik dla młodych swojej parafii; do zatwierdzenia przez moderatora parafii (`de_joven`, podpis „Propuesto por jóvenes de…” bez jego nazwiska).
 - **Etykiety**: `etiqueta_auto` ustawia się sama z linku lub pliku (`youtube`, `spotify`, `mp3`, `pdf`, `imagen`, `audio`, `video`, `documento`, `enlace`) i z niej wynika `tipo`. Do tego `etiquetas`: własne etykiety dodającego (do 10; baza usuwa `#`, zamienia na małe litery, usuwa powtórzenia). Szukanie: `where etiquetas @> array['adviento']`.
 - Strona dla odbiorców: `select titulo, etiqueta_auto, etiquetas, descripcion, tipo, url, firma, tiempo from pj.materiales` zwraca już tylko to, co zalogowana osoba może zobaczyć.
+
+## Wiadomości wewnętrzne
+
+Pisze się do **zespołu**, nigdy do jednej osoby: `pj.conversaciones` (temat, `para` = B3/B2/B1/A i teren zespołu) i `pj.mensajes` (treść). Najwyżej dwa poziomy w górę:
+
+| Kto pisze | Do kogo może |
+|---|---|
+| młody (C, zweryfikowany) | moderatorzy jego parafii (B3) lub jego strefy (B2) |
+| moderador parroquial (B3) | strefa (B2) lub diecezja (B1) |
+| moderador zonal (B2) | diecezja (B1) lub administracja (A) |
+| moderador diocesano (B1) | administracja (A) |
+
+Ochrona nieletnich:
+- Nikt nie zaczyna rozmowy z młodym; moderatorzy odpowiadają tylko w rozmowie, którą młody zaczął.
+- Rozmowę widzi cały zespół adresat i poziomy wyżej (np. wiadomość do parafii widzą też strefa i diecezja). Inny młody jej nie widzi.
+- Rozmowy z młodym oznaczone `de_joven`, z niepełnoletnim `de_menor`. Młody podpisuje się tylko imieniem („Joven de Parroquia…”).
+- Wiadomości nie da się edytować ani usunąć (archiwum). Zespół może rozmowę zamknąć lub otworzyć ponownie.
 
 ## Gość D i formularze
 
