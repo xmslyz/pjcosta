@@ -1019,12 +1019,15 @@ $("#mhoy").addEventListener("click",()=>{mSel=new Date();mSel.setHours(0,0,0,0);
 drawMana();
 /* formación: materiales por rango */
 (()=>{
-const R=[["A","Administrador zonal (Costa)"],["B1","Moderador diocesano"],["B2","Moderador zonal"],["B3","Moderador parroquial"],["C","Joven con cuenta"],["D","Visitante"]];
-const RN={A:"administradores de la Costa",B1:"moderadores diocesanos",B2:"moderadores zonales",B3:"moderadores parroquiales",C:"jóvenes con cuenta",D:"visitantes"};
-const PL={A:"administración Costa",B1:"diocesanos",B2:"zonales",B3:"parroquiales",C:"jóvenes",D:"visitantes"};
+const R=[["A","Administrador zonal (Costa)"],["B1","Moderador diocesano"],["B2","Moderador zonal"],["B3","Moderador parroquial"],["C","Joven registrado"],["D","Visitante"]];
+const RN={A:"administradores",B1:"moderadores diocesanos",B2:"moderadores zonales",B3:"moderadores parroquiales",C:"jóvenes",D:"visitantes"};
+const PL={A:"administración",B1:"diocesanos",B2:"zonales",B3:"parroquiales",C:"jóvenes",D:"visitantes"};
 const vis=m=>m.v||(m.v=R.slice(ri(m.d),ri(m.h)+1).map(x=>x[0]));
 const lista=a=>a.join(", ").replace(/, ([^,]*)$/," y $1");
-const para=m=>vis(m).length===6?"Para todos":"Para "+lista(vis(m).map(r=>PL[r]));
+const TT={A:"de la Costa",B1:"de la diócesis",B2:"de la zona",B3:"de la parroquia",C:"de la parroquia"};
+const TU={A:"de toda la Costa",B1:"de tu diócesis",B2:"de tu zona",B3:"de tu parroquia",C:"de tu parroquia"};
+const grupo=(r,au)=>r==="D"?"Visitantes (público)":RN[r].replace(/^./,c=>c.toUpperCase())+" "+TU[ri(r)<ri(au)?r:au];
+const para=m=>{const v=vis(m);if(v.length===6)return "Para todos";const w=v.filter(r=>r!=="D").map(r=>PL[r]);return "Para "+(w.length?lista(w)+" "+TT[m.n==="C"?"C":m.n]:"")+(v.includes("D")?(w.length?" y ":"")+"visitantes":"")};
 const ri=r=>R.findIndex(x=>x[0]===r);
 const AMB={A:"Zona Costa",B1:"Diócesis",B2:"Zona",B3:"Parroquia",C:"Joven"};
 const SV=(p)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1044,13 +1047,13 @@ let M=[
 {t:"Dinámicas para romper el hielo",y:"enlace",tm:"Dinámicas",by:"Grupo juvenil parroquial",n:"B3",d:"C",h:"C"},
 {t:"Guía para coordinar una zona pastoral",y:"pdf",tm:"Liderazgo",by:"Equipo diocesano de PJ",n:"B1",d:"B2",h:"B2"}];
 let P=[{t:"Retiro de Adviento para confirmandos",y:"pdf",tm:"Adviento y Navidad",by:"Grupo juvenil parroquial",n:"B3",d:"B2",h:"C",para:"B2"},
-{t:"Video: testimonio de misión en Semana Santa",y:"video",tm:"Iglesia y JMJ",by:"Equipo de la zona pastoral",n:"B2",d:"B1",h:"D",para:"B1"}];
+{t:"Video: testimonio de misión en Semana Santa",y:"video",tm:"Iglesia y JMJ",by:"Equipo de la zona pastoral",n:"B2",d:"B1",h:"C",para:"B1"}];
 let rol="D",tipo="todo";try{rol=localStorage.getItem("pjc-rol")||rol}catch(e){}
 const sel=$("#frol");sel.innerHTML=R.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("");sel.value=rol;
 const ve=(m,r)=>vis(m).includes(r);
-const quien=v=>lista(v.map(r=>RN[r]));
+const quien=(v,au)=>lista(v.map(r=>grupo(r,au||rol).replace(/^./,c=>c.toLowerCase())));
 $("#ftipo").innerHTML=[["todo","Todo"]].concat(Object.entries(TIPO).map(([k,v])=>[k,v[1].replace('aria-hidden="true"','aria-hidden="true" width="18" height="18"')+v[0]])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===tipo}">${l}</button>`).join("");
-const card=(m,isnew)=>`<li class="stk${isnew?" new":""}"><span class="fic" style="--fc:${TIPO[m.y][2]}">${TIPO[m.y][1]}</span><h3>${m.t}</h3><span class="fby">${TIPO[m.y][0]} · ${m.tm}</span><span class="fby">Sube: ${m.by} (${AMB[m.n]||m.n})</span><span class="fmeta"><span class="tag" title="Visible para ${quien(vis(m))}">${para(m)}</span>${ve(m,rol)?"":`<span class="tag">Lo ves por ser autor</span>`}<span class="tag">Ejemplo</span><button type="button" class="open" disabled>Abrir</button></span></li>`;
+const card=(m,isnew)=>`<li class="stk${isnew?" new":""}"><span class="fic" style="--fc:${TIPO[m.y][2]}">${TIPO[m.y][1]}</span><h3>${m.t}</h3><span class="fby">${TIPO[m.y][0]} · ${m.tm}</span><span class="fby">Sube: ${m.by} (${AMB[m.n]||m.n})</span><span class="fmeta"><span class="tag" title="Visible para ${quien(vis(m),m.n)}">${para(m)}</span>${ve(m,rol)?"":`<span class="tag">Lo ves por ser autor</span>`}<span class="tag">Ejemplo</span><button type="button" class="open" disabled>Abrir</button></span></li>`;
 let last=null;
 const draw=()=>{
   const L=M.filter(m=>(ve(m,rol)||m.n===rol)&&(tipo==="todo"||m.y===tipo));
@@ -1077,8 +1080,8 @@ const prev=()=>{const v=sel2(),ap=aprueba(v);
 W.addEventListener("change",prev);
 $("#fupbox").addEventListener("click",e=>{if(!e.target.closest("#fup"))return;const i=ri(rol);
   $("#fform").reset();
-  W.innerHTML=R.slice(i===4?3:Math.max(0,i-1),6).map(r=>`<label><input type="checkbox" value="${r[0]}"${r[0]===rol||(i===4&&r[0]==="C")?" checked":""}>${RN[r[0]].replace(/^./,c=>c.toUpperCase())}${ri(r[0])<i||i===4?"<small>propuesta</small>":r[0]===rol?"<small>tu nivel</small>":""}</label>`).join("");
-  $("#fquien").textContent=`Subes como ${R[i][1].replace(/^./,c=>c.toLowerCase())}. Marca quién lo puede ver. Para tu nivel y los de abajo publicas directo; el nivel de arriba queda como propuesta.`;
+  W.innerHTML=R.slice(i===4?3:Math.max(0,i-1),i<=1?6:5).map(r=>`<label><input type="checkbox" value="${r[0]}"${r[0]===rol||(i===4&&r[0]==="C")?" checked":""}>${grupo(r[0],rol)}${ri(r[0])<i||i===4?"<small>propuesta</small>":r[0]===rol?"<small>tu nivel</small>":""}</label>`).join("");
+  $("#fquien").textContent=`Subes como ${R[i][1].replace(/^./,c=>c.toLowerCase())}. Marca quién lo puede ver. Para tu nivel y los de abajo publicas directo; el nivel de arriba queda como propuesta.${i>1?" Para visitantes publican solo los moderadores diocesanos y la administración.":""}`;
   prev();try{fd2.showModal()}catch(_){fd2.setAttribute("open","")}});
 fd2.addEventListener("close",()=>{if(fd2.returnValue!=="ok")return;const t=$("#fftit").value.trim(),v=sel2();if(!t||!v.length)return;
   const m={t,y:$("#fftipo").value,tm:$("#fftema").value,by:"Tú",n:rol,v};
