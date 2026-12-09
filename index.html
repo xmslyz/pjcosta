@@ -444,7 +444,8 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .fgrid h3{font-size:20px;line-height:1.15}
 .fgrid .fby{font-size:13px;color:var(--soft);font-weight:600}
 .fgrid .fmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-.fgrid .fmeta .tag{font-size:12px;padding:3px 10px}
+.fgrid .fmeta .tag{font-size:12px;padding:3px 10px;white-space:normal;max-width:100%;border-radius:12px}
+.fgrid li.empty{display:block;text-align:left;padding:18px 0}
 .fgrid .fmeta .open{margin-left:auto;font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--ink);background:none;border:0;cursor:pointer;padding:6px 0}
 .fgrid li.new{outline:3px solid var(--coral);outline-offset:2px}
 .fup{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:18px}
