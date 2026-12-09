@@ -955,16 +955,16 @@ language sql stable security definer set search_path = pj, public as $$
       where p.id = persona))
 $$;
 
--- ¿Puedo estar en esta sala? Equipo de ese ámbito y superiores, A1/A2, y las personas
--- verificadas cuya parroquia (o cuyo cargo) está dentro del ámbito de la sala.
+-- ¿Puedo estar en esta sala? El chat de todos: cualquier persona verificada.
+-- Una sala de equipo: los moderadores cuyo cargo está dentro de su ámbito, superiores y A1/A2.
 create or replace function pj.en_sala(s pj.salas) returns boolean
 language sql stable security definer set search_path = pj, public as $$
   select pj.es_admin() or pj.puede_ambito(s.diocesis_id, s.zona_id, s.parroquia_id)
     or (pj.puede_participar(pj.yo()) and (
-         exists (select 1 from pj.personas u left join pj.parroquias x on x.id = u.parroquia_id
+         (not s.solo_equipo and exists (select 1 from pj.personas u left join pj.parroquias x on x.id = u.parroquia_id
                   where u.id = pj.yo()
                     and pj.dentro(s.diocesis_id, s.zona_id, s.parroquia_id,
-                                  coalesce(x.diocesis_id, u.diocesis_id), x.zona_id, u.parroquia_id))
+                                  coalesce(x.diocesis_id, u.diocesis_id), x.zona_id, u.parroquia_id)))
       or exists (select 1 from pj.permisos x left join pj.parroquias y on y.id = x.parroquia_id
                   where x.persona_id = pj.yo()
                     and pj.dentro(s.diocesis_id, s.zona_id, s.parroquia_id,
@@ -1009,10 +1009,16 @@ begin
     raise exception 'Para escribir necesitas una cuenta verificada';
   end if;
   if tg_table_name = 'chat' then
+    -- sin sala indicada, va al chat de todos (¡Spontana!)
+    if new.sala_id is null then
+      select id into new.sala_id from pj.salas where not solo_equipo;
+    end if;
     select * into s from pj.salas where id = new.sala_id;
     if s.id is null or not pj.en_sala(s) then raise exception 'No estás en esta sala'; end if;
     if not s.abierta then raise exception 'La sala está cerrada'; end if;
-    d := s.diocesis_id;
+    -- palabras de toda la Costa y de la diócesis de quien escribe
+    d := coalesce(s.diocesis_id, (select coalesce(x.diocesis_id, u.diocesis_id) from pj.personas u
+                                    left join pj.parroquias x on x.id = u.parroquia_id where u.id = yo));
     -- antispam: mensajes seguidos sin que nadie responda, y total por minuto
     select max(creado) into ultimo_otro from pj.chat where sala_id = s.id and autor_id <> yo;
     select count(*) into seguidos from pj.chat
@@ -1032,6 +1038,16 @@ begin
   end if;
   if en_minuto >= pj.limite_minuto() then
     raise exception 'Demasiados mensajes en un minuto. Espera un poco.';
+  end if;
+  -- nada de pasar a privado: sin teléfonos en el chat de todos ni en comentarios; menores, sin enlaces
+  if (tg_table_name = 'comentarios' or not s.solo_equipo) then
+    if new.texto ~ '(\d[\s.-]?){7,}' then
+      raise exception 'Por seguridad no se comparten números de teléfono aquí';
+    end if;
+    if new.texto ~* '(https?://|www\.|\m[a-z0-9-]+\.(com|ec|net|org|me|ly)\M)'
+       and (select pj.edad(fecha_nacimiento) < 18 from pj.identidades where persona_id = yo) then
+      raise exception 'Por seguridad los menores de edad no comparten enlaces aquí';
+    end if;
   end if;
   filtro := pj.revisar_texto(new.texto, d);
   if filtro = 'bloquear' then
@@ -1067,9 +1083,11 @@ create or replace trigger preparar before insert or update on pj.salas
   for each row execute function pj.preparar_sala();
 
 -- Equipo que modera un mensaje o comentario
+-- Un solo chat para toda la Costa: A1/A2 moderan todo; cada moderador, a las personas de su territorio
 create or replace function pj.modero_chat(c pj.chat) returns boolean
 language sql stable security definer set search_path = pj, public as $$
   select exists (select 1 from pj.salas s where s.id = c.sala_id and pj.puede_ambito(s.diocesis_id, s.zona_id, s.parroquia_id))
+      or (c.autor_id <> pj.yo() and exists (select 1 from pj.permisos x where x.persona_id = pj.yo()) and pj.usuario_en_mi_ambito(c.autor_id))
 $$;
 create or replace function pj.modero_comentario(c pj.comentarios) returns boolean
 language sql stable security definer set search_path = pj, public as $$
@@ -1137,7 +1155,8 @@ alter table pj.reportes    enable row level security;
 drop policy if exists leer on pj.salas;
 create policy leer on pj.salas for select using (pj.en_sala(salas));
 drop policy if exists crear on pj.salas;
-create policy crear on pj.salas for insert with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+-- salas de equipo: las abre el equipo de ese ámbito; el chat de los jóvenes no se duplica
+create policy crear on pj.salas for insert with check (solo_equipo and pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
 drop policy if exists editar on pj.salas;
 create policy editar on pj.salas for update using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id))
   with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));

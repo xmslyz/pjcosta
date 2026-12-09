@@ -11,7 +11,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 326 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 335 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -42,14 +42,9 @@ Ustawa o ochronie danych (LOPDP, art. 21) pozwala młodym od 15 lat samodzielnie
 - Cédula, data urodzenia i dane przedstawiciela widzą tylko sam użytkownik oraz A1/A2. Moderatorzy w widoku `pj.usuarios` widzą wyłącznie imię, nazwisko, wiek, parafię i to, czy konto jest zweryfikowane. Nie widzą e-maila.
 - `pj.puede_participar(osoba)` zwraca prawdę tylko dla konta zweryfikowanego i niezablokowanego. Przyszły czat ma wpuszczać wyłącznie takie osoby.
 
-### Zasady dla przyszłego czatu „Spontana!” (propozycja, jeszcze nie zbudowane)
+### Czat „¡Spontana!” a ochrona nieletnich
 
-1. Tylko pokoje grupowe moderowane przez B1–B3; żadnych prywatnych wiadomości między dorosłym a niepełnoletnim.
-2. Osobne pokoje według wieku (np. poniżej 15, 15–17, 18+); dorośli z zespołu są w pokoju widoczni jako moderatorzy.
-3. Przycisk „zgłoś” przy każdej wiadomości, szybkie wyciszenie i blokada przez moderatora, zgłoszenia trafiają do B1 i A1/A2.
-4. Wiadomości przechowywane przez określony czas i widoczne dla moderatorów; bez znikających wiadomości.
-5. Dla niepełnoletnich bez wysyłania zdjęć, numerów telefonu i linków (filtr po stronie bazy).
-6. Moderatorzy podpisują kodeks postępowania diecezji w sprawie ochrony małoletnich, zanim dostaną rangę.
+Zbudowany: zob. sekcję „¡Spontana! (czat) i komentarze”. Bez prywatnych wiadomości, wszystko widoczne dla moderatorów i archiwizowane, zgłoszenia, filtr słów, numerów telefonu i (dla niepełnoletnich) linków. Do ustalenia poza bazą: kodeks postępowania w sprawie ochrony małoletnich, który moderatorzy podpisują przed nadaniem rangi.
 
 ## Strona diecezji
 
@@ -113,13 +108,15 @@ Ochrona nieletnich:
 
 ## ¡Spontana! (czat) i komentarze
 
-Nie ma prywatnych wiadomości: tylko **pokoje** (`pj.salas`: cała Costa, diecezja, strefa, parafia) i **komentarze pod materiałami** (`pj.comentarios`). Pokój Costa i 9 diecezjalnych tworzy `03`; strefowe i parafialne zakłada ich zespół.
+Nie ma prywatnych wiadomości. Młodzi mają **jeden wspólny czat** dla całej Costy (wersja beta), do tego **komentarze pod materiałami** (`pj.comentarios`). **Pokoje** (`pj.salas`, `solo_equipo`) są tylko dla moderatorów: „Moderadores de la Costa” (tworzy `03`) oraz pokoje diecezji, strefy lub parafii, które zakłada ich moderator. Wspólny czat to jedyny wiersz z `solo_equipo = false`; `insert into pj.chat (texto)` bez `sala_id` trafia tam sam.
 
-- Pisać mogą tylko zweryfikowani, w pokojach swojego terenu (młody z San José: San José, jego strefa, Daule, Costa). Goście nic nie widzą.
+- Wspólny czat: czytać i pisać mogą tylko zweryfikowani (z kontem). Goście nic nie widzą. Pokój zespołu: moderatorzy z jego terenu i wyżej; młodzi go nie widzą.
+- Moderuje A1/A2 (wszystko) i każdy moderator osoby ze swojego terenu (parafialny swoich młodych, diecezjalny całej diecezji).
 - Podpis zawsze z konta (`firma`), bez nicków: `Imię Nazwisko – Parafia – Diecezja`; poniżej 18 lat `Imię I. – Parafia – Diecezja`. Moderatorzy mają `insignia`: `MP`, `MZ`, `MD` lub `A` (także w `pj.mensajes`).
-- Do 1000 znaków. Antyspam: najwyżej `pj.limite_seguidos()` = 5 wiadomości z rzędu w pokoju, jeśli nikt nie odpowiedział w ciągu minuty, i `pj.limite_minuto()` = 10 na minutę.
-- **Słowa** (`pj.palabras`): lista w bazie, nie w HTML. A1/A2 dla całej Costy, B1 dla swojej diecezji; w panelu zaznacza/odznacza (`activa`) i dopisuje nowe. `bloquear` = wiadomość się nie wyśle; `revisar` = zapisuje się ukryta, aż moderator ją pokaże. Porównanie bez wielkich liter, akcentów i trików typu „t0nt0”.
-- **Zgłoszenia** (`pj.reportes`): każdy może zgłosić wiadomość lub komentarz; przy 3 zgłoszeniach ukrywa się sama. Moderator terenu pokoju (lub materiału) ukrywa i pokazuje; nic się nie kasuje i nie edytuje (archiwum, `bitacora`).
+- Do 1000 znaków. Antyspam: najwyżej `pj.limite_seguidos()` = 5 wiadomości z rzędu, jeśli nikt nie odpowiedział w ciągu minuty, i `pj.limite_minuto()` = 10 na minutę.
+- **Słowa** (`pj.palabras`): lista w bazie, nie w HTML. A1/A2 dla całej Costy, B1 dla swojej diecezji (działa na wiadomości osób z tej diecezji); w panelu zaznacza/odznacza (`activa`) i dopisuje nowe. `bloquear` = wiadomość się nie wyśle; `revisar` = zapisuje się ukryta, aż moderator ją pokaże. Porównanie bez wielkich liter, akcentów i trików typu „t0nt0”.
+- **Zgłoszenia** (`pj.reportes`): każdy może zgłosić wiadomość lub komentarz; przy 3 zgłoszeniach ukrywa się sama. Moderator terenu autora (przy komentarzach: terenu materiału) ukrywa i pokazuje; nic się nie kasuje i nie edytuje (archiwum, `bitacora`).
+- Na wspólnym czacie i w komentarzach nikt nie poda numeru telefonu (7 cyfr i więcej), a niepełnoletni nie wkleją linku: żeby kontakt nie przechodził do prywatnych rozmów.
 - Czas rzeczywisty na Supabase: `04` dodaje `pj.chat` i `pj.comentarios` do Realtime (respektuje RLS).
 
 ## Gość D i formularze

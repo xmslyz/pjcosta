@@ -672,35 +672,40 @@ select prueba.cuenta('la administración ve lo que le escriben', $$select * from
 select prueba.error('nadie borra mensajes', $$delete from pj.mensajes$$);
 reset role;
 
--- 15. ¡Spontana! (chat por salas) y comentarios --------------------------------------
+-- 15. ¡Spontana! (un solo chat para toda la Costa) y comentarios --------------------------------------
 select prueba.como('mod.parroquial@x');
-select prueba.ok('B3 abre la sala de su parroquia', $$insert into pj.salas (nombre, parroquia_id) values ('San José', '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.error('el chat de los jóvenes es uno: NO hay salas de jóvenes por parroquia',
+  $$insert into pj.salas (nombre, solo_equipo, parroquia_id) values ('San José', false, '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.ok('B3 abre una sala de equipo de su parroquia', $$insert into pj.salas (nombre, parroquia_id) values ('Equipo San José', '00000000-0000-0000-0000-0000000000b1')$$);
 select prueba.error('B3 NO abre sala en otra parroquia', $$insert into pj.salas (nombre, parroquia_id) values ('Santa Lucía', '00000000-0000-0000-0000-0000000000b2')$$);
-select prueba.ok('B3 escribe en su sala', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where parroquia_id = '00000000-0000-0000-0000-0000000000b1'), 'Bienvenidos al chat de San José')$$);
+select prueba.ok('B3 escribe en ¡Spontana!', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Bienvenidos al chat de San José')$$);
 select prueba.cuenta('con insignia MP', $$select * from pj.chat where texto like 'Bienvenidos%' and insignia = 'MP'$$, 1);
 reset role;
+select set_config('prueba.sala_eq', (select id::text from pj.salas where nombre = 'Equipo San José'), false);
 select prueba.como('dani@x');
-select prueba.cuenta('un joven ve su parroquia, su diócesis y toda la Costa', $$select * from pj.salas$$, 3);
-select prueba.ok('un joven escribe en la sala de la diócesis', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), 'Hola a todos')$$);
+select prueba.cuenta('un joven ve solo el chat de todos (no las salas de moderadores)', $$select * from pj.salas$$, 1);
+select prueba.error('y NO escribe en una sala de equipo', $$insert into pj.chat (sala_id, texto) values (current_setting('prueba.sala_eq')::uuid, 'hola')$$);
+select prueba.ok('un joven escribe en ¡Spontana!', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Hola a todos')$$);
 select prueba.cuenta('menor: nombre e inicial, parroquia y diócesis, sin insignia',
   $$select * from pj.chat where texto = 'Hola a todos' and firma = 'Dani M. – San José – Daule' and insignia is null$$, 1);
-select prueba.error('NO escribe en otra diócesis', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'guayaquil' and zona_id is null), 'Hola')$$);
-select prueba.ok('escribe en la sala de toda la Costa', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id is null), 'Saludos desde Daule')$$);
-select prueba.error('máximo 1000 caracteres', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), repeat('a', 1001))$$);
-select prueba.ok('2', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), '¿Alguien?')$$);
-select prueba.ok('3', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), '¿Hola?')$$);
-select prueba.ok('4', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), '¿Nadie?')$$);
-select prueba.ok('5', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), 'Ok')$$);
-select prueba.error('antispam: no más de 5 seguidos si nadie responde', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), 'Otro más')$$);
+select prueba.ok('sin indicar sala, va al chat de todos', $$insert into pj.chat (texto) values ('¿Alguien de Daule?')$$);
+select prueba.error('sin números de teléfono', $$insert into pj.chat (texto) values ('escríbeme al 099 123 4567')$$);
+select prueba.error('un menor NO comparte enlaces', $$insert into pj.chat (texto) values ('mira www.ejemplo.com')$$);
+select prueba.error('máximo 1000 caracteres', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), repeat('a', 1001))$$);
+select prueba.ok('3', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), '¿Hola?')$$);
+select prueba.ok('4', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), '¿Nadie?')$$);
+select prueba.ok('5', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Ok')$$);
+select prueba.error('antispam: no más de 5 seguidos si nadie responde', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Otro más')$$);
 select prueba.filas('un joven NO oculta mensajes', $$update pj.chat set oculto = true$$, 0);
 select prueba.error('un joven NO añade palabras', $$insert into pj.palabras (palabra, diocesis_id) values ('hola', 'daule')$$);
 reset role;
 select prueba.como('carla@x');
-select prueba.ok('alguien responde', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), '¡Hola Dani!')$$);
-select prueba.cuenta('adulta: nombre y apellido completos', $$select * from pj.chat where firma = 'Carla Joven – San José – Daule'$$, 1);
+select prueba.ok('alguien responde', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), '¡Hola Dani!')$$);
+select prueba.ok('una adulta sí comparte un enlace', $$insert into pj.chat (texto) values ('La lectura: https://www.vatican.va')$$);
+select prueba.cuenta('adulta: nombre y apellido completos', $$select * from pj.chat where firma = 'Carla Joven – San José – Daule'$$, 2);
 reset role;
 select prueba.como('dani@x');
-select prueba.ok('después de una respuesta puede seguir', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), '¡Gracias!')$$);
+select prueba.ok('después de una respuesta puede seguir', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), '¡Gracias!')$$);
 reset role;
 
 select prueba.como('admin@x');
@@ -717,21 +722,21 @@ select prueba.como('mod.parroquial@x');
 select prueba.error('B3 NO añade palabras', $$insert into pj.palabras (palabra, diocesis_id) values ('feo', 'daule')$$);
 reset role;
 select prueba.como('carla@x');
-select prueba.error('palabra bloqueada, también escrita con trucos', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), 'Eres un T0NT0!')$$);
-select prueba.ok('una palabra parecida sí pasa', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), 'Qué tontería, jaja')$$);
-select prueba.ok('palabra a revisar: se guarda', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), 'Vamos a una fiesta loca')$$);
+select prueba.error('palabra bloqueada, también escrita con trucos', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Eres un T0NT0!')$$);
+select prueba.ok('una palabra parecida sí pasa', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Qué tontería, jaja')$$);
+select prueba.ok('palabra a revisar: se guarda', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Vamos a una fiesta loca')$$);
 select prueba.cuenta('pero oculta; la autora sí la ve', $$select * from pj.chat where texto like 'Vamos%' and oculto and en_revision$$, 1);
 reset role;
 select prueba.como('dani@x');
 select prueba.cuenta('los demás NO la ven', $$select * from pj.chat where texto like 'Vamos%'$$, 0);
 reset role;
-select prueba.como('mod.parroquial@x');
-select prueba.filas('B3 NO modera la sala de la diócesis', $$update pj.chat set oculto = false where texto like 'Vamos%'$$, 0);
+select prueba.como('mod.gye@x');
+select prueba.filas('B1 de otra diócesis NO modera a jóvenes de Daule', $$update pj.chat set oculto = false where texto like 'Vamos%'$$, 0);
 reset role;
 select prueba.como('mod.daule@x');
 select prueba.filas('B1 la revisa y la muestra', $$update pj.chat set oculto = false where texto like 'Vamos%'$$, 1);
 select prueba.error('B1 NO cambia el texto de nadie', $$update pj.chat set texto = 'otro' where texto like 'Vamos%'$$);
-select prueba.ok('B1 escribe con insignia MD', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), 'Recuerden la Pascua Juvenil')$$);
+select prueba.ok('B1 escribe con insignia MD', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Recuerden la Pascua Juvenil')$$);
 select prueba.cuenta('insignia MD', $$select * from pj.chat where texto like 'Recuerden%' and insignia = 'MD'$$, 1);
 select prueba.filas('B1 desactiva una palabra', $$update pj.palabras set activa = false where palabra = 'fiesta loca'$$, 1);
 reset role;
@@ -740,7 +745,7 @@ select prueba.cuenta('ya la ven todos', $$select * from pj.chat where texto like
 reset role;
 
 select prueba.como('carla@x');
-select prueba.ok('un mensaje molesto', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id = 'daule' and zona_id is null), 'Mensaje molesto')$$);
+select prueba.ok('un mensaje molesto', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Mensaje molesto')$$);
 reset role;
 select prueba.como('dani@x');
 select prueba.ok('reporte 1', $$insert into pj.reportes (chat_id, motivo) select id, 'Me molesta' from pj.chat where texto = 'Mensaje molesto'$$);
@@ -756,21 +761,22 @@ select prueba.como('dani@x');
 select prueba.cuenta('con 3 reportes se oculta solo', $$select * from pj.chat where texto = 'Mensaje molesto'$$, 0);
 reset role;
 select prueba.como('mod.daule@x');
-select prueba.cuenta('B1 ve los reportes de su sala', $$select * from pj.reportes$$, 3);
+select prueba.cuenta('B1 ve los reportes de sus jóvenes', $$select * from pj.reportes$$, 3);
 select prueba.cuenta('y el mensaje oculto, en revisión', $$select * from pj.chat where texto = 'Mensaje molesto' and oculto and en_revision$$, 1);
 reset role;
 select prueba.como('mod.gye@x');
-select prueba.cuenta('otra diócesis NO ve el chat de Daule', $$select * from pj.chat where sala_id = (select id from pj.salas where diocesis_id = 'daule' and zona_id is null)$$, 0);
+select prueba.cuenta('el chat es uno: también lo leen en Guayaquil', $$select * from pj.chat where texto = 'Hola a todos'$$, 1);
+select prueba.cuenta('pero NO ve lo oculto de jóvenes de Daule', $$select * from pj.chat where texto = 'Mensaje molesto'$$, 0);
 reset role;
 insert into pj.personas (email, diocesis_id, parroquia_id) values ('eva@x', 'daule', '00000000-0000-0000-0000-0000000000b1');
 insert into pj.identidades (persona_id, cedula, nombres, apellidos, fecha_nacimiento, acepto_version)
 select id, '0922222229', 'Eva', 'Nueva', date '2000-01-01', 'v1' from pj.personas where email = 'eva@x';
 select prueba.como('eva@x');
-select prueba.error('sin verificar NO escribe', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id is null), 'Hola')$$);
+select prueba.error('sin verificar NO escribe', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Hola')$$);
 reset role;
 select prueba.como('');
 select prueba.cuenta('el público NO ve el chat', $$select * from pj.chat$$, 0);
-select prueba.error('el público NO escribe', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where diocesis_id is null), 'Hola')$$);
+select prueba.error('el público NO escribe', $$insert into pj.chat (sala_id, texto) values ((select id from pj.salas where not solo_equipo), 'Hola')$$);
 reset role;
 
 select set_config('prueba.mat', (select id::text from pj.materiales where titulo = 'Solo zonales'), false);
@@ -785,6 +791,21 @@ select prueba.filas('B3 oculta un comentario de su parroquia', $$update pj.comen
 reset role;
 select prueba.como('carla@x');
 select prueba.cuenta('ya no se ve', $$select * from pj.comentarios$$, 0);
+reset role;
+
+-- salas de equipo
+select prueba.como('mod.daule@x');
+select prueba.ok('B1 abre la sala de moderadores de Daule', $$insert into pj.salas (nombre, diocesis_id) values ('Equipo Daule', 'daule')$$);
+reset role;
+select prueba.como('mod.zonal@x');
+select prueba.ok('B2 de Daule escribe en la sala de Daule', $$insert into pj.chat (sala_id, texto) select id, 'Reunión el lunes' from pj.salas where nombre = 'Equipo Daule'$$);
+select prueba.ok('y en la de moderadores de la Costa', $$insert into pj.chat (sala_id, texto) select id, 'Saludos de la Zona Norte' from pj.salas where nombre = 'Moderadores de la Costa'$$);
+reset role;
+select prueba.como('mod.gye@x');
+select prueba.cuenta('B1 de Guayaquil NO ve la sala de Daule', $$select * from pj.salas where nombre = 'Equipo Daule'$$, 0);
+reset role;
+select prueba.como('carla@x');
+select prueba.cuenta('una joven NO ve lo que se habla en las salas de equipo', $$select * from pj.chat where texto in ('Reunión el lunes', 'Saludos de la Zona Norte')$$, 0);
 reset role;
 
 -- 16. Retos aceptados y logrados ------------------------------------------------------

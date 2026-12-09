@@ -362,8 +362,9 @@ create index mensajes_conv on pj.mensajes (conversacion_id, creado);
 
 
 -- ¡Spontana! (chat por salas) y comentarios a materiales ------------------------------
--- No hay mensajes privados: solo salas (toda la Costa, diócesis, zona, parroquia) y
--- comentarios públicos bajo los materiales. Siempre con el nombre de la cuenta, sin apodos.
+-- No hay mensajes privados. Los jóvenes tienen un solo chat para toda la Costa (beta);
+-- los moderadores pueden tener salas de equipo (Costa, diócesis, zona, parroquia).
+-- Y comentarios públicos bajo los materiales. Siempre con el nombre de la cuenta, sin apodos.
 create table pj.salas (
   id           uuid primary key default gen_random_uuid(),
   nombre       text not null check (length(nombre) between 3 and 60),
@@ -371,15 +372,17 @@ create table pj.salas (
   zona_id      uuid references pj.zonas(id),
   parroquia_id uuid references pj.parroquias(id),
   abierta      boolean not null default true,     -- cerrada: se lee, pero no se escribe
+  solo_equipo  boolean not null default true,     -- salas de moderadores; el chat de los jóvenes es uno solo
+  constraint jovenes_un_solo_chat check (solo_equipo or (diocesis_id is null and zona_id is null and parroquia_id is null)),
   creada_por   uuid references pj.personas(id),
   creada       timestamptz not null default now()
 );
 create unique index salas_una_por_ambito on pj.salas
-  (coalesce(diocesis_id, ''), coalesce(zona_id::text, ''), coalesce(parroquia_id::text, ''));
+  (solo_equipo, coalesce(diocesis_id, ''), coalesce(zona_id::text, ''), coalesce(parroquia_id::text, ''));
 
 create table pj.chat (
   id           uuid primary key default gen_random_uuid(),
-  sala_id      uuid not null references pj.salas(id),
+  sala_id      uuid not null references pj.salas(id),   -- sin indicar: el chat de todos (se pone solo)
   texto        text not null check (length(texto) between 1 and 1000),
   autor_id     uuid references pj.personas(id),
   firma        text,          -- "Nombre Apellido – Parroquia – Diócesis" (menores: "Nombre A.")
