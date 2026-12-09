@@ -425,10 +425,10 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 :root[data-style=viaje] .poster{border-top:0;gap:10px}
 :root[data-style=viaje] .sea{border-top:0}
 
-/* océano del mapa: lazur translúcido en todos los estilos */
-.mapbox,.mapbox:is(*),:root[data-flat] .mapbox{background:var(--ocean)!important;padding:12px}
-.mini,:root[data-flat] .mini{background:var(--ocean)!important}
-.map .gal-frame{fill:color-mix(in srgb,#2b9fd8 10%,transparent)}
+/* océano del mapa: lazur translúcido en los estilos planos (Joven conserva su tono) */
+:root[data-flat] .mapbox{background:var(--ocean)!important;padding:12px}
+:root[data-flat] .mini{background:var(--ocean)!important}
+:root[data-flat] .map .gal-frame{fill:color-mix(in srgb,#2b9fd8 10%,transparent)}
 :root{--ocean:color-mix(in srgb,#2b9fd8 15%,transparent)}
 .slist{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
 .slist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
