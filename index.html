@@ -973,8 +973,8 @@ const ICON=`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3l3 7 7 1-5
 const escA=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 /* aviso destacado: lo edita el moderador diocesano en el panel (demo: solo Daule, guardado en este navegador) */
 const avisoHtml=id=>{if(id!=="daule")return"";let a={aviso:"Inscripciones abiertas para la Pascua Juvenil"};try{const S=JSON.parse(localStorage.getItem("pj-panel-demo-v1"));if(S&&S.dio)a=S.dio}catch(e){}
-  if(!a.aviso)return"";const l=/^https?:\/\//i.test(a.aviso_link||"")?a.aviso_link:"";
-  return `<p class="aviso"><span>${escA(a.aviso)}</span>${l?`<a class="btn" href="${escA(l)}" target="_blank" rel="noopener">${escA(a.aviso_btn||"Más información")} →</a>`:""}</p>`};
+  if(!a.aviso)return"";const l=/^https:\/\//i.test(a.aviso_url||"")?a.aviso_url:"";
+  return `<p class="aviso"><span>${escA(a.aviso)}</span>${l?`<a class="btn" href="${escA(l)}" target="_blank" rel="noopener">${escA(a.aviso_boton||"Ver más")} →</a>`:""}</p>`};
 const showSub=id=>{
   const d=byId(id);
   const m=mapSVG(d.id,true);
