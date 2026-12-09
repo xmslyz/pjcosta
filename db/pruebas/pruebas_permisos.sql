@@ -382,7 +382,67 @@ select prueba.cuenta('la respuesta queda registrada y el texto original no cambi
   $$select * from pj.solicitudes where estado = 'hecha' and texto like 'Falta%' and respondida_por = pj.yo()$$, 1);
 reset role;
 
--- 11. Superadmin (A1) -------------------------------------------------------------
+-- 11. Retos ---------------------------------------------------------------------------
+select prueba.como('admin@x');
+update pj.personas set bloqueada = false where email = 'mod.zonal@x';
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.ok('B3 escribe un reto parroquial programado',
+  $$insert into pj.retos (texto, fecha, tiempo, parroquia_id)
+    values ('Visita a un vecino mayor y escúchalo diez minutos.', current_date + 3, 'adviento', '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.cuenta('la firma la pone la base', $$select * from pj.retos where firma like 'Parroquia San José%'$$, 1);
+select prueba.error('B3 NO escribe retos de la diócesis',
+  $$insert into pj.retos (texto, diocesis_id) values ('Reto diocesano falso', 'daule')$$);
+select prueba.error('B3 NO escribe retos generales', $$insert into pj.retos (texto) values ('Reto general falso')$$);
+select prueba.filas('B3 NO cambia la firma a mano',
+  $$update pj.retos set firma = 'Papa Francisco' where texto like 'Visita%'$$, 1);
+select prueba.cuenta('la firma sigue igual', $$select * from pj.retos where firma like 'Parroquia San José%'$$, 1);
+select prueba.error('B3 NO se aprueba solo (sin proponer)',
+  $$select pj.decidir_reto((select id from pj.retos where texto like 'Visita%'), true)$$);
+select prueba.ok('B3 propone su reto a la zona',
+  $$select pj.proponer_reto((select id from pj.retos where texto like 'Visita%'), 'zona')$$);
+select prueba.error('B3 NO aprueba su propia propuesta',
+  $$select pj.decidir_reto((select id from pj.retos where texto like 'Visita%'), true)$$);
+reset role;
+select prueba.como('mod.gye@x');
+select prueba.error('B1 de otra diócesis NO aprueba', $$select pj.decidir_reto((select id from pj.retos where texto like 'Visita%'), true)$$);
+reset role;
+select prueba.como('mod.zonal@x');
+select prueba.ok('B2 de la zona aprueba el reto', $$select pj.decidir_reto((select id from pj.retos where texto like 'Visita%'), true)$$);
+select prueba.cuenta('el reto sube a la zona y conserva la firma',
+  $$select * from pj.retos where nivel = 'zona' and firma like 'Parroquia San José%' and propuesta = 'aprobada'$$, 1);
+select prueba.ok('B2 lo propone a toda la Costa',
+  $$select pj.proponer_reto((select id from pj.retos where texto like 'Visita%'), 'general')$$);
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.filas('B3 ya NO edita el reto que subió de nivel', $$update pj.retos set texto = 'otro texto largo' where texto like 'Visita%'$$, 0);
+reset role;
+select prueba.como('mod.daule@x');
+select prueba.error('B1 NO aprueba una propuesta para toda la Costa',
+  $$select pj.decidir_reto((select id from pj.retos where texto like 'Visita%'), true)$$);
+select prueba.ok('B1 escribe un reto diocesano', $$insert into pj.retos (texto, diocesis_id) values ('Reza un misterio del rosario por tu diócesis.', 'daule')$$);
+reset role;
+select prueba.como('admin@x');
+select prueba.ok('A2 aprueba el reto como general', $$select pj.decidir_reto((select id from pj.retos where texto like 'Visita%'), true)$$);
+select prueba.cuenta('ahora es general y sigue firmado por la parroquia',
+  $$select * from pj.retos where nivel = 'general' and firma like 'Parroquia San José%'$$, 1);
+select prueba.ok('A2 escribe un reto general', $$insert into pj.retos (texto) values ('Apaga el celular una hora y conversa con tu familia.')$$);
+select prueba.cuenta('el reto general lo firma la Zona Costa', $$select * from pj.retos where firma = 'Pastoral Juvenil Zona Costa'$$, 1);
+reset role;
+select prueba.como('mod.daule@x');
+select prueba.ok('B1 propone su reto a la Costa', $$select pj.proponer_reto((select id from pj.retos where texto like 'Reza%'), 'general')$$);
+reset role;
+select prueba.como('admin@x');
+select prueba.ok('A2 rechaza con un motivo', $$select pj.decidir_reto((select id from pj.retos where texto like 'Reza%'), false, 'Ya hay uno parecido esta semana')$$);
+reset role;
+select prueba.como('');
+select prueba.cuenta('el público ve los tres retos publicados', $$select * from pj.retos$$, 3);
+reset role;
+select prueba.como('mod.daule@x');
+select prueba.cuenta('B1 ve el motivo del rechazo', $$select * from pj.retos where propuesta = 'rechazada' and motivo like 'Ya hay%'$$, 1);
+reset role;
+
+-- 12. Superadmin (A1) -------------------------------------------------------------
 select prueba.como('super@x');
 select prueba.ok('superadmin crea evento de toda la Costa',
   $$insert into pj.eventos (titulo, inicio) values ('JNJ Babahoyo', now())$$);

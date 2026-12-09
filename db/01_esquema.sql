@@ -117,7 +117,7 @@ create table pj.eventos (
                  case when parroquia_id is not null then 'parroquia'
                       when zona_id   is not null then 'zona'
                       when diocesis_id  is not null then 'diocesis'
-                      else 'costa' end) stored,
+                      else 'general' end) stored,
   titulo       text not null,
   descripcion  text,
   inicio       timestamptz not null,
@@ -211,3 +211,33 @@ create table pj.solicitudes (
   respondida_por uuid references pj.personas(id),
   respondida_en  timestamptz
 );
+
+-- Retos (desafíos del día para "Maná de hoy") ---------------------------------------
+-- Ámbito como en eventos: general (todo nulo), diócesis, zona o parroquia.
+-- Quien lo escribe firma con su ámbito de origen ("reta: Parroquia San Pedro"), y esa firma
+-- se mantiene aunque el reto suba de nivel tras una aprobación.
+create table pj.retos (
+  id           uuid primary key default gen_random_uuid(),
+  texto        text not null check (length(texto) between 5 and 280),
+  fecha        date,                                   -- día programado; nulo = cualquier día
+  tiempo       text check (tiempo in ('adviento', 'navidad', 'cuaresma', 'pascua', 'ordinario')),  -- nulo = cualquier tiempo
+  diocesis_id  text references pj.diocesis(id),
+  zona_id      uuid references pj.zonas(id),
+  parroquia_id uuid references pj.parroquias(id),
+  nivel        text generated always as (
+                 case when parroquia_id is not null then 'parroquia'
+                      when zona_id      is not null then 'zona'
+                      when diocesis_id  is not null then 'diocesis'
+                      else 'general' end) stored,
+  firma        text,                                   -- lo pone la base al crear
+  estado       pj.estado not null default 'publicado',
+  -- propuesta para subir de nivel: zona, diocesis o general
+  propuesto_a  text check (propuesto_a in ('zona', 'diocesis', 'general')),
+  propuesta    text check (propuesta in ('pendiente', 'aprobada', 'rechazada')),
+  motivo       text,                                   -- por qué se rechazó
+  decidido_por uuid references pj.personas(id),
+  autor_id     uuid references pj.personas(id),
+  creado       timestamptz not null default now(),
+  actualizado  timestamptz not null default now()
+);
+create index retos_fecha on pj.retos (fecha);

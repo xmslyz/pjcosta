@@ -6,12 +6,12 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 
 | Plik | Co robi |
 |---|---|
-| `01_esquema.sql` | tabele: `diocesis`, `zonas`, `parroquias`, `personas`, `identidades`, `documentos`, `permisos`, `eventos`, `formularios`, `bitacora` |
+| `01_esquema.sql` | tabele: `diocesis`, `zonas`, `parroquias`, `personas`, `identidades`, `documentos`, `permisos`, `eventos`, `grupos`, `retos`, `solicitudes`, `formularios`, `bitacora` |
 | `02_seguridad.sql` | uprawnienia w samej bazie (Row Level Security), rejestracja użytkowników, dziennik zmian; można uruchomić ponownie |
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 110 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 150 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -50,6 +50,23 @@ Ustawa o ochronie danych (LOPDP, art. 21) pozwala młodym od 15 lat samodzielnie
 4. Wiadomości przechowywane przez określony czas i widoczne dla moderatorów; bez znikających wiadomości.
 5. Dla niepełnoletnich bez wysyłania zdjęć, numerów telefonu i linków (filtr po stronie bazy).
 6. Moderatorzy podpisują kodeks postępowania diecezji w sprawie ochrony małoletnich, zanim dostaną rangę.
+
+## Retos (wyzwania dnia do „Maná de hoy”)
+
+Tabela `pj.retos`. Pola potrzebne stronie:
+
+| Pole | Znaczenie |
+|---|---|
+| `texto` | treść (5–280 znaków) |
+| `nivel` | `general`, `diocesis`, `zona`, `parroquia` (liczone z pól poniżej) |
+| `diocesis_id`, `zona_id`, `parroquia_id` | do kogo należy; wszystkie puste = ogólny |
+| `firma` | kto rzuca wyzwanie, np. „Parroquia San Pedro (Pedro Carbo)”; ustawia baza i nie zmienia się po awansie |
+| `fecha` | dzień publikacji (planowanie z wyprzedzeniem); puste = dowolny dzień |
+| `tiempo` | `adviento`, `navidad`, `cuaresma`, `pascua`, `ordinario`; puste = każdy |
+| `estado` | `borrador`, `publicado`, `oculto` |
+| `propuesto_a`, `propuesta` | wysłany wyżej: do `zona`, `diocesis` lub `general`; stan `pendiente`, `aprobada`, `rechazada` (+ `motivo`) |
+
+Każdy pisze retos swojego poziomu (A2: ogólne, B1: diecezjalne, B2: strefowe, B3: parafialne). `pj.proponer_reto(id, 'zona'|'diocesis'|'general')` wysyła wyżej; `pj.decidir_reto(id, true|false, motivo)` zatwierdza ten, kto zarządza poziomem docelowym (ogólne: A1/A2). Po zatwierdzeniu reto przechodzi na wyższy poziom, a podpis zostaje. Strona pobiera np. `select texto, firma, nivel from pj.retos where estado = 'publicado' and (fecha = current_date or fecha is null)` dla diecezji/parafii, którą ogląda.
 
 ## Gość D i formularze
 

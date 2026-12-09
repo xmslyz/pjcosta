@@ -481,6 +481,105 @@ create policy leer on pj.solicitudes for select
 drop policy if exists responder on pj.solicitudes;
 create policy responder on pj.solicitudes for update using (pj.es_admin()) with check (pj.es_admin());
 
+-- Retos ----------------------------------------------------------------------------
+-- Nombre legible de un ámbito, para la firma
+create or replace function pj.nombre_ambito(d text, z uuid, p uuid) returns text
+language sql stable security definer set search_path = pj, public as $$
+  select case when p is not null then (select 'Parroquia ' || nombre || coalesce(' (' || ciudad || ')', '') from pj.parroquias where id = p)
+              when z is not null then (select nombre || ' · ' || (select nombre from pj.diocesis where id = zz.diocesis_id) from pj.zonas zz where id = z)
+              when d is not null then (select tipo || ' de ' || nombre from pj.diocesis where id = d)
+              else 'Pastoral Juvenil Zona Costa' end
+$$;
+
+-- Ámbito al que subiría un reto si se aprueba la propuesta
+create or replace function pj.destino_reto(r pj.retos, out d text, out z uuid, out p uuid)
+language sql stable as $$
+  select case when r.propuesto_a in ('zona', 'diocesis') then r.diocesis_id end,
+         case when r.propuesto_a = 'zona' then coalesce(r.zona_id, (select zona_id from pj.parroquias where id = r.parroquia_id)) end,
+         null::uuid
+$$;
+
+-- ¿Puedo aprobar la propuesta de este reto? (quien gestiona el ámbito de destino)
+create or replace function pj.puede_aprobar(r pj.retos) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select r.propuesta = 'pendiente' and (select pj.puede_ambito(x.d, x.z, x.p) from pj.destino_reto(r) x)
+$$;
+
+-- Sin security definer: así, solo las funciones de abajo (que corren como dueño) cambian la propuesta
+create or replace function pj.preparar_reto() returns trigger
+language plpgsql set search_path = pj, public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.autor_id := pj.yo(); new.creado := now();
+    new.firma := pj.nombre_ambito(new.diocesis_id, new.zona_id, new.parroquia_id);
+    new.propuesto_a := null; new.propuesta := null; new.motivo := null; new.decidido_por := null;
+  elsif not pj.es_sistema() then
+    -- edición normal: la firma, el autor y la propuesta no se tocan a mano
+    new.autor_id := old.autor_id; new.creado := old.creado; new.firma := old.firma;
+    new.propuesta := old.propuesta; new.propuesto_a := old.propuesto_a;
+    new.motivo := old.motivo; new.decidido_por := old.decidido_por;
+  end if;
+  return new;
+end $$;
+create or replace trigger completar_ambito before insert or update on pj.retos
+  for each row execute function pj.completar_ambito();
+create or replace trigger preparar_reto before insert or update on pj.retos
+  for each row execute function pj.preparar_reto();
+create or replace trigger tocar before update on pj.retos for each row execute function pj.tocar_actualizado();
+create or replace trigger anotar after insert or update or delete on pj.retos for each row execute function pj.anotar();
+
+-- Proponer un reto propio al nivel de arriba (zona, diócesis) o a toda la Costa
+create or replace function pj.proponer_reto(reto uuid, a text) returns void
+language plpgsql security definer set search_path = pj, public as $$
+declare r pj.retos;
+begin
+  select * into r from pj.retos where id = reto;
+  if r.id is null or not pj.puede_ambito(r.diocesis_id, r.zona_id, r.parroquia_id) then
+    raise exception 'No puedes proponer este reto';
+  end if;
+  if a not in ('zona', 'diocesis', 'general')
+     or (a = 'zona' and r.nivel <> 'parroquia')
+     or (a = 'zona' and (select zona_id from pj.parroquias where id = r.parroquia_id) is null)
+     or (a = 'diocesis' and r.nivel not in ('parroquia', 'zona'))
+     or (a = 'general' and r.nivel = 'general') then
+    raise exception 'Solo se puede proponer a un nivel más alto que el actual';
+  end if;
+  update pj.retos set propuesto_a = a, propuesta = 'pendiente', motivo = null, decidido_por = null where id = reto;
+end $$;
+
+-- Aprobar (sube de nivel, conserva la firma) o rechazar con un motivo
+create or replace function pj.decidir_reto(reto uuid, aprobar boolean, razon text default null) returns void
+language plpgsql security definer set search_path = pj, public as $$
+declare r pj.retos; dst record;
+begin
+  select * into r from pj.retos where id = reto;
+  if r.id is null or not pj.puede_aprobar(r) then
+    raise exception 'No puedes decidir sobre este reto';
+  end if;
+  select * into dst from pj.destino_reto(r);
+  if aprobar then
+    update pj.retos set diocesis_id = dst.d, zona_id = dst.z, parroquia_id = dst.p,
+           propuesta = 'aprobada', decidido_por = pj.yo(), motivo = null where id = reto;
+  else
+    update pj.retos set propuesta = 'rechazada', decidido_por = pj.yo(), motivo = razon where id = reto;
+  end if;
+end $$;
+
+alter table pj.retos enable row level security;
+drop policy if exists leer on pj.retos;
+create policy leer on pj.retos for select using (
+  estado = 'publicado'
+  or pj.puede_ambito(diocesis_id, zona_id, parroquia_id)
+  or pj.puede_aprobar(retos));
+drop policy if exists crear on pj.retos;
+create policy crear on pj.retos for insert with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+drop policy if exists editar on pj.retos;
+create policy editar on pj.retos for update
+  using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id))
+  with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+drop policy if exists borrar on pj.retos;
+create policy borrar on pj.retos for delete using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+
 -- Usuarios (C) -----------------------------------------------------------------
 -- Registro con cédula. Desde 15 años consiente el propio joven; con menos de 15 hace falta
 -- su representante legal (LOPDP art. 21). La cuenta queda "sin verificar" hasta que un
@@ -591,4 +690,5 @@ grant insert, delete on pj.documentos to pj_web;
 grant insert, update, delete on pj.formularios to pj_web;
 grant insert, update, delete on pj.grupos to pj_web;
 grant insert, update on pj.solicitudes to pj_web;
+grant insert, update, delete on pj.retos to pj_web;
 grant execute on all functions in schema pj to pj_web;
