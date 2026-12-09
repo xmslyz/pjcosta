@@ -1183,6 +1183,51 @@ create policy resolver on pj.reportes for update using (
   exists (select 1 from pj.chat c where c.id = chat_id and pj.modero_chat(c))
   or exists (select 1 from pj.comentarios c where c.id = comentario_id and pj.modero_comentario(c))) with check (true);
 
+-- Retos aceptados y logrados -----------------------------------------------------------
+create or replace function pj.preparar_reto_hecho() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  if tg_op = 'INSERT' then
+    if pj.yo() is null then raise exception 'Para aceptar un reto necesitas una cuenta'; end if;
+    if not exists (select 1 from pj.retos where id = new.reto_id and estado = 'publicado') then
+      raise exception 'Este reto no está publicado';
+    end if;
+    new.persona_id := pj.yo(); new.aceptado := now(); new.logrado := null; new.marcado := null;
+  else
+    if (new.reto_id, new.persona_id, new.aceptado) is distinct from (old.reto_id, old.persona_id, old.aceptado) then
+      raise exception 'Solo puedes marcar si lo lograste';
+    end if;
+    new.marcado := case when new.logrado is null then null else now() end;
+  end if;
+  return new;
+end $$;
+create or replace trigger preparar before insert or update on pj.retos_hechos
+  for each row execute function pj.preparar_reto_hecho();
+
+alter table pj.retos_hechos enable row level security;
+drop policy if exists mios on pj.retos_hechos;
+create policy mios on pj.retos_hechos for all using (persona_id = pj.yo()) with check (persona_id = pj.yo());
+
+-- Cuántos aceptaron y lograron un reto. Para todos: el total (sin nombres).
+create or replace function pj.total_reto(reto uuid, out aceptaron int, out lograron int)
+language sql stable security definer set search_path = pj, public as $$
+  select count(*)::int, (count(*) filter (where h.logrado))::int
+    from pj.retos_hechos h join pj.retos r on r.id = h.reto_id
+   where h.reto_id = reto and r.estado = 'publicado'
+$$;
+
+-- Para el equipo: cuántos de SU territorio (A1/A2: todos), y cuántos dijeron que esta vez no.
+create or replace function pj.resumen_reto(reto uuid, out aceptaron int, out lograron int, out no_lograron int, out en_camino int)
+language sql stable security definer set search_path = pj, public as $$
+  select count(*)::int, (count(*) filter (where h.logrado))::int,
+         (count(*) filter (where h.logrado = false))::int, (count(*) filter (where h.logrado is null))::int
+    from pj.retos_hechos h
+   where h.reto_id = reto
+     and exists (select 1 from pj.permisos x where x.persona_id = pj.yo())
+     and (pj.es_admin() or exists (select 1 from pj.personas u where u.id = h.persona_id
+                                    and (pj.puede_diocesis(u.diocesis_id) or pj.puede_parroquia(u.parroquia_id))))
+$$;
+
 -- Privilegios del rol web ------------------------------------------------------
 grant usage on schema pj to pj_web;
 grant select on all tables in schema pj to pj_web;
@@ -1198,5 +1243,6 @@ grant insert, update, delete on pj.retos to pj_web;
 grant insert, update, delete on pj.materiales to pj_web;
 grant insert, update on pj.conversaciones to pj_web;
 grant insert on pj.mensajes to pj_web;
+grant insert, update, delete on pj.retos_hechos to pj_web;
 grant insert, update on pj.salas, pj.chat, pj.comentarios, pj.palabras, pj.reportes to pj_web;
 grant execute on all functions in schema pj to pj_web;

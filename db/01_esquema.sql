@@ -424,3 +424,15 @@ create table pj.reportes (
 );
 create unique index reportes_uno_por_persona on pj.reportes
   (autor_id, coalesce(chat_id, comentario_id));
+
+-- Retos aceptados: cada persona acepta un reto y luego marca si lo logró.
+-- Los moderadores solo ven cuántos (en su territorio), nunca quién.
+create table pj.retos_hechos (
+  reto_id      uuid not null references pj.retos(id),
+  persona_id   uuid not null references pj.personas(id),
+  aceptado     timestamptz not null default now(),
+  logrado      boolean,             -- nulo = en camino; true = lo logré; false = esta vez no
+  marcado      timestamptz,
+  primary key (reto_id, persona_id)
+);
+create index retos_hechos_reto on pj.retos_hechos (reto_id);

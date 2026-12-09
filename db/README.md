@@ -11,7 +11,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 302 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 319 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -71,6 +71,12 @@ Tabela `pj.retos`. Pola potrzebne stronie:
 | `propuesto_a`, `propuesta` | wysłany wyżej: do `zona`, `diocesis` lub `general`; stan `pendiente`, `aprobada`, `rechazada` (+ `motivo`) |
 
 Każdy pisze retos swojego poziomu (A2: ogólne, B1: diecezjalne, B2: strefowe, B3: parafialne). `pj.proponer_reto(id, 'zona'|'diocesis'|'general')` wysyła wyżej; `pj.decidir_reto(id, true|false, motivo)` zatwierdza ten, kto zarządza poziomem docelowym (ogólne: A1/A2). Po zatwierdzeniu reto przechodzi na wyższy poziom, a podpis zostaje. Strona pobiera np. `select texto, firma, nivel from pj.retos where estado = 'publicado' and (fecha = current_date or fecha is null)` dla diecezji/parafii, którą ogląda.
+
+### Przyjęcie i wypełnienie reto
+
+`pj.retos_hechos`: osoba z kontem przyjmuje opublikowany reto (`insert (reto_id)`), a potem zaznacza `logrado` = true (udało się) lub false (tym razem nie). Każdy widzi tylko swoje wiersze.
+- `pj.total_reto(id)` → `aceptaron`, `lograron`: dla wszystkich, bez nazwisk (np. „124 jóvenes aceptaron”).
+- `pj.resumen_reto(id)` → `aceptaron`, `lograron`, `no_lograron`, `en_camino`: dla zespołu, liczone tylko z jego terenu (parafia, strefa, diecezja; A1/A2 wszyscy). Nikt nie widzi, kto konkretnie.
 
 ## Formación (materiały)
 
