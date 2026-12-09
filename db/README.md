@@ -9,6 +9,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `01_esquema.sql` | tabele: `diocesis`, `zonas`, `parroquias`, `personas`, `identidades`, `documentos`, `permisos`, `eventos`, `grupos`, `retos`, `materiales`, `solicitudes`, `formularios`, `bitacora` |
 | `02_seguridad.sql` | uprawnienia w samej bazie (Row Level Security), rejestracja użytkowników, dziennik zmian; można uruchomić ponownie |
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
+| `05_palabras_iniciales.sql` | propozycja startowej listy słów dla ¡Spontana! (do przejrzenia przed wgraniem) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
 | `pruebas/pruebas_permisos.sql` | 335 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
