@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se consulta el calendario litúrgico del día con su color y un reto, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo joven o sobrio y unos colores, se navega con una barra de pestañas, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&family=Inter+Tight:wght@800;900&family=Bebas+Neue&family=Bree+Serif&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: alegre, juvenil, cálido, con fe y sin solemnidad excesiva
    IDEA un afiche pintado a mano de encuentro juvenil en la playa, como los rótulos de chivas costeñas
@@ -230,11 +230,13 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 :root[data-skin=sereno] .scene,:root[data-skin=sereno] .map .dio,:root[data-skin=sereno] .shead,:root[data-skin=sereno] .poster li,:root[data-skin=sereno] .steps li,:root[data-skin=sereno] .vive li,:root[data-skin=sereno] .chipl li,:root[data-skin=sereno] .hxt,:root[data-skin=sereno] .kind{filter:saturate(.5)}
 :root[data-skin=sereno] .stk,:root[data-skin=sereno] .poster li,:root[data-skin=sereno] .steps li,:root[data-skin=sereno] .mini{box-shadow:none;border-width:1.5px}
 :root[data-skin=clasico]{--sky1:light-dark(#ffffff,#111315);--sky2:light-dark(#f1f3f5,#1b1e21);--hink:light-dark(#111111,#ffffff);--coral:light-dark(#1f4fd1,#6d8ff0);--mango:light-dark(#1f4fd1,#9fb5f5);--sea2:light-dark(#16181b,#0b0c0d);--sun:light-dark(#e9edf2,#e9edf2)}
-:root[data-style=sobrio] h1,:root[data-style=sobrio] h2,:root[data-style=sobrio] h3,:root[data-style=sobrio] .logo,:root[data-style=sobrio] .burst b,:root[data-style=sobrio] .steps .n,:root[data-style=sobrio] .next b,:root[data-style=sobrio] .hxt .av,:root[data-style=sobrio] footer b{font-family:Figtree,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+:root[data-flat] :is(h1,h2,h3,.logo,.burst b,.steps .n,.next b,.hxt .av,footer b,.page .day,.week button b,.mtxt blockquote,.pt h3,.steps h3,.res h3,.panel h3,.sdet h3){font-family:var(--hf,Figtree),Figtree,system-ui,sans-serif;font-weight:var(--hw,800);letter-spacing:var(--hls,-.02em);text-transform:var(--htt,none);font-style:normal}
 :root[data-skin=clasico] .scene,:root[data-skin=clasico] .map .dio,:root[data-skin=clasico] .shead,:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .vive li,:root[data-skin=clasico] .chipl li,:root[data-skin=clasico] .hxt,:root[data-skin=clasico] .kind{filter:saturate(.22)}
-:root[data-style=sobrio] .stk,:root[data-style=sobrio] .poster li,:root[data-style=sobrio] .steps li,:root[data-style=sobrio] .mini,:root[data-style=sobrio] .back{box-shadow:none;border-width:1px;border-radius:12px}
-:root[data-style=sobrio] .poster li{border-radius:12px}
+:root[data-flat] .stk,:root[data-flat] .poster li,:root[data-flat] .steps li,:root[data-flat] .mini,:root[data-flat] .back{box-shadow:none;border-width:1px;border-radius:var(--rad,12px)}
+:root[data-flat] .poster li{border-radius:var(--rad,12px)}
 :root[data-skin=noche]{color-scheme:dark;--stars:1}
+:root[data-skin=selva]{--sky1:light-dark(#cdeccf,#0d2a1c);--sky2:light-dark(#8fd19e,#1d4a33);--sun:light-dark(#fff3c4,#f1ecd6);--coral:light-dark(#e4572e,#ff7a52);--mango:light-dark(#f2c14e,#f6cf6a);--sea:light-dark(#1f7a4f,#2f9e68);--sea2:light-dark(#1f5f3a,#0e3322);--sea3:light-dark(#3aa36a,#1f6b45);--hill:light-dark(#2d6a3e,#123321);--isle:light-dark(#8aa86a,#21402c)}
+:root[data-skin=atardecer]{--sky1:light-dark(#ffc2d1,#2a1240);--sky2:light-dark(#ff8fab,#4a1d6b);--sun:light-dark(#ffe8a3,#f6e7c6);--coral:light-dark(#7b2cbf,#c084fc);--mango:light-dark(#ffd166,#ffd166);--sea:light-dark(#5a189a,#9d4edd);--sea2:light-dark(#3c096c,#1f0538);--sea3:light-dark(#9d4edd,#5a189a);--isle:light-dark(#c06c9a,#4a2a5a)}
 :root[data-text=grande] body{font-size:18.5px}
 :root[data-text=grande] .hxt b{font-size:14px}
 /* maná diario */
@@ -277,58 +279,152 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 }
 /* modo serio: otro aspecto, no solo color */
-:root[data-style=sobrio] .scene{display:none}
-:root[data-style=sobrio] .htop{padding-bottom:clamp(28px,4vw,48px);align-items:start}
-:root[data-style=sobrio] .hero h1{font-size:clamp(38px,5vw,56px)}
-:root[data-style=sobrio] .nexts{gap:0}
-:root[data-style=sobrio] .next{background:transparent;border:0;border-left:3px solid var(--coral);border-radius:0;padding:6px 16px;margin-bottom:12px}
-:root[data-style=sobrio] .sea,:root[data-style=sobrio] .coral{background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
-:root[data-style=sobrio] .pill h3{color:var(--ink)}
-:root[data-style=sobrio] .pill p,:root[data-style=sobrio] .intro p{color:var(--soft)}
-:root[data-style=sobrio] .pill svg{display:none}
-:root[data-style=sobrio] .chip{border-color:var(--line);color:var(--ink)}
-:root[data-style=sobrio] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-:root[data-style=sobrio] .res{border:1px solid var(--line);border-radius:8px}
-:root[data-style=sobrio] .poster{gap:0;border-top:2px solid var(--ink)}
-:root[data-style=sobrio] .poster li,:root[data-style=sobrio] .poster li:nth-child(even){background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink);grid-template-columns:110px minmax(0,1fr) auto;padding:16px 0}
-:root[data-style=sobrio] .poster li:nth-child(even) .burst,:root[data-style=sobrio] .poster li:nth-child(even) .pt,:root[data-style=sobrio] .poster li:nth-child(even) .tag{order:0;text-align:left}
-:root[data-style=sobrio] .burst{width:auto;height:auto;place-items:start;text-align:left;color:var(--soft)}
-:root[data-style=sobrio] .burst svg{display:none}
-:root[data-style=sobrio] .burst span{padding:0}
-:root[data-style=sobrio] .burst b{color:var(--ink);font-size:24px}
-:root[data-style=sobrio] .pt h3{font-size:20px}
-:root[data-style=sobrio] .tag{border-width:1px}
-:root[data-style=sobrio] .steps li,:root[data-style=sobrio] .steps li:nth-child(even){background:transparent!important;margin-left:0;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);width:100%;padding:14px 0}
-:root[data-style=sobrio] .steps .n{width:40px;height:40px;font-size:18px;background:var(--ink);color:var(--bg)}
-:root[data-style=sobrio] .vive li,:root[data-style=sobrio] .chipl li{background:transparent!important;color:var(--ink)!important;border-width:1px;border-radius:8px}
-:root[data-style=sobrio] .vive li svg{display:none}
-:root[data-style=sobrio] .reto{background:transparent!important;border:0;border-left:3px solid var(--coral);border-radius:0;color:var(--ink)}
-:root[data-style=sobrio] .page{transform:none;box-shadow:none;border-width:1px;border-radius:10px}
-:root[data-style=sobrio] .shead{border-bottom:1px solid var(--line)}
-:root[data-style=sobrio] .shead h1{font-size:clamp(40px,6vw,64px)}
-:root[data-style=sobrio] .seg button,:root[data-style=sobrio] .btn,:root[data-style=sobrio] .back{border-radius:8px}
-:root[data-style=sobrio] .hxt::before{display:none}
+:root[data-flat] .scene{display:none}
+:root[data-flat] .htop{padding-bottom:clamp(28px,4vw,48px);align-items:start}
+:root[data-flat] .hero h1{font-size:clamp(38px,5vw,56px)}
+:root[data-flat] .nexts{gap:0}
+:root[data-flat] .next{background:transparent;border:0;border-left:3px solid var(--coral);border-radius:0;padding:6px 16px;margin-bottom:12px}
+:root[data-flat] .sea,:root[data-flat] .coral{background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
+:root[data-flat]:not([data-skin]) .sea{background:var(--B);border-top:0}
+:root[data-flat] .pill h3{color:var(--ink)}
+:root[data-flat] .pill p,:root[data-flat] .intro p{color:var(--soft)}
+:root[data-flat] .pill svg{display:none}
+:root[data-flat] .chip{border-color:var(--line);color:var(--ink)}
+:root[data-flat] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:root[data-flat] .res{border:1px solid var(--line);border-radius:var(--rad,8px)}
+:root[data-flat] .poster{gap:0;border-top:2px solid var(--ink)}
+:root[data-flat] .poster li,:root[data-flat] .poster li:nth-child(even){background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink);grid-template-columns:110px minmax(0,1fr) auto;padding:16px 0}
+:root[data-flat] .poster li:nth-child(even) .burst,:root[data-flat] .poster li:nth-child(even) .pt,:root[data-flat] .poster li:nth-child(even) .tag{order:0;text-align:left}
+:root[data-flat] .burst{width:auto;height:auto;place-items:start;text-align:left;color:var(--soft)}
+:root[data-flat] .burst svg{display:none}
+:root[data-flat] .burst span{padding:0}
+:root[data-flat] .burst b{color:var(--ink);font-size:24px}
+:root[data-flat] .pt h3{font-size:20px}
+:root[data-flat] .tag{border-width:1px}
+:root[data-flat] .steps li,:root[data-flat] .steps li:nth-child(even){background:transparent!important;margin-left:0;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);width:100%;padding:14px 0}
+:root[data-flat] .steps .n{width:40px;height:40px;font-size:18px;background:var(--ink);color:var(--bg)}
+:root[data-flat] .vive li,:root[data-flat] .chipl li{background:transparent!important;color:var(--ink)!important;border-width:1px;border-radius:var(--rad,8px)}
+:root[data-flat] .vive li svg{display:none}
+:root[data-flat] .reto{background:transparent!important;border:0;border-left:3px solid var(--coral);border-radius:0;color:var(--ink)}
+:root[data-flat] .page{transform:none;box-shadow:none;border-width:1px;border-radius:var(--rad,10px)}
+:root[data-flat] .shead{border-bottom:1px solid var(--line)}
+:root[data-flat] .shead h1{font-size:clamp(40px,6vw,64px)}
+:root[data-flat] .seg button,:root[data-flat] .btn,:root[data-flat] .back{border-radius:var(--rad,8px)}
+:root[data-flat] .hxt::before{display:none}
 
-:root[data-style=sobrio] h2{font-size:clamp(28px,3.4vw,38px)}
-:root[data-style=sobrio] .wave{animation:none}
-:root[data-style=sobrio] .map .dio>g:not(.top){display:none}
-:root[data-style=sobrio] .map .dio .top{transform:none!important;transition:none}
-:root[data-style=sobrio] .shead{background:var(--bg)!important}
-:root[data-style=sobrio] .mini{box-shadow:none;border-width:1px}
-:root[data-style=sobrio] .page{transform:none!important;box-shadow:none!important;border-width:1px!important;border-radius:12px!important}
-:root[data-style=sobrio] .page .top::after{display:none}
-:root[data-style=sobrio] .page .day,:root[data-style=sobrio] .week button b{font-family:Figtree,sans-serif;font-weight:800}
-:root[data-style=sobrio] .mtxt blockquote{font:800 clamp(22px,2.6vw,30px)/1.2 Figtree,sans-serif}
-:root[data-style=sobrio] .reads{gap:4px 14px}
-:root[data-style=sobrio] .reads li{border:0;padding:0;background:none;font-weight:600;color:var(--soft)}
-:root[data-style=sobrio] .reads li:first-child{padding:2px 10px;border-radius:6px}
-:root[data-style=sobrio] .week button{border-width:1px;border-radius:10px}
-:root[data-style=sobrio] .seg button{border-width:1px;min-height:40px;font-weight:600;border-radius:8px}
-:root[data-style=sobrio] .chip{border-width:1px;border-radius:8px}
-:root[data-style=sobrio] select{border-width:1px!important;border-radius:8px!important}
-:root[data-style=sobrio] .mapbox{background:transparent;border:0;padding:0}
-:root[data-style=sobrio] .panel .kind{border-width:1px}
-:root[data-style=sobrio] .reto b{font:800 13px Figtree,sans-serif;text-transform:none;color:var(--soft)}
+:root[data-flat] h2{font-size:clamp(28px,3.4vw,38px)}
+:root[data-flat] .wave{animation:none}
+:root[data-flat] .map .dio>g:not(.top){display:none}
+:root[data-flat] .map .dio .top{transform:none!important;transition:none}
+:root[data-flat]:not([data-bands]) .shead{background:var(--bg)!important}
+:root[data-flat] .mini{box-shadow:none;border-width:1px}
+:root[data-flat] .page{transform:none!important;box-shadow:none!important;border-width:1px!important;border-radius:var(--rad,12px)!important}
+:root[data-flat] .page .top::after{display:none}
+:root[data-flat] .mtxt blockquote{font-size:clamp(22px,2.6vw,30px);line-height:1.2}
+:root[data-flat] .reads{gap:4px 14px}
+:root[data-flat] .reads li{border:0;padding:0;background:none;font-weight:600;color:var(--soft)}
+:root[data-flat] .reads li:first-child{padding:2px 10px;border-radius:var(--rad,6px)}
+:root[data-flat] .week button{border-width:1px;border-radius:var(--rad,10px)}
+:root[data-flat] .seg button{border-width:1px;min-height:40px;font-weight:600;border-radius:var(--rad,8px)}
+:root[data-flat] .chip{border-width:1px;border-radius:var(--rad,8px)}
+:root[data-flat] select{border-width:1px!important;border-radius:var(--rad,8px)!important}
+:root[data-flat] .mapbox{background:transparent;border:0;padding:0}
+:root[data-flat] .panel .kind{border-width:1px}
+:root[data-flat] .reto b{font:800 13px Figtree,sans-serif;text-transform:none;color:var(--soft)}
+/* ===== estilos alternativos (data-flat) y paletas ===== */
+.skins.st6{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:480px){.skins.st6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root[data-flat]{--bg:var(--pg);--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));--line:color-mix(in srgb,var(--pk) 18%,var(--pg));--tint:color-mix(in srgb,var(--pk) 6%,var(--pg));--sky1:var(--A);--sky2:var(--B);--hink:var(--Ai);--sea2:var(--B);--edge:var(--pk);--sea:var(--coral);--on:var(--pg)}
+:root[data-flat] body{font-family:var(--bf,Figtree),Figtree,system-ui,sans-serif}
+:root[data-flat] .btn{color:var(--on)}
+:root[data-flat] .btn.ghost{color:var(--ink)}
+:root[data-flat] .hero .btn{color:var(--A)}
+:root[data-flat] .hero .btn.ghost{color:var(--Ai)}
+:root[data-flat] .hero{--ink:var(--Ai);--soft:color-mix(in srgb,var(--Ai) 72%,var(--A));--line:color-mix(in srgb,var(--Ai) 22%,var(--A))}
+:root[data-flat] .sea{--ink:var(--Bi);--soft:color-mix(in srgb,var(--Bi) 75%,var(--B));--line:color-mix(in srgb,var(--Bi) 25%,var(--B));--on:var(--B);color:var(--Bi)}
+:root[data-flat] footer{background:var(--pk);color:color-mix(in srgb,var(--pg) 80%,var(--pk))}
+:root[data-flat] footer b{color:var(--pg)}
+:root[data-flat] .res{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+:root[data-flat] .res small{color:var(--coral)}
+:root[data-flat] .back,:root[data-flat] .mini{background:var(--bg);color:var(--ink)}
+:root[data-flat] .shead{color:var(--ink)}
+:root[data-flat] .tag{background:transparent;color:inherit;border-color:currentColor}
+:root[data-flat] .tag.real{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:root[data-flat] .poster li,:root[data-flat] .steps li{color:var(--ink)}
+/* tarjetas: siempre con la tinta de la página */
+:root[data-flat] :is(.stk,.page,.res,.week button,.seg button,select,input,.out,.facts div,.back,.mini,dialog){--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));--line:color-mix(in srgb,var(--pk) 18%,var(--pg));--edge:var(--pk);--on:var(--pg);color:var(--ink)}
+:root[data-flat] :is(select,input){background:var(--pg)}
+:root[data-flat] :is(.seg button,.week button,.chip)[aria-pressed=true]{background:var(--pk);color:var(--pg)}
+:root[data-flat] .coral .chip[aria-pressed=true]{background:var(--ink);color:var(--on)}
+
+/* bandas de color (Foro, Cartel, Cuaderno) */
+:root[data-bands] :is(#mana,#vive,#redes){background:var(--B)!important;--ink:var(--Bi);--soft:color-mix(in srgb,var(--Bi) 75%,var(--B));--line:color-mix(in srgb,var(--Bi) 25%,var(--B));--edge:var(--Bi);--tint:color-mix(in srgb,var(--Bi) 8%,var(--B));--on:var(--B);color:var(--Bi);border-top:0}
+:root[data-bands] :is(#ruta,#unete){background:var(--A)!important;--ink:var(--Ai);--soft:color-mix(in srgb,var(--Ai) 75%,var(--A));--line:color-mix(in srgb,var(--Ai) 25%,var(--A));--edge:var(--Ai);--tint:color-mix(in srgb,var(--Ai) 8%,var(--A));--on:var(--A);color:var(--Ai);border-top:0}
+:root[data-bands] :is(#agenda,#encaja){background:var(--C)!important;--ink:var(--Ci);--soft:color-mix(in srgb,var(--Ci) 75%,var(--C));--line:color-mix(in srgb,var(--Ci) 25%,var(--C));--edge:var(--Ci);--tint:color-mix(in srgb,var(--Ci) 8%,var(--C));--on:var(--C);color:var(--Ci);border-top:0}
+:root[data-bands] .hero .count strong{color:var(--Ai)}
+:root[data-bands] .mapbox{background:var(--pg);border-radius:var(--rad);padding:12px}
+:root[data-bands] :is(.poster li,.poster li:nth-child(even),.steps li,.steps li:nth-child(even),.reto,.next){background:var(--pg)!important;--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));--line:color-mix(in srgb,var(--pk) 18%,var(--pg));color:var(--pk);border:0;border-radius:var(--rad);padding:16px 18px;margin-bottom:10px}
+:root[data-bands] .poster{border-top:0;gap:10px}
+:root[data-bands] .slist{background:var(--pg);--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));color:var(--pk);padding:0 16px}
+:root[data-bands] .comb .hxt{color:#14110f}
+
+/* Calma: sans ligera, botones de contorno */
+:root[data-style=calma]{--hf:Figtree;--hw:400;--hls:-.03em;--rad:2px}
+:root[data-style=calma] .btn{border-width:1.5px;font-weight:600;border-radius:2px}
+:root[data-style=calma] .hero .btn:not(.ghost){background:transparent;color:var(--Ai)}
+:root[data-style=calma] .btn:not(.ghost)::after{content:"→";margin-left:12px}
+:root[data-style=calma] .hero h1{font-size:clamp(40px,5.4vw,64px);line-height:1.08}
+:root[data-style=calma] .next{border-left-color:var(--mango)}
+
+/* Foro: grotesca muy gruesa y apretada, tarjetas crema, etiquetas píldora */
+:root[data-style=foro]{--hf:"Inter Tight";--hw:900;--hls:-.05em;--rad:4px}
+:root[data-style=foro] :is(h1,h2,h3,.pt h3,.next b,.logo){word-spacing:.1em}
+:root[data-style=foro] :is(h1,h2){line-height:.92}
+:root[data-style=foro] .hero h1{font-size:clamp(52px,8vw,104px)}
+:root[data-style=foro] h2{font-size:clamp(36px,5vw,60px)}
+:root[data-style=foro] .btn{border-radius:999px;min-height:40px;padding:8px 18px;font-size:15px}
+:root[data-style=foro] .tag,:root[data-style=foro] .burst b{border-radius:999px}
+:root[data-style=foro] .tag{background:var(--mango);color:#14110f;border:0;padding:3px 10px}
+:root[data-style=foro] .reads li:first-child{border-radius:999px}
+:root[data-style=foro] .poster .burst span{background:var(--mango);color:#14110f;border-radius:999px;padding:4px 10px}
+:root[data-style=foro] .poster .burst b{color:#14110f;font-size:18px}
+
+/* Cartel: mayúsculas condensadas, líneas negras */
+:root[data-style=cartel]{--hf:"Bebas Neue";--hw:400;--hls:.005em;--htt:uppercase;--rad:0px}
+:root[data-style=cartel] :is(h1,h2,h3){line-height:.92}
+:root[data-style=cartel] .hero h1{font-size:clamp(60px,9vw,120px)}
+:root[data-style=cartel] h2{font-size:clamp(44px,6vw,72px);padding-bottom:8px;border-bottom:2px solid currentColor}
+:root[data-style=cartel] .pt h3,:root[data-style=cartel] .steps h3,:root[data-style=cartel] .next b{font-size:28px}
+:root[data-style=cartel] .mtxt blockquote{font-size:clamp(34px,4vw,48px)}
+:root[data-style=cartel] .page .day{font-size:clamp(96px,13vw,140px)}
+:root[data-style=cartel] .btn{border-radius:999px;text-transform:uppercase;letter-spacing:.04em;font-size:14px}
+:root[data-style=cartel] :is(.poster li,.steps li,.reto,.next){border-top:3px solid var(--pk)!important}
+:root[data-style=cartel] .lead,:root[data-style=cartel] .meta{text-transform:uppercase;font-weight:800;font-size:15px;letter-spacing:.02em}
+
+/* Cuaderno: slab serif, bordes a mano */
+:root[data-style=cuaderno]{--hf:"Bree Serif";--hw:400;--hls:-.01em;--rad:3px}
+:root[data-style=cuaderno] :is(.stk,.page,.res,.poster li,.steps li,.reto,.next,.week button,.back,.mini,.btn,.mapbox,.seg button){position:relative;border-color:transparent!important;box-shadow:none!important}
+@media(min-width:861px){:root[data-style=cuaderno] .mapgrid>div:last-child{position:sticky}}
+:root[data-style=cuaderno] :is(.stk,.page,.res,.poster li,.steps li,.reto,.next,.week button,.back,.mini,.btn,.mapbox,.seg button)::after{content:"";position:absolute;inset:-1px;border:2.5px solid var(--edge);border-radius:4px;filter:url(#rough);pointer-events:none}
+:root[data-style=cuaderno] .reto,:root[data-style=cuaderno] .next{border-left:0}
+:root[data-style=cuaderno] h2{display:inline-block;background:linear-gradient(transparent 82%,color-mix(in srgb,var(--mango) 70%,transparent) 82%,color-mix(in srgb,var(--mango) 70%,transparent) 94%,transparent 94%)}
+:root[data-style=cuaderno] .hero h1{font-size:clamp(46px,6.4vw,80px)}
+:root[data-style=cuaderno] .btn{border-radius:4px}
+:root[data-style=cuaderno] .page .top{margin:3px 3px 0}
+
+/* Viaje: serif editorial, bloques cálidos */
+:root[data-style=viaje]{--hf:"Instrument Serif";--hw:400;--hls:-.01em;--rad:2px}
+:root[data-style=viaje] .hero h1{font-size:clamp(56px,8.4vw,108px);line-height:.95}
+:root[data-style=viaje] h2{font-size:clamp(38px,5vw,60px)}
+:root[data-style=viaje] :is(.pt h3,.steps h3,.next b){font-size:28px}
+:root[data-style=viaje] .mtxt blockquote{font-size:clamp(30px,3.6vw,44px);line-height:1.05}
+:root[data-style=viaje] :is(.poster li,.poster li:nth-child(even),.steps li,.steps li:nth-child(even),.reto,.next,.stk,.page){background:var(--B)!important;--ink:var(--Bi);--soft:color-mix(in srgb,var(--Bi) 72%,var(--B));--line:color-mix(in srgb,var(--Bi) 25%,var(--B));--edge:var(--Bi);color:var(--Bi);border:0!important;border-radius:2px;padding:16px 18px;margin-bottom:10px}
+:root[data-style=viaje] .page .top{border-bottom:1px solid var(--line)}
+:root[data-style=viaje] .btn{border-radius:2px;border-width:1px;font-weight:600;min-height:40px}
+:root[data-style=viaje] .hero .btn:not(.ghost){background:var(--Ai);color:var(--A)}
+:root[data-style=viaje] .poster{border-top:0;gap:10px}
+:root[data-style=viaje] .sea{border-top:0}
+
 .slist{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
 .slist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .slist i{width:12px;height:12px;border-radius:50%}
@@ -339,6 +435,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg>
 <nav class="topnav"><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#inicio" data-tab="inicio">Inicio</a><a href="#mana" data-tab="mana">Hoy</a><a href="#ruta" data-tab="ruta">Mapa</a><a href="#agenda" data-tab="agenda">Agenda</a><a href="#redes" data-tab="redes">Redes</a><a href="#unete" data-tab="unete">Únete</a></div><div class="nbtns"><button class="ibtn" id="skinbtn" type="button" aria-label="Tu estilo" title="Tu estilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button><button class="ibtn" id="loginbtn" type="button" aria-label="Iniciar sesión" title="Iniciar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg></button></div></div></nav>
 <nav class="tabbar" aria-label="Secciones"><a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></a><a href="#mana" data-tab="mana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Hoy</span></a><a href="#ruta" data-tab="ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span>Mapa</span></a><a href="#agenda" data-tab="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Agenda</span></a><a href="#redes" data-tab="redes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M9.6 10.6l4.8-3M9.6 13.4l4.8 3"/></svg><span>Redes</span></a><a href="#unete" data-tab="unete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Únete</span></a></nav>
 
@@ -512,17 +609,16 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
     <h2 id="skin-t">Tu estilo</h2>
     <p style="margin:0;color:var(--soft)">Elige cómo quieres ver la página. Cuando inicies sesión, se guardará en tu cuenta. Por ahora queda en este navegador.</p>
     <h3 style="font:800 17px Figtree,sans-serif;margin:16px 0 0">Estilo</h3>
-    <div class="skins" id="stylef">
-      <label><input type="radio" name="st" value="joven"><span>Joven<small>Dibujos, colores y tarjetas tipo afiche</small></span></label>
-      <label><input type="radio" name="st" value="sobrio"><span>Sobrio<small>Más calma: listas simples, sin dibujos, sombras ni animación</small></span></label>
+    <div class="skins st6" id="stylef">
+      <label><input type="radio" name="st" value="joven"><span>Joven<small>Pegatinas, dibujos y sombras</small></span></label>
+      <label><input type="radio" name="st" value="calma"><span style="font-weight:400">Calma<small>Limpio y tranquilo, mucho blanco</small></span></label>
+      <label><input type="radio" name="st" value="foro"><span style="font:900 18px 'Inter Tight';letter-spacing:-.05em">Foro<small>Bloques de color, letras gruesas</small></span></label>
+      <label><input type="radio" name="st" value="cartel"><span style="font:400 21px 'Bebas Neue'">CARTEL<small>Mayúsculas, líneas y bloques</small></span></label>
+      <label><input type="radio" name="st" value="cuaderno"><span style="font:400 18px 'Bree Serif'">Cuaderno<small>Trazos a mano, como apuntes</small></span></label>
+      <label><input type="radio" name="st" value="viaje"><span style="font:400 21px 'Instrument Serif'">Viaje<small>Elegante, serif y tonos cálidos</small></span></label>
     </div>
     <h3 style="font:800 17px Figtree,sans-serif;margin:8px 0 0">Colores</h3>
-    <div class="skins">
-      <label><input type="radio" name="sk" value="fiesta"><span><span class="sw"><i style="background:#ffcf7a"></i><i style="background:#f2552c"></i><i style="background:#00707a"></i><i style="background:#ff6fae"></i></span>Fiesta<small>Colores de playa y afiche</small></span></label>
-      <label><input type="radio" name="sk" value="sereno"><span><span class="sw"><i style="background:#e8efec"></i><i style="background:#b8664f"></i><i style="background:#33524f"></i><i style="background:#cfae62"></i></span>Sereno<small>Tonos suaves, sin sombras</small></span></label>
-      <label><input type="radio" name="sk" value="clasico"><span><span class="sw"><i style="background:#ffffff"></i><i style="background:#111111"></i><i style="background:#1f4fd1"></i><i style="background:#d5d9de"></i></span>Neutro<small>Blanco, negro y un azul</small></span></label>
-      <label><input type="radio" name="sk" value="noche"><span><span class="sw"><i style="background:#0b1d3a"></i><i style="background:#061a1f"></i><i style="background:#ff7a52"></i><i style="background:#ffc94d"></i></span>Noche<small>Fondo oscuro</small></span></label>
-    </div>
+    <div class="skins" id="colf"></div>
     <div class="row">
       <div class="seg" id="tsz" aria-label="Tamaño de letra"><button type="button" data-t="normal" aria-pressed="true">Letra normal</button><button type="button" data-t="grande" aria-pressed="false">Letra grande</button></div>
       <button class="btn" value="ok">Listo</button>
@@ -674,15 +770,60 @@ f.addEventListener("submit",e=>{e.preventDefault();
 $("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(msg.textContent);$("#copy").textContent="Copiado"}catch(e){$("#copy").textContent="Selecciona el texto y cópialo"}});
 /* estilo personal */
 const root=document.documentElement,dlg=$("#skin"),skf=$("#skinf");
-const setSkin=v=>{if(v==="fiesta")root.removeAttribute("data-skin");else root.setAttribute("data-skin",v);try{localStorage.setItem("pjc-skin",v)}catch(e){}};
-const setText=v=>{if(v==="grande")root.setAttribute("data-text","grande");else root.removeAttribute("data-text");$("#tsz").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===v));try{localStorage.setItem("pjc-text",v)}catch(e){}};
-let sk0="fiesta",tx0="normal";try{sk0=localStorage.getItem("pjc-skin")||sk0;tx0=localStorage.getItem("pjc-text")||tx0}catch(e){}
-setSkin(sk0);setText(tx0);
-skf.querySelector(`input[name="sk"][value="${sk0}"]`).checked=true;
-const setStyle=v=>{if(v==="sobrio")root.setAttribute("data-style","sobrio");else root.removeAttribute("data-style");try{localStorage.setItem("pjc-style",v)}catch(e){}if(window.__dc)window.__dc()};
-let st0="joven";try{st0=localStorage.getItem("pjc-style")||st0}catch(e){}
-setStyle(st0);skf.querySelector(`input[name="st"][value="${st0}"]`).checked=true;
-skf.addEventListener("change",e=>{if(e.target.name==="sk")setSkin(e.target.value);if(e.target.name==="st")setStyle(e.target.value)});
+/* paletas: [nombre, oscuro, A, texto A, B, texto B, C, texto C, fondo, tinta, acento, acento 2] */
+const PALS={
+calma:[["Cielo",0,"#0b0b0b","#ffffff","#7cc4e2","#062a3a","#f3f6f8","#111111","#ffffff","#111111","#1f7fb0","#7cc4e2"],
+["Arena",0,"#2b2622","#f6efe6","#e9dccb","#2b2622","#f6f1ea","#2b2622","#fffdf9","#2b2622","#a0642e","#d9b48a"],
+["Salvia",0,"#23362e","#eef3ee","#c2d6c2","#1a2b23","#eef3ee","#1a2b23","#fbfcfa","#1a2b23","#3f7a5c","#9cc4a6"],
+["Niebla",0,"#e9ecef","#16191d","#dfe3e8","#16191d","#f4f5f7","#16191d","#ffffff","#16191d","#3c4a5c","#aab4c0"],
+["Lavanda",0,"#2e2547","#f2effa","#d6cef0","#241c3a","#f3f0fa","#241c3a","#ffffff","#241c3a","#6b55b8","#b9a8ec"],
+["Noche",1,"#000000","#e9eef2","#0f2a36","#cfe8f3","#11161a","#e9eef2","#0b0f12","#e9eef2","#7cc4e2","#2f8fc0"]],
+foro:[["Foro",0,"#22a052","#4a0618","#ff92c8","#4a0618","#1593ff","#2a0410","#fff8e4","#4a0618","#4a0618","#f2b705"],
+["Cítrico",0,"#ff8a2a","#2a1240","#c8e64a","#2a1240","#a98bff","#1d0b33","#fffaf0","#2a1240","#2a1240","#ffd23f"],
+["Laguna",0,"#2cc4b2","#0b2b3a","#ffb4a2","#0b2b3a","#6aa7ff","#08202c","#f7fbfa","#0b2b3a","#0b2b3a","#ffe066"],
+["Uva",0,"#b79dff","#2e1065","#fde047","#2e1065","#f78fc8","#2e1065","#faf7ff","#2e1065","#2e1065","#fde047"],
+["Tierra",0,"#d9ab7c","#3a1f0f","#e9c46a","#3a1f0f","#9dbba4","#22301f","#fefae0","#3a1f0f","#3a1f0f","#e9c46a"],
+["Noche",1,"#14532d","#ffd6e7","#7a1640","#ffd6e7","#1e3a8a","#dbe6ff","#1a0f14","#fde7ef","#ff92c8","#facc15"]],
+cartel:[["Sol",0,"#ffd400","#111111","#9bd67a","#111111","#ef5350","#111111","#ffffff","#111111","#111111","#ffd400"],
+["Chicle",0,"#ff9ec7","#1a1026","#b7a6ff","#1a1026","#ffd35c","#1a1026","#ffffff","#1a1026","#1a1026","#ff9ec7"],
+["Menta",0,"#7fe0c3","#10201c","#ffe17a","#10201c","#ff8a65","#10201c","#ffffff","#10201c","#10201c","#7fe0c3"],
+["Cobalto",0,"#5b86ff","#0a0f2c","#ffd23f","#0a0f2c","#e8e8e8","#0a0f2c","#ffffff","#0a0f2c","#0a0f2c","#ffd23f"],
+["Mono",0,"#f2f2f2","#111111","#111111","#ffffff","#d9d9d9","#111111","#ffffff","#111111","#111111","#ffd400"],
+["Neón",1,"#111111","#d7ff3a","#1b1b1b","#ff6fae","#0b0b0b","#46e3ff","#000000","#f2f2f2","#d7ff3a","#ff6fae"]],
+cuaderno:[["Tinta azul",0,"#dfe6ea","#2a4fd6","#3d63e8","#ffffff","#eef2f5","#2a4fd6","#ffffff","#1e2f8a","#3d63e8","#9fb4ff"],
+["Tinta roja",0,"#f4e4df","#a8301f","#c0392b","#ffffff","#faf1ee","#a8301f","#ffffff","#5a1a12","#c0392b","#f2a99c"],
+["Bosque",0,"#e3ece3","#2f6b3a","#2f6b3a","#ffffff","#f1f6f1","#2f6b3a","#ffffff","#1f3d25","#2f6b3a","#a8d5a2"],
+["Grafito",0,"#ececec","#222222","#2b2b2b","#ffffff","#f6f6f6","#222222","#ffffff","#222222","#222222","#cfcfcf"],
+["Sepia",0,"#f1e6d2","#7a4b1e","#7a4b1e","#fdf6ea","#f8f0e2","#7a4b1e","#fffaf1","#4a2e12","#7a4b1e","#e5c48f"],
+["Pizarra",1,"#1a2238","#a9bcff","#3d63e8","#ffffff","#141a2b","#cdd8ff","#0f1424","#dfe6ff","#a9bcff","#3d63e8"]],
+viaje:[["Mostaza",0,"#e9e2d5","#1b1b1b","#fbbf45","#1b1b1b","#fbbf45","#1b1b1b","#f4efe6","#1b1b1b","#8a5a00","#fbbf45"],
+["Terracota",0,"#efe4da","#1e120c","#e08a63","#1e120c","#e08a63","#1e120c","#f8f2ec","#1e120c","#a24a26","#e08a63"],
+["Oliva",0,"#e8e8d8","#1b1d10","#b5ba7c","#1b1d10","#b5ba7c","#1b1d10","#f5f5ea","#1b1d10","#5f6633","#b5ba7c"],
+["Cielo",0,"#e6edf2","#0d1f2b","#a9cbe2","#0d1f2b","#a9cbe2","#0d1f2b","#f3f7fa","#0d1f2b","#2c6e95","#a9cbe2"],
+["Rosa",0,"#f3e6e6","#2a1216","#eeb2ba","#2a1216","#eeb2ba","#2a1216","#faf3f3","#2a1216","#a0384b","#eeb2ba"],
+["Noche",1,"#191714","#f1e9da","#3a2c12","#fbd27a","#14120f","#f1e9da","#100e0b","#f1e9da","#fbbf45","#c98a12"]]};
+const JOVEN=[["fiesta","Fiesta","Colores de playa y afiche",["#ffcf7a","#f2552c","#00707a","#ff6fae"]],["sereno","Sereno","Tonos suaves, sin sombras",["#e8efec","#b8664f","#33524f","#cfae62"]],["clasico","Neutro","Blanco, negro y un azul",["#ffffff","#111111","#1f4fd1","#d5d9de"]],["selva","Selva","Verdes de manglar y mango",["#cdeccf","#e4572e","#1f5f3a","#f2c14e"]],["atardecer","Atardecer","Rosa y morado de cielo",["#ffc2d1","#7b2cbf","#3c096c","#ffd166"]],["noche","Noche","Fondo oscuro",["#0b1d3a","#061a1f","#ff7a52","#ffc94d"]]];
+const PV=["--A","--Ai","--B","--Bi","--C","--Ci","--pg","--pk","--coral","--mango"];
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+const setSkin=v=>{if(v==="fiesta")root.removeAttribute("data-skin");else root.setAttribute("data-skin",v)};
+const setText=v=>{if(v==="grande")root.setAttribute("data-text","grande");else root.removeAttribute("data-text");$("#tsz").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===v));ls("pjc-text",v)};
+let curSt=ls("pjc-style")||"joven";if(curSt==="sobrio")curSt="calma";if(curSt!=="joven"&&!PALS[curSt])curSt="joven";
+const colKey=()=>curSt==="joven"?"pjc-skin":"pjc-col-"+curSt;
+const curCol=()=>{const v=ls(colKey());if(curSt==="joven")return JOVEN.some(j=>j[0]===v)?v:"fiesta";const n=+v;return n>=0&&n<PALS[curSt].length?String(n):"0"};
+const applyLook=()=>{
+  const c=curCol();
+  if(curSt==="joven"){["data-flat","data-bands","data-style"].forEach(a=>root.removeAttribute(a));PV.forEach(v=>root.style.removeProperty(v));root.style.colorScheme="";setSkin(c)}
+  else{root.removeAttribute("data-skin");root.setAttribute("data-style",curSt);root.setAttribute("data-flat","");
+    if(["foro","cartel","cuaderno"].includes(curSt))root.setAttribute("data-bands","");else root.removeAttribute("data-bands");
+    const p=PALS[curSt][+c];PV.forEach((v,i)=>root.style.setProperty(v,p[i+2]));root.style.colorScheme=p[1]?"dark":"light"}
+  if(window.__dc)window.__dc()};
+const drawCols=()=>{const c=curCol();
+  $("#colf").innerHTML=(curSt==="joven"?JOVEN.map(j=>[j[0],j[1],j[2],j[3]]):PALS[curSt].map((p,i)=>[String(i),p[0],p[1]?"Fondo oscuro":"",[p[2],p[4],p[6],p[10]]])).map(([v,n,d,sw])=>`<label><input type="radio" name="sk" value="${v}"${v===c?" checked":""}><span><span class="sw">${sw.map(x=>`<i style="background:${x}"></i>`).join("")}</span>${n}${d?`<small>${d}</small>`:""}</span></label>`).join("")};
+setText(ls("pjc-text")||"normal");applyLook();drawCols();
+skf.querySelector(`input[name="st"][value="${curSt}"]`).checked=true;
+skf.addEventListener("change",e=>{
+  if(e.target.name==="st"){curSt=e.target.value;ls("pjc-style",curSt);applyLook();drawCols()}
+  if(e.target.name==="sk"){ls(colKey(),e.target.value);applyLook()}});
 $("#tsz").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setText(b.dataset.t)});
 $("#loginbtn").addEventListener("click",()=>{const l=$("#login");try{l.showModal()}catch(e){l.setAttribute("open","")}});
 $("#skinbtn").addEventListener("click",()=>{try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}});
@@ -718,7 +859,7 @@ const list=()=>S.map((s,i)=>({...s,i})).filter(s=>(fN==="all"||s[fN])&&(fL==="to
 const drawComb=()=>{
   const L=list(),W=comb.clientWidth||600,cols=W<520?3:Math.max(3,Math.floor((W-64)/128)),w=Math.min(128,W/(cols+.5)),h=w*1.1547;comb.classList.toggle("sm",w<118);
   $("#scount").textContent=L.length===1?"1 perfil":`${L.length} perfiles`;
-  if(root.getAttribute("data-style")==="sobrio"){comb.style.height="auto";comb.classList.remove("sm");comb.innerHTML=L.length?`<ul class="slist">${L.map(s=>`<li><i style="background:${s.l==="zona"?"#ffbf2e":byId(s.d).c}"></i><span><b>${s.n}</b> <small>${s.c||LV1[s.l]}</small></span><span class="ic">${Object.keys(NET).filter(k=>s[k]).map(k=>NET[k][1]).join("")}</span></li>`).join("")}</ul>`:`<p class="empty">Ningún perfil con estos filtros todavía.</p>`;return}
+  if(["calma","viaje"].includes(root.getAttribute("data-style"))){comb.style.height="auto";comb.classList.remove("sm");comb.innerHTML=L.length?`<ul class="slist">${L.map(s=>`<li><i style="background:${s.l==="zona"?"#ffbf2e":byId(s.d).c}"></i><span><b>${s.n}</b> <small>${s.c||LV1[s.l]}</small></span><span class="ic">${Object.keys(NET).filter(k=>s[k]).map(k=>NET[k][1]).join("")}</span></li>`).join("")}</ul>`:`<p class="empty">Ningún perfil con estos filtros todavía.</p>`;return}
   if(!L.length){comb.style.height="auto";comb.innerHTML=`<p class="empty">Ningún perfil con estos filtros todavía.</p>`;return}
   const rows=Math.ceil(L.length/cols);comb.style.height=(h+(rows-1)*h*.75+8)+"px";
   comb.innerHTML=L.map((s,k)=>{const r=Math.floor(k/cols),c=k%cols,x=c*w+(r%2?w/2:0),y=r*h*.75,d=byId(s.d);
