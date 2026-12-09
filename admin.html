@@ -567,11 +567,12 @@ R.spontana=()=>{
  const f=V.f||'rev';
  const seg=segSp(f);
  const head=back()+'<h1>¡Spontana!</h1><p class="lead">Un solo chat para todos los jóvenes de la Costa, más los comentarios bajo los materiales. Nunca mensajes privados. Todos escriben con su nombre de cuenta.</p><div class="acts" style="margin:0 0 14px"><a class="btn main big" href="./#spontana">Ver el chat en la página</a></div>'+seg;
- if(f==='pal'){const edit=S.as==='B1';const pal=S.palabras||[];
+ if(f==='pal'){const edit=false;// solo A1/A2 cambian la lista (no hay vista de administración en esta demo)
+ const pal=S.palabras||[];
   const fila=w=>'<button class="opt palabra" '+(w.costa||!edit?'disabled ':'')+'data-wtog="'+w.id+'" aria-pressed="'+w.activa+'"><span class="dot" style="border-radius:6px"></span><span>'+esc(w.palabra)+'<small>'+(w.accion==='bloquear'?'No se envía':'Se oculta hasta que lo revises')+'</small></span></button>';
-  return head+'<p class="lead">'+(edit?'Marca las palabras que el chat debe vigilar y añade las que faltan. El cambio vale al momento en toda la diócesis.':'Las palabras de la diócesis las decide el moderador diocesano. Si falta alguna, escríbele desde Mensajes.')+'</p>'+
+  return head+'<p class="lead">'+(edit?'Marca las palabras que el chat debe vigilar y añade las que faltan. El cambio vale al momento en toda la diócesis.':'La lista la decide solo el Administrador zonal (Costa). Aquí ves qué vigila el chat. Si falta una palabra o sobra alguna, escríbele desde Mensajes.')+'</p>'+
   (edit?'<div class="form" style="margin-bottom:16px"><label for="w-n">Nueva palabra o frase<input id="w-n" maxlength="40" placeholder="Por ejemplo: pásame tu número"></label><div class="seg">'+[['bloquear','No se envía'],['revisar','Se oculta hasta revisarla']].map(x=>'<button data-wacc="'+x[0]+'" aria-pressed="'+((V.wacc||'bloquear')===x[0])+'">'+x[1]+'</button>').join('')+'</div><div class="acts"><button class="btn main" data-wadd>Añadir</button></div></div>':'')+
-  '<h2>De la diócesis</h2><div class="opts form">'+pal.filter(w=>!w.costa).map(fila).join('')+'</div><h2>De toda la Costa</h2><p class="lead">Las decide el Administrador zonal (Costa).</p><div class="opts form">'+pal.filter(w=>w.costa).map(fila).join('')+'</div>'}
+  '<h2>Solo para la Diócesis de Daule</h2><div class="opts form">'+pal.filter(w=>!w.costa).map(fila).join('')+'</div><h2>Para toda la Costa</h2><div class="opts form">'+pal.filter(w=>w.costa).map(fila).join('')+'</div>'}
  if(f==='sal'){const l=misSalas();const nombreMio=S.as==='B1'?'la diócesis':S.as==='B2'?zona(ME.B2.zona).nombre:par(ME.B3.par).nombre;
   return head+'<p class="lead">Salas solo para moderadores, para coordinarse. Los jóvenes no las ven. Una sala cerrada se puede leer, pero no se escribe.</p>'+
   (!l.some(x=>x.id===miAmbito())?'<div class="acts" style="margin:0 0 14px"><button class="btn main big" data-snueva>＋ Abrir la sala del equipo de '+esc(nombreMio)+'</button></div>':'')+
