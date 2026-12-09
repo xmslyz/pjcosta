@@ -565,6 +565,13 @@ html.fiat-on{overflow:hidden}
 #shead .aviso .btn{background:#14110f;border-color:#14110f;color:#fff;padding:8px 16px;font-size:15px}
 .mbadge{display:inline-grid;place-items:center;min-width:26px;height:19px;padding:0 5px;border-radius:6px;font:800 11px/1 Figtree,sans-serif;letter-spacing:.04em;vertical-align:2px;font-style:normal;text-transform:none}
 .m-A{background:#14110f;color:#fff}.m-MD{background:#e2552f;color:#fff}.m-MZ{background:#1f7a8c;color:#fff}.m-MP{background:#f2b134;color:#14110f}
+.pacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.poster li:nth-child(even) .pacts{justify-content:flex-end}
+.pbtn{display:inline-block;padding:6px 14px;border-radius:99px;border:2px solid #14110f;background:#fff;color:#14110f;font-weight:800;font-size:14px;text-decoration:none}
+.pbtn.dk{background:#14110f;color:#fff}.pbtn.off{opacity:.6;cursor:default}
+.afth{padding:0;border:2px solid #14110f;border-radius:10px;overflow:hidden;width:54px;height:54px;background:#fff;cursor:zoom-in}.afth img{width:100%;height:100%;object-fit:cover;display:block}
+dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog.afdlg img{max-width:100%;max-height:75vh;border-radius:12px}
+:root[data-flat] .pbtn{border-width:1px}
 .ibtn.ava{position:relative}.ibtn.ava .mbadge{position:absolute;right:-8px;bottom:-6px;min-width:22px;height:16px;font-size:10px;box-shadow:0 0 0 2px var(--bg)}
 .ibtn.ava{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:800;font-size:15px}
 .ucard{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
@@ -969,14 +976,32 @@ pickD(saved);fd.value=saved;
 /* agenda estilo afiche */
 const burst=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,r=i%2?40:50;return (50+r*Math.cos(a)).toFixed(1)+","+(50+r*Math.sin(a)).toFixed(1)}).join(" ")}" fill="#fff" stroke="var(--edge)" stroke-width="3"/></svg>`;
 const CYC=["#ffbf2e","#ff6fae","#22c3c9","#b8dc4a","#a98bff","#ff8a1f"];
-const poster=(el,A,cols)=>{$(el).innerHTML=A.map((a,i)=>`<li style="background:${(cols||CYC)[i%(cols||CYC).length]}"><div class="burst">${burst()}<span>${a.m}<b>${a.d}</b></span></div><div class="pt"><h3>${a.h}</h3><p>${a.p}</p></div><span class="tag ${a.r===1?"real":""}">${a.r===1?"Fecha oficial":a.r===2?"Sede anunciada":"Ejemplo"}</span></li>`).join("")};
+/* afiche y enlace de un evento (los sube el moderador en el panel) */
+const RED=[["instagram.com","Instagram"],["tiktok.com","TikTok"],["facebook.com","Facebook"],["fb.watch","Facebook"],["youtube.com","YouTube"],["youtu.be","YouTube"],["wa.me","WhatsApp"],["whatsapp.com","WhatsApp"]];
+const redDe=u=>{try{const h=new URL(u).hostname.replace(/^www\./,"");const r=RED.find(x=>h===x[0]||h.endsWith("."+x[0]));return r?r[1]:"la web"}catch(e){return"la web"}};
+const AFI=[];
+const evExtra=a=>{if(!a.af&&!a.link)return"";let o="";
+  if(a.af){const img=/^image\//.test(a.af.tipo||"")&&a.af.url;const i=AFI.push(a.af)-1;
+    o+=img?`<button type="button" class="afth" data-afi="${i}" aria-label="Ver afiche de ${a.h.replace(/"/g,"&quot;")}"><img src="${a.af.url}" alt=""></button>`
+      :a.af.url?`<a class="pbtn" href="${a.af.url}" target="_blank" rel="noopener">Ver afiche (PDF)</a>`
+      :`<span class="pbtn off" title="En la demo el PDF no se guarda">Afiche (PDF)</span>`}
+  if(a.link&&/^https:\/\//i.test(a.link))o+=`<a class="pbtn dk" href="${a.link}" target="_blank" rel="noopener">Ver en ${redDe(a.link)} →</a>`;
+  return `<div class="pacts">${o}</div>`};
+const poster=(el,A,cols)=>{$(el).innerHTML=A.map((a,i)=>`<li style="background:${(cols||CYC)[i%(cols||CYC).length]}"><div class="burst">${burst()}<span>${a.m}<b>${a.d}</b></span></div><div class="pt"><h3>${a.h}</h3><p>${a.p}</p>${evExtra(a)}</div><span class="tag ${a.r===1?"real":""}">${a.r===1?"Fecha oficial":a.r===2?"Sede anunciada":a.r===3?a.src:"Ejemplo"}</span></li>`).join("")};
+/* eventos publicados en el panel (demo: Diócesis de Daule, guardados en este navegador) */
+const panelEv=()=>{const Y=d=>d.toISOString().slice(0,10),E=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);let S=null;try{S=JSON.parse(localStorage.getItem("pj-panel-demo-v1"))}catch(e){}
+  const hoy=Y(new Date());const ab=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const L=S&&S.eventos?S.eventos:[{titulo:"Vigilia de jóvenes de la Zona Norte",fecha:Y(new Date(Date.now()+6*864e5)),hora:"19:00",lugar:"Parroquia San Pedro, Pedro Carbo",estado:"pub",enlace:"https://www.instagram.com/p/ejemplo/",afiche:{nombre:"afiche-vigilia.pdf",tipo:"application/pdf",url:""}}];
+  return L.filter(e=>e.estado==="pub"&&e.fecha>=hoy).sort((a,b)=>a.fecha<b.fecha?-1:1).map(e=>{const [y,mo,d]=e.fecha.split("-");
+    return{m:ab[+mo-1],d:String(+d),h:E(e.titulo),p:E([e.lugar,e.hora].filter(Boolean).join(" · ")+(e.desc?". "+e.desc:"")),r:3,src:"Diócesis de Daule",af:e.afiche&&e.afiche.nombre?e.afiche:null,link:e.enlace||""}})};
+const drawAgenda=()=>{AFI.length=0;poster("#ag",panelEv().concat(AGE,BIG))};
 const BIG=[{m:"JNJ",d:"¿?",h:"Jornada Nacional de la Juventud, Babahoyo",p:"Jóvenes de todo Ecuador en la Diócesis de Babahoyo. Fecha por confirmar.",r:2},{m:"ago",d:"3–8",h:"Jornada Mundial de la Juventud, Seúl",p:"El encuentro mundial con el Papa León XIV en Corea del Sur.",r:1}];
 const AGE=[
 {m:"dic",d:"13",h:"Vigilia joven de Adviento",p:"En cada parroquia, con adoración y música.",r:0},
 {m:"ene",d:"10",h:"Campamento de verano costeño",p:"Fin de semana de playa, fe y amistad en Santa Elena.",r:0},
 {m:"mar",d:"21–28",h:"Misiones juveniles de Semana Santa",p:"Jóvenes de toda la zona llegan a recintos y comunas.",r:0},
 {m:"mayo",d:"2027",h:"Festival zonal de la juventud",p:"Música, testimonios y Eucaristía con las nueve diócesis.",r:0}];
-poster("#ag",AGE.concat(BIG));
+drawAgenda();
 
 /* sub-páginas */
 const STEPS=[["Llega a tu grupo","Pregunta en tu parroquia por el grupo juvenil. Te reciben como eres."],["Vive un retiro","Un fin de semana para encontrarte con Jesús y con otros jóvenes."],["Sal en misión","Semana Santa, mingas y visitas: la fe se hace servicio."],["Fórmate como líder","Escuela de animadores para acompañar a otros."],["Camina con la Iglesia","Encuentros diocesanos, la JNJ y la JMJ."]];
@@ -1142,12 +1167,14 @@ const drawLogin=()=>{const f=$("#loginf"),b=(n,x)=>x?`<span class="bd">${n}</spa
   <li><a href="admin.html#estadisticas">Estadísticas<small>Vista previa</small></a></li></ul>
   <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn ghost" value="ok">Cerrar</button></p>`};
 lb.addEventListener("click",()=>{drawLogin();const l=$("#login");try{l.showModal()}catch(e){l.setAttribute("open","")}});
+document.body.insertAdjacentHTML("beforeend",'<dialog class="skin afdlg" id="afdlg" aria-label="Afiche"><form method="dialog"><img id="afimg" alt=""><button class="btn ghost" value="ok">Cerrar</button></form></dialog>');
+document.addEventListener("click",e=>{const b=e.target.closest("[data-afi]");if(!b)return;const f=AFI[+b.dataset.afi];$("#afimg").src=f.url;$("#afimg").alt="Afiche: "+(f.nombre||"");const d=$("#afdlg");try{d.showModal()}catch(_){d.setAttribute("open","")}});
 /* panel de moderación como capa sobre la página */
 document.body.insertAdjacentHTML("beforeend",'<dialog class="fiatdlg" id="fiatdlg" aria-label="Panel de moderación"><iframe id="fiatfr" title="Panel de moderación"></iframe></dialog>');
 const fdl=$("#fiatdlg"),ffr=$("#fiatfr");
 const openPanel=(h="inicio")=>{const u="admin.html#"+h;if(!ffr.getAttribute("src"))ffr.src=u;else{try{ffr.contentWindow.location.hash=h}catch(e){ffr.src=u}}
   document.documentElement.classList.add("fiat-on");try{fdl.showModal()}catch(e){fdl.setAttribute("open","")}};
-fdl.addEventListener("close",()=>{document.documentElement.classList.remove("fiat-on");if(document.body.classList.contains("sub-on"))route()});
+fdl.addEventListener("close",()=>{document.documentElement.classList.remove("fiat-on");if(document.body.classList.contains("sub-on"))route();drawAgenda()});
 addEventListener("message",e=>{const d=e.data;if(!d||d.pj!=="cerrar")return;fdl.close();if(d.hash)location.hash=d.hash});
 $("#mpbtn").addEventListener("click",()=>openPanel());
 $("#login").addEventListener("click",e=>{const l=$("#login");
