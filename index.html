@@ -369,14 +369,14 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 <section class="band home" id="mana">
   <div class="wrap">
     <h2>Maná de hoy</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:12px"><p style="max-width:46em;margin:0;color:var(--soft)">Qué celebra hoy la Iglesia, el color del día y un reto pequeño para vivirlo.</p><button class="btn ghost" type="button" id="mhoy">Hoy</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:12px"><p style="max-width:46em;margin:0;color:var(--soft)">Qué celebra hoy la Iglesia, el color del día y un reto pequeño para vivirlo.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><select id="mcal" aria-label="Calendario" style="width:auto;border-radius:999px;border:2px solid var(--edge);font-weight:700"></select><button class="btn ghost" type="button" id="mhoy">Hoy</button></div></div>
     <div class="mana">
       <div class="page" id="mpage"></div>
       <div class="mtxt" id="mtxt"></div>
     </div>
     <div id="mretos"></div>
     <div class="week" id="mweek" aria-label="Esta semana"></div>
-    <p class="note" style="margin-top:14px">Calendario litúrgico de la Diócesis de Daule (motor LitCal), de noviembre de 2026 a 2030. Las fiestas propias de Daule van marcadas. Los retos los proponen los equipos de cada nivel y llevan su firma.</p>
+    <p class="note" style="margin-top:14px">Calendario litúrgico de Ecuador y de cada diócesis de la zona (LitCal), de 2026 a 2036. Elige tu diócesis en el mapa o en la lista. Los retos los proponen los equipos de cada nivel y llevan su firma.</p>
   </div>
 </section>
 
@@ -544,8 +544,9 @@ const pickD=id=>{
   try{localStorage.setItem("pjc-dioc",d.id)}catch(e){}
   if(window.__dm)window.__dm();
 };
-map.addEventListener("click",e=>{const p=e.target.closest("[data-id]");if(p)pickD(p.dataset.id)});
-map.addEventListener("keydown",e=>{const p=e.target.closest("[data-id]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickD(p.dataset.id);map.querySelector(`[data-id="${p.dataset.id}"]`)?.focus()}});
+const calFor=id=>{const c=CALS.find(c=>c[2]===id);if(c&&window.__dm)setCal(c[0])};
+map.addEventListener("click",e=>{const p=e.target.closest("[data-id]");if(p){pickD(p.dataset.id);calFor(p.dataset.id)}});
+map.addEventListener("keydown",e=>{const p=e.target.closest("[data-id]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickD(p.dataset.id);calFor(p.dataset.id);map.querySelector(`[data-id="${p.dataset.id}"]`)?.focus()}});
 const fd=$("#fd");
 fd.innerHTML=D.map(d=>`<option value="${d.id}">${d.n}</option>`).join("");
 let saved="guayaquil";try{saved=localStorage.getItem("pjc-dioc")||saved}catch(e){}
@@ -703,9 +704,15 @@ ordinary:["Lee el Evangelio del día con tu grupo.","Ayuda a alguien en tu coleg
 const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],DIA=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-const loaded={};
-const loadYear=y=>loaded[y]||(loaded[y]=new Promise(res=>{if(window.CALENDARIO&&window.CALENDARIO[y])return res();const sc=document.createElement("script");sc.src=`data/calendario/daule-${y}.js`;sc.onload=res;sc.onerror=res;document.head.appendChild(sc)}));
-const dato=d=>(window.CALENDARIO||{})[String(d.getFullYear())]?.[ymd(d)];
+const CALS=[["ec","Ecuador (general)"],["ec-esm","Esmeraldas","esmeraldas"],["ec-sdo","Santo Domingo","santo-domingo"],["ec-pvo","Portoviejo","portoviejo"],["ec-sel","Santa Elena","santa-elena"],["daule","Daule","daule"],["ec-gye","Guayaquil","guayaquil"],["ec-sja","San Jacinto de Yaguachi","san-jacinto"],["ec-bab","Babahoyo","babahoyo"],["ec-gal","Galápagos","galapagos"]];
+const NOMBRE={"ec-esm":"Vicariato de Esmeraldas","ec-sdo":"Diócesis de Santo Domingo","ec-pvo":"Arquidiócesis de Portoviejo","ec-sel":"Diócesis de Santa Elena","ec-dau":"Diócesis de Daule","ec-gye":"Arquidiócesis de Guayaquil","ec-sja":"Diócesis de San Jacinto","ec-bab":"Diócesis de Babahoyo","ec-gal":"Vicariato de Galápagos"};
+let curCal="ec";try{curCal=localStorage.getItem("pjc-cal")||"ec"}catch(_){}
+if(!CALS.some(c=>c[0]===curCal))curCal="ec";
+const CACHE={};let chain=Promise.resolve();
+const loadYear=y=>{const f=curCal;CACHE[f]=CACHE[f]||{};if(CACHE[f][y])return Promise.resolve();
+  return chain=chain.then(()=>new Promise(res=>{if(CACHE[f][y])return res();window.CALENDARIO=window.CALENDARIO||{};delete window.CALENDARIO[y];const sc=document.createElement("script");sc.src=`data/calendario/${f}-${y}.js`;sc.onload=()=>{CACHE[f][y]=window.CALENDARIO[y]||{};delete window.CALENDARIO[y];sc.remove();res()};sc.onerror=()=>{CACHE[f][y]={};sc.remove();res()};document.head.appendChild(sc)}));};
+const dato=d=>(CACHE[curCal]||{})[String(d.getFullYear())]?.[ymd(d)];
+const setCal=f=>{curCal=f;$("#mcal").value=f;try{localStorage.setItem("pjc-cal",f)}catch(_){}if(window.__dm)window.__dm()};
 let mSel=new Date();mSel.setHours(0,0,0,0);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* retos por nivel: vendrán del panel (A2 general, zona, B diócesis, parroquia); ahora de ejemplo */
@@ -738,13 +745,15 @@ const drawMana=async()=>{
     const c=LCOL[e.c]||LCOL.green;pg.style.setProperty("--lc",c[0]);pg.style.setProperty("--lt",c[1]);
     pg.innerHTML=`<div class="top">${DIA[mSel.getDay()]}</div><div class="day">${mSel.getDate()}</div><div class="mon">${MES[mSel.getMonth()]} ${mSel.getFullYear()}</div><span class="lit">${TIEMPO[e.s]||""}${e.w?` · semana ${e.w}`:""}${e.p?` · salterio ${["","I","II","III","IV"][e.p]||e.p}`:""}</span>`;
     const R=RETO[e.s]||RETO.ordinary,doy=Math.round((mSel-new Date(mSel.getFullYear(),0,1))/864e5);
-    $("#mtxt").innerHTML=`<blockquote>${esc(e.n)}</blockquote><cite>${e.sub?esc(e.sub)+(e.src==="ec-dau"?" de Daule":"")+" · ":""}${e.src==="ec-dau"&&!e.sub?"Propio de la Diócesis de Daule · ":""}${GRADO[e.t]||""}</cite><ul class="reads"><li style="background:${c[0]};color:${c[1]}">Color ${c[2].toLowerCase()}</li><li>${TIEMPO[e.s]||""}</li>${(e.op||[]).map(o=>`<li>También: ${esc(o)}</li>`).join("")}</ul>`;
+    $("#mtxt").innerHTML=`<blockquote>${esc(e.n)}</blockquote><cite>${e.sub?esc(e.sub)+" · ":""}${e.propio&&NOMBRE[e.propio]?`Propio de la ${NOMBRE[e.propio]} · `:""}${GRADO[e.t]||""}</cite><ul class="reads"><li style="background:${c[0]};color:${c[1]}">Color ${c[2].toLowerCase()}</li><li>${TIEMPO[e.s]||""}</li>${(e.op||[]).map(o=>`<li>También: ${esc(o)}</li>`).join("")}</ul>`;
     $("#mretos").innerHTML=retosHTML(e,doy,R);
   }
   $("#mweek").innerHTML=`<button type="button" class="nav" data-m="-7" aria-label="Semana anterior">‹</button>`+Array.from({length:7},(_,i)=>{const d=addD(ws,i),x=dato(d),k=ymd(d);return `<button type="button" data-k="${k}" style="--lc:${x?(LCOL[x.c]||LCOL.green)[0]:"transparent"}" aria-pressed="${k===ymd(mSel)}" aria-label="${d.getDate()} de ${MES[d.getMonth()]}">${DIA[d.getDay()].slice(0,3)}<b>${d.getDate()}</b><i></i></button>`}).join("")+`<button type="button" class="nav" data-m="7" aria-label="Semana siguiente">›</button>`;
 };
 $("#mweek").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m)mSel=addD(mSel,+b.dataset.m);else{const [y,m,d]=b.dataset.k.split("-").map(Number);mSel=new Date(y,m-1,d)}drawMana()});
 window.__dm=drawMana;
+$("#mcal").innerHTML=CALS.map(c=>`<option value="${c[0]}">${c[0]==="ec"?c[1]:"Diócesis: "+c[1]}</option>`).join("");$("#mcal").value=curCal;
+$("#mcal").addEventListener("change",e=>setCal(e.target.value));
 $("#mhoy").addEventListener("click",()=>{mSel=new Date();mSel.setHours(0,0,0,0);drawMana()});
 drawMana();
 
