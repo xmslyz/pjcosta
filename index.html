@@ -572,6 +572,27 @@ html.fiat-on{overflow:hidden}
 .afth{padding:0;border:2px solid #14110f;border-radius:10px;overflow:hidden;width:54px;height:54px;background:#fff;cursor:zoom-in}.afth img{width:100%;height:100%;object-fit:cover;display:block}
 dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog.afdlg img{max-width:100%;max-height:75vh;border-radius:12px}
 :root[data-flat] .pbtn{border-width:1px}
+.sp{padding:0;overflow:hidden}
+.sp .sphd{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:2px solid var(--line);font-weight:800}
+.sp .sphd .dot{width:10px;height:10px;border-radius:50%;background:#2bb673;box-shadow:0 0 0 4px color-mix(in srgb,#2bb673 25%,transparent)}
+.sp .sphd small{margin-left:auto;color:var(--soft);font-weight:600}
+.spl{list-style:none;margin:0;padding:14px 18px;display:grid;gap:12px;max-height:440px;overflow:auto}
+.spl li{max-width:min(560px,88%)}
+.spl li.me{justify-self:end}
+.spl .bub{padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--tint);border:2px solid var(--line)}
+.spl li.me .bub{border-radius:18px 18px 6px 18px;background:color-mix(in srgb,var(--coral) 18%,var(--bg))}
+.spl .sig{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--soft);margin-bottom:3px}
+.spl .tx{font-weight:600;overflow-wrap:anywhere}
+.spl .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--soft);margin-top:4px}
+.spl .dn{border:0;background:none;cursor:pointer;font:inherit;font-size:13px;color:var(--soft);padding:2px 6px;border-radius:8px}
+.spl .dn[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:800}
+.spl li.hid .bub{background:transparent;border-style:dashed;color:var(--soft);font-style:italic}
+.spl li.rev .bub{border-style:dashed}
+.spf{display:flex;gap:10px;padding:12px 18px;border-top:2px solid var(--line);align-items:flex-start;flex-wrap:wrap}
+.spf input{flex:1 1 240px;min-width:0;padding:12px 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.spf .err{flex-basis:100%;margin:0;color:#c0392b;font-weight:700;font-size:14px}
+.spgate{padding:26px 22px;text-align:center;display:grid;gap:10px;justify-items:center}
+.spgate p{max-width:460px;margin:0;color:var(--soft)}
 .ibtn.ava{position:relative}.ibtn.ava .mbadge{position:absolute;right:-8px;bottom:-6px;min-width:22px;height:16px;font-size:10px;box-shadow:0 0 0 2px var(--bg)}
 .ibtn.ava{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:800;font-size:15px}
 .ucard{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
@@ -610,7 +631,7 @@ dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg>
-<nav class="topnav"><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#inicio" data-tab="inicio">Inicio</a><a href="#mana" data-tab="mana">Hoy</a><a href="#ruta" data-tab="ruta">Mapa</a><a href="#agenda" data-tab="agenda">Actividades</a><a href="#formacion" data-tab="formacion">Formación</a><a href="#unete" data-tab="unete">Participa</a><a href="#nosotros" data-tab="nosotros" title="Pastoral Juvenil: quiénes somos">PJ</a></div><div class="nbtns"><button class="ibtn" id="skinbtn" type="button" aria-label="Tu estilo" title="Tu estilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button><button class="ibtn" id="loginbtn" type="button" aria-label="Iniciar sesión" title="Iniciar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg></button></div></div></nav>
+<nav class="topnav"><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#inicio" data-tab="inicio">Inicio</a><a href="#mana" data-tab="mana">Hoy</a><a href="#ruta" data-tab="ruta">Mapa</a><a href="#agenda" data-tab="agenda">Actividades</a><a href="#formacion" data-tab="formacion">Formación</a><a href="#spontana" data-tab="spontana">¡Spontana!</a><a href="#unete" data-tab="unete">Participa</a><a href="#nosotros" data-tab="nosotros" title="Pastoral Juvenil: quiénes somos">PJ</a></div><div class="nbtns"><button class="ibtn" id="skinbtn" type="button" aria-label="Tu estilo" title="Tu estilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button><button class="ibtn" id="loginbtn" type="button" aria-label="Iniciar sesión" title="Iniciar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg></button></div></div></nav>
 <nav class="tabbar" aria-label="Secciones"><a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></a><a href="#mana" data-tab="mana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Hoy</span></a><a href="#ruta" data-tab="ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span>Mapa</span></a><a href="#agenda" data-tab="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Actividades</span></a><a href="#formacion" data-tab="formacion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.7 12 6.5c2.5-1.8 5.5-2 8-1V19c-2.5-1-5.5-.8-8 1-2.5-1.8-5.5-2-8-1z"/><path d="M12 6.5V20"/></svg><span>Formación</span></a><button type="button" id="masbtn" data-tab="mas" aria-label="Más secciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></button></nav>
 
 <header class="hero home" id="inicio">
@@ -753,6 +774,15 @@ dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog
   </div>
 </section>
 
+<section class="band home" id="spontana">
+  <div class="wrap">
+    <div class="fhead"><div><h2>¡Spontana!</h2><p class="lead" style="max-width:640px">Un solo chat para los jóvenes de toda la Costa: de Esmeraldas a Galápagos. Pregunta, comparte y anímate con otros grupos.</p></div>
+    <label class="frol">Ver como <select id="spas"><option value="D">Visitante</option><option value="C1">Joven menor de edad</option><option value="C2">Joven mayor de edad</option><option value="B1">Carolina (moderadora diocesana)</option></select></label></div>
+    <div class="sp stk" id="sp"></div>
+    <p class="note" style="margin-top:12px">Demo con mensajes de ejemplo; lo que escribas se guarda solo en este navegador. Normas: sin números de teléfono, sin enlaces para menores, y si tres personas marcan 👎 un mensaje, se oculta y lo revisa un moderador.</p>
+  </div>
+</section>
+
 <section class="band home" id="nosotros">
   <div class="wrap">
     <h2>Nosotros</h2>
@@ -865,6 +895,7 @@ dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog
 <dialog class="skin" id="mas" aria-labelledby="mas-t"><form method="dialog" style="padding:22px">
   <h2 id="mas-t">Más</h2>
   <ul class="maslist">
+    <li><a href="#spontana">¡Spontana!<small>El chat de los jóvenes de la Costa</small></a></li>
     <li><a href="#unete">Participa<small>Súmate a un grupo</small></a></li>
     <li><a href="#quienes">Quiénes somos</a></li>
     <li><a href="#metodo">Metodología</a></li>
@@ -1022,7 +1053,7 @@ const showSub=id=>{
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li style="background:${i%2?"#fff":d.c}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join("");
   fd.value=d.id;
 };
-const TABS={inicio:["inicio","proximas","vive","encaja"],mana:["mana"],ruta:["ruta"],agenda:["agenda"],formacion:["formacion"],unete:["unete"],nosotros:["nosotros","quienes","metodo","organizacion","contacto","redes"]};
+const TABS={inicio:["inicio","proximas","vive","encaja"],mana:["mana"],ruta:["ruta"],agenda:["agenda"],formacion:["formacion"],spontana:["spontana"],unete:["unete"],nosotros:["nosotros","quienes","metodo","organizacion","contacto","redes"]};
 const ALL=Object.values(TABS).flat();
 const route=()=>{
   const h=location.hash.slice(1);
@@ -1036,7 +1067,7 @@ const route=()=>{
     if(el&&h!==TABS[tab][0])el.scrollIntoView();else scrollTo(0,0);
     if(h==="redes"&&window.__dc)window.__dc();
   }
-  document.querySelectorAll("nav [data-tab]").forEach(a=>{if(a.dataset.tab===tab||(a.dataset.tab==="mas"&&(tab==="unete"||tab==="nosotros")))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.querySelectorAll("nav [data-tab]").forEach(a=>{if(a.dataset.tab===tab||(a.dataset.tab==="mas"&&(tab==="unete"||tab==="nosotros"||tab==="spontana")))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 };
 route();addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const a=e.target.closest("[data-join]");if(a)fd.value=a.dataset.join});
@@ -1169,6 +1200,48 @@ const drawLogin=()=>{const f=$("#loginf"),b=(n,x)=>x?`<span class="bd">${n}</spa
 lb.addEventListener("click",()=>{drawLogin();const l=$("#login");try{l.showModal()}catch(e){l.setAttribute("open","")}});
 document.body.insertAdjacentHTML("beforeend",'<dialog class="skin afdlg" id="afdlg" aria-label="Afiche"><form method="dialog"><img id="afimg" alt=""><button class="btn ghost" value="ok">Cerrar</button></form></dialog>');
 document.addEventListener("click",e=>{const b=e.target.closest("[data-afi]");if(!b)return;const f=AFI[+b.dataset.afi];$("#afimg").src=f.url;$("#afimg").alt="Afiche: "+(f.nombre||"");const d=$("#afdlg");try{d.showModal()}catch(_){d.setAttribute("open","")}});
+/* ¡Spontana!: chat común de la Costa (demo). En la base: pj.chat sin sala_id = sala común; 👎 = pj.reportes; palabras = pj.palabras */
+{
+const SPK="pjc-spontana";
+let SP=null;try{SP=JSON.parse(localStorage.getItem(SPK))}catch(e){}
+const hoy=new Date(),hm=m=>{const d=new Date(hoy-m*6e4);return d.toTimeString().slice(0,5)};
+if(!SP)SP={mine:[],dn:{},n:{s1:0,s2:1,s3:2,s4:0,s5:0,s6:0}};
+const SEED=[
+{id:"s1",f:"Valeria M.",d:"Santa Teresita – Santa Elena",t:"¡Buenos días, Costa! ¿Quién se apunta a la limpieza de playa del domingo? 🌊",m:95},
+{id:"s2",f:"Josué Cedeño",d:"Cristo Rey – Portoviejo",t:"Nosotros vamos desde Manta con 12 chicos del grupo 🙌",m:80},
+{id:"s3",f:"Kevin A.",d:"San José – Daule",t:"jajaja los de Balzar siempre llegan tarde",m:61},
+{id:"s4",f:"Carolina Bravo",d:"Diócesis de Daule",b:"B1",t:"Recuerden: la Pascua Juvenil diocesana tiene inscripciones abiertas. ¡Los esperamos en el santuario!",m:44},
+{id:"s5",f:"Ana P.",d:"San Pedro – Daule",t:"¿Alguien sabe a qué hora es el ensayo del coro para la vigilia?",m:20},
+{id:"s6",f:"Padre Luis Quiñónez",d:"Vicariato de Esmeraldas",b:"B1",t:"Ensayo a las 18:00 en la parroquia. ¡Traigan sus instrumentos! 🥁",m:12}];
+const ME={C1:{f:"Ana P.",d:"San Pedro – Daule",menor:1},C2:{f:"Josué Cedeño",d:"Cristo Rey – Portoviejo"},B1:{f:"Carolina Bravo",d:"Diócesis de Daule",b:"B1"}};
+let as="B1";try{as=localStorage.getItem("pjc-sp-as")||(localStorage.getItem("pjc-user")?"B1":"D")}catch(e){}
+const sel=$("#spas");sel.value=as;
+const save=()=>{try{localStorage.setItem(SPK,JSON.stringify(SP))}catch(e){}};
+const E=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const words=()=>{let W=null;try{W=JSON.parse(localStorage.getItem("pj-panel-demo-v1")).palabras}catch(e){}
+  return (W||[{palabra:"idiota",accion:"bloquear",activa:1},{palabra:"estúpido",accion:"bloquear",activa:1},{palabra:"whatsapp",accion:"revisar",activa:1},{palabra:"por privado",accion:"revisar",activa:1},{palabra:"mi número",accion:"revisar",activa:1}]).filter(w=>w.activa)};
+const draw=()=>{const box=$("#sp");
+  if(as==="D"){box.innerHTML=`<div class="sphd"><span class="dot"></span>¡Spontana! · Costa<small>${SEED.length+SP.mine.length} mensajes hoy</small></div><div class="spgate"><b style="font-size:20px">Entra a la conversación</b><p>¡Spontana! es solo para jóvenes con cuenta verificada por su parroquia. Así cuidamos que sea un lugar seguro para todos, sobre todo para los más chicos.</p><a class="btn" href="#unete">Quiero registrarme</a></div>`;return}
+  const me=ME[as],all=SEED.concat(SP.mine);
+  const li=x=>{const mine=x.f===me.f,dn=(SP.n[x.id]||0)+(SP.dn[x.id]?1:0),hid=dn>=3;
+    const sig=`<span class="sig">${E(x.f)} ${x.b?badge(x.b):""}<span style="font-weight:600">· ${E(x.d)}</span></span>`;
+    if(hid&&!mine)return `<li class="hid"><div class="bub">Mensaje oculto: tres personas lo marcaron. Lo revisa un moderador.</div><div class="meta">${as==="B1"?`<a href="#" data-spmod>Revisar en el panel</a>`:""}${SP.dn[x.id]?`<button type="button" class="dn" data-dn="${x.id}" aria-pressed="true">👎 deshacer</button>`:""}</div></li>`;
+    return `<li class="${mine?"me":""}${x.rev?" rev":""}"><div class="bub">${sig}<div class="tx">${E(x.t)}</div></div><div class="meta"><span>${x.h||hm(x.m)}</span>${x.rev?"<span>Solo tú lo ves: lo revisa un moderador antes de publicarlo</span>":""}${mine?"":`<button type="button" class="dn" data-dn="${x.id}" aria-pressed="${!!SP.dn[x.id]}" title="No me parece bien: 3 👎 lo ocultan y avisan a un moderador">👎${dn?" "+dn:""}</button>`}</div></li>`};
+  box.innerHTML=`<div class="sphd"><span class="dot"></span>¡Spontana! · Costa<small>Escribes como ${E(me.f)}${me.b?" "+badge(me.b):""}${me.menor?" (menor de edad)":""}</small></div><ul class="spl" id="spl">${all.map(li).join("")}</ul><form class="spf" id="spf"><input id="spin" maxlength="400" autocomplete="off" placeholder="Escribe a la Costa…" aria-label="Mensaje"><button class="btn">Enviar</button><p class="err" id="sperr" hidden></p></form>`;
+  const l=$("#spl");l.scrollTop=l.scrollHeight};
+$("#sp").addEventListener("submit",ev=>{ev.preventDefault();const t=$("#spin").value.trim(),me=ME[as],er=$("#sperr");if(!t)return;
+  const bad=m=>{er.textContent=m;er.hidden=false};
+  if(/(\+?\d[\s.\-()]*){7,}/.test(t))return bad("Por tu seguridad no se pueden compartir números de teléfono.");
+  if(me.menor&&/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|ec|net|org|ly|me|gl)\b)/i.test(t))return bad("Los menores de edad no pueden compartir enlaces. Pídele a tu moderador que lo publique.");
+  const low=t.toLowerCase(),W=words();const b=W.find(w=>w.accion==="bloquear"&&low.includes(w.palabra.toLowerCase()));
+  if(b)return bad("Ese mensaje tiene palabras que no van en ¡Spontana!. Prueba a decirlo de otra forma.");
+  const r=W.find(w=>w.accion==="revisar"&&low.includes(w.palabra.toLowerCase()));
+  SP.mine.push({id:"u"+Date.now(),f:me.f,d:me.d,b:me.b,t,h:new Date().toTimeString().slice(0,5),rev:!!r});save();draw();$("#spin").focus()});
+$("#sp").addEventListener("click",ev=>{const b=ev.target.closest("[data-dn]");if(b){const k=b.dataset.dn;if(SP.dn[k])delete SP.dn[k];else SP.dn[k]=1;save();const y=$("#spl").scrollTop;draw();$("#spl").scrollTop=y;return}
+  if(ev.target.closest("[data-spmod]")){ev.preventDefault();$("#loginbtn").click();const a=document.querySelector('#login a[href="admin.html#spontana"]');if(a)a.click()}});
+sel.addEventListener("change",()=>{as=sel.value;try{localStorage.setItem("pjc-sp-as",as)}catch(e){}draw()});
+draw();
+}
 /* panel de moderación como capa sobre la página */
 document.body.insertAdjacentHTML("beforeend",'<dialog class="fiatdlg" id="fiatdlg" aria-label="Panel de moderación"><iframe id="fiatfr" title="Panel de moderación"></iframe></dialog>');
 const fdl=$("#fiatdlg"),ffr=$("#fiatfr");

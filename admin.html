@@ -550,7 +550,7 @@ R.mensajes=()=>{
 
 // --- ¡Spontana!: moderación del chat (sin mensajes privados) ---
 // salas solo para moderadores: la de la Costa y las de los equipos de mi territorio y superiores
-const segSp=f=>{const np=chatPend().length+comPend().length;return '<div class="seg">'+[['chat','Chat'],['rev','Por revisar'+(np?' ('+np+')':'')],['pal','Palabras'],['sal','Salas del equipo']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'};
+const segSp=f=>{const np=chatPend().length+comPend().length;return '<div class="seg">'+[['rev','Por revisar'+(np?' ('+np+')':'')],['pal','Palabras'],['sal','Salas del equipo']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'};
 const misSalas=()=>(S.salas||[]).filter(x=>x.id==='gen'||x.id==='dio'||(S.as==='B1'?true:S.as==='B2'?x.id===ME.B2.zona||misPar().some(p=>p.id===x.id):x.id===ME.B3.par||x.id===par(ME.B3.par).zona));
 // el chat de los jóvenes es uno: cada moderador revisa lo de las personas de su territorio
 const chatPend=()=>(S.chat||[]).filter(h=>(h.estado==='rev'||h.estado==='rep')&&misPar().some(p=>p.id===h.par));
@@ -564,13 +564,9 @@ const enviarBox=(id,txt)=>'<div class="form envio"><label for="'+id+'">'+txt+'<t
 R.spontana=()=>{
  if(V.sala){const x=S.salas.find(y=>y.id===V.sala);x.msgs=x.msgs||[];
   return back('spontana','Volver a ¡Spontana!')+'<h1>'+esc(x.nombre)+'</h1><p class="lead">Solo moderadores. Los jóvenes no ven esta sala.</p><div class="hilo">'+(x.msgs.length?x.msgs.map(h=>burbuja(h,false)).join(''):'<div class="empty">Aún no hay mensajes. Escribe el primero.</div>')+'</div>'+(x.abierta?enviarBox('h-sala','Escribir en la sala'):'<div class="empty">La sala está cerrada.</div>')}
- const f=V.f||'chat';
- if(f==='chat'){const mod=h=>misPar().some(p=>p.id===h.par);const l=S.chat.filter(h=>h.estado==='ok'||mod(h));
-  return back()+'<h1>¡Spontana!</h1><p class="lead">Un solo chat para todos los jóvenes de la Costa. Lo ves como lo ven ellos; además puedes ocultar mensajes de jóvenes de tu territorio. Tres 👎 de distintas personas lo ocultan solo y te llega para revisar.</p>'+segSp('chat')+
-  '<div class="hilo chat">'+l.map(h=>burbuja(h,mod(h))).join('')+'</div>'+enviarBox('h-chat','Escribir en ¡Spontana!')}
-const np=chatPend().length+comPend().length;
+ const f=V.f||'rev';
  const seg=segSp(f);
- const head=back()+'<h1>¡Spontana!</h1><p class="lead">Un solo chat para todos los jóvenes de la Costa, más los comentarios bajo los materiales. Nunca mensajes privados. Todos escriben con su nombre de cuenta.</p>'+seg;
+ const head=back()+'<h1>¡Spontana!</h1><p class="lead">Un solo chat para todos los jóvenes de la Costa, más los comentarios bajo los materiales. Nunca mensajes privados. Todos escriben con su nombre de cuenta.</p><div class="acts" style="margin:0 0 14px"><a class="btn main big" href="./#spontana">Ver el chat en la página</a></div>'+seg;
  if(f==='pal'){const edit=S.as==='B1';const pal=S.palabras||[];
   const fila=w=>'<button class="opt palabra" '+(w.costa||!edit?'disabled ':'')+'data-wtog="'+w.id+'" aria-pressed="'+w.activa+'"><span class="dot" style="border-radius:6px"></span><span>'+esc(w.palabra)+'<small>'+(w.accion==='bloquear'?'No se envía':'Se oculta hasta que lo revises')+'</small></span></button>';
   return head+'<p class="lead">'+(edit?'Marca las palabras que el chat debe vigilar y añade las que faltan. El cambio vale al momento en toda la diócesis.':'Las palabras de la diócesis las decide el moderador diocesano. Si falta alguna, escríbele desde Mensajes.')+'</p>'+
