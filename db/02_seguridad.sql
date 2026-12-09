@@ -994,8 +994,9 @@ declare yo uuid := pj.yo(); s pj.salas; m pj.materiales; d text; filtro text;
 begin
   if tg_op = 'UPDATE' then
     -- solo se oculta o se muestra (el equipo); el texto y el autor no cambian
-    if to_jsonb(new) - array['oculto', 'en_revision', 'oculto_por', 'motivo']
-       is distinct from to_jsonb(old) - array['oculto', 'en_revision', 'oculto_por', 'motivo'] then
+    -- me_gusta / no_me_gusta los cambia solo pj.contar_reacciones (sin permiso de columna para la web)
+    if to_jsonb(new) - array['oculto', 'en_revision', 'oculto_por', 'motivo', 'me_gusta', 'no_me_gusta']
+       is distinct from to_jsonb(old) - array['oculto', 'en_revision', 'oculto_por', 'motivo', 'me_gusta', 'no_me_gusta'] then
       raise exception 'Lo publicado no se edita; solo se oculta o se muestra';
     end if;
     if new.oculto is distinct from old.oculto then
@@ -1060,15 +1061,20 @@ begin
   end if;
   new.autor_id := yo; new.firma := pj.firma_publica(yo); new.insignia := pj.insignia(yo); new.creado := clock_timestamp();
   new.oculto := coalesce(filtro = 'revisar', false); new.en_revision := new.oculto;
-  new.oculto_por := null; new.motivo := case when filtro = 'revisar' then 'Palabra a revisar' end;
+  new.oculto_por := null; new.me_gusta := 0; new.no_me_gusta := 0; new.motivo := case when filtro = 'revisar' then 'Palabra a revisar' end;
   return new;
 end $$;
 create or replace trigger preparar before insert or update on pj.chat
   for each row execute function pj.preparar_publicacion();
 create or replace trigger preparar before insert or update on pj.comentarios
   for each row execute function pj.preparar_publicacion();
-create or replace trigger anotar after update on pj.chat for each row execute function pj.anotar();
-create or replace trigger anotar after update on pj.comentarios for each row execute function pj.anotar();
+-- en la bitácora queda quién oculta o muestra; no cada 👍
+create or replace trigger anotar after update on pj.chat for each row
+  when (old.oculto is distinct from new.oculto or old.en_revision is distinct from new.en_revision)
+  execute function pj.anotar();
+create or replace trigger anotar after update on pj.comentarios for each row
+  when (old.oculto is distinct from new.oculto or old.en_revision is distinct from new.en_revision)
+  execute function pj.anotar();
 
 create or replace function pj.preparar_sala() returns trigger
 language plpgsql security definer set search_path = pj, public as $$
@@ -1115,6 +1121,9 @@ begin
     end if;
     new.autor_id := pj.yo(); new.creado := now(); new.resuelto_por := null; new.resuelto_en := null;
     if new.autor_id is null then raise exception 'Para reportar necesitas una cuenta'; end if;
+    -- 👎 reemplaza al 👍 de la misma persona
+    delete from pj.me_gusta where persona_id = new.autor_id
+      and (chat_id = new.chat_id or comentario_id = new.comentario_id);
   else
     if (new.chat_id, new.comentario_id, new.autor_id, new.motivo) is distinct from (old.chat_id, old.comentario_id, old.autor_id, old.motivo) then
       raise exception 'Un reporte no se modifica; solo se marca como resuelto';
@@ -1140,6 +1149,58 @@ end $$;
 create or replace trigger ocultar_reportado after insert on pj.reportes
   for each row execute function pj.ocultar_reportado();
 
+-- 👍 ---------------------------------------------------------------------------------
+create or replace function pj.preparar_me_gusta() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  new.persona_id := pj.yo(); new.creado := now();
+  if new.persona_id is null then raise exception 'Para dar 👍 necesitas una cuenta'; end if;
+  if new.chat_id is not null and not exists (select 1 from pj.chat c join pj.salas s on s.id = c.sala_id
+                                             where c.id = new.chat_id and not c.oculto and pj.en_sala(s)) then
+    raise exception 'No ves este mensaje';
+  end if;
+  if new.comentario_id is not null and not exists (select 1 from pj.comentarios c join pj.materiales m on m.id = c.material_id
+                                                   where c.id = new.comentario_id and not c.oculto
+                                                     and (pj.veo_material(m) or pj.puede_ambito(m.diocesis_id, m.zona_id, m.parroquia_id))) then
+    raise exception 'No ves este comentario';
+  end if;
+  if exists (select 1 from pj.chat where id = new.chat_id and autor_id = new.persona_id)
+     or exists (select 1 from pj.comentarios where id = new.comentario_id and autor_id = new.persona_id) then
+    raise exception 'No puedes dar 👍 a lo tuyo';
+  end if;
+  if exists (select 1 from pj.reportes r where r.autor_id = new.persona_id and r.resuelto_en is null
+             and (r.chat_id = new.chat_id or r.comentario_id = new.comentario_id)) then
+    raise exception 'Ya le diste 👎 a este mensaje';
+  end if;
+  return new;
+end $$;
+create or replace trigger preparar before insert on pj.me_gusta
+  for each row execute function pj.preparar_me_gusta();
+
+-- Los contadores del mensaje: 👍 = filas de me_gusta; 👎 = reportes sin resolver
+create or replace function pj.contar_reacciones() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+declare r record;
+begin
+  r := coalesce(new, old);
+  if r.chat_id is not null then
+    update pj.chat set
+      me_gusta    = (select count(*) from pj.me_gusta where chat_id = r.chat_id),
+      no_me_gusta = (select count(*) from pj.reportes where chat_id = r.chat_id and resuelto_en is null)
+    where id = r.chat_id;
+  else
+    update pj.comentarios set
+      me_gusta    = (select count(*) from pj.me_gusta where comentario_id = r.comentario_id),
+      no_me_gusta = (select count(*) from pj.reportes where comentario_id = r.comentario_id and resuelto_en is null)
+    where id = r.comentario_id;
+  end if;
+  return null;
+end $$;
+create or replace trigger contar after insert or delete on pj.me_gusta
+  for each row execute function pj.contar_reacciones();
+create or replace trigger contar after insert or update on pj.reportes
+  for each row execute function pj.contar_reacciones();
+
 create or replace function pj.preparar_palabra() returns trigger
 language plpgsql security definer set search_path = pj, public as $$
 begin
@@ -1156,6 +1217,15 @@ alter table pj.chat        enable row level security;
 alter table pj.comentarios enable row level security;
 alter table pj.palabras    enable row level security;
 alter table pj.reportes    enable row level security;
+alter table pj.me_gusta    enable row level security;
+
+-- cada uno ve y quita solo sus 👍; los demás ven el número en el mensaje
+drop policy if exists mios on pj.me_gusta;
+create policy mios on pj.me_gusta for select using (persona_id = pj.yo());
+drop policy if exists dar on pj.me_gusta;
+create policy dar on pj.me_gusta for insert with check (true);   -- lo decide preparar_me_gusta
+drop policy if exists quitar on pj.me_gusta;
+create policy quitar on pj.me_gusta for delete using (persona_id = pj.yo());
 
 drop policy if exists leer on pj.salas;
 create policy leer on pj.salas for select using (pj.en_sala(salas));
@@ -1312,5 +1382,10 @@ grant insert, update on pj.conversaciones to pj_web;
 grant insert on pj.mensajes to pj_web;
 grant insert, update, delete on pj.retos_hechos to pj_web;
 grant update (estado, nota) on pj.enlaces to pj_web;
-grant insert, update on pj.salas, pj.chat, pj.comentarios, pj.palabras, pj.reportes to pj_web;
+grant insert, update on pj.salas, pj.palabras, pj.reportes to pj_web;
+-- chat y comentarios: se escriben; del resto solo se cambia la moderación (los contadores, nunca)
+grant insert (sala_id, texto) on pj.chat to pj_web;
+grant insert (material_id, texto) on pj.comentarios to pj_web;
+grant update (oculto, en_revision, motivo) on pj.chat, pj.comentarios to pj_web;
+grant insert, delete on pj.me_gusta to pj_web;
 grant execute on all functions in schema pj to pj_web;

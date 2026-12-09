@@ -391,7 +391,9 @@ create table pj.chat (
   oculto       boolean not null default false,   -- nunca se borra: se oculta (queda en el archivo)
   en_revision  boolean not null default false,   -- tenía una palabra "a revisar": espera a un moderador
   oculto_por   uuid references pj.personas(id),
-  motivo       text
+  motivo       text,
+  me_gusta     int not null default 0,   -- 👍 (los cuenta la base; nadie los escribe a mano)
+  no_me_gusta  int not null default 0    -- 👎 = reportes sin resolver
 );
 create index chat_sala on pj.chat (sala_id, creado);
 
@@ -406,7 +408,9 @@ create table pj.comentarios (
   oculto       boolean not null default false,
   en_revision  boolean not null default false,
   oculto_por   uuid references pj.personas(id),
-  motivo       text
+  motivo       text,
+  me_gusta     int not null default 0,   -- 👍 (los cuenta la base; nadie los escribe a mano)
+  no_me_gusta  int not null default 0    -- 👎 = reportes sin resolver
 );
 create index comentarios_material on pj.comentarios (material_id, creado);
 
@@ -438,6 +442,18 @@ create table pj.reportes (
 );
 create unique index reportes_uno_por_persona on pj.reportes
   (autor_id, coalesce(chat_id, comentario_id));
+
+-- 👍 de una persona a un mensaje o comentario: uno por persona, y no a la vez que su 👎 (reporte).
+-- Cada uno ve solo los suyos; los demás ven solo el número (chat.me_gusta, comentarios.me_gusta).
+create table pj.me_gusta (
+  id            uuid primary key default gen_random_uuid(),
+  chat_id       uuid references pj.chat(id),
+  comentario_id uuid references pj.comentarios(id),
+  constraint uno_solo check ((chat_id is null) <> (comentario_id is null)),
+  persona_id    uuid not null references pj.personas(id),
+  creado        timestamptz not null default now()
+);
+create unique index me_gusta_uno_por_persona on pj.me_gusta (persona_id, coalesce(chat_id, comentario_id));
 
 -- Retos aceptados: cada persona acepta un reto y luego marca si lo logró.
 -- Los moderadores solo ven cuántos (en su territorio), nunca quién.
