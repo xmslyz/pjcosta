@@ -217,10 +217,10 @@ function seed(){return{
   {id:'f1',nombre:'Luis',contacto:'0991112233',parroquia:'p5',texto:'Hola, me acabo de mudar a El Empalme. ¿A qué hora se reúne el grupo de jóvenes?',fecha:addDays(-1),hecho:false},
   {id:'f2',nombre:'Daniela',contacto:'dani@ejemplo.org',parroquia:'',texto:'¿Cómo puede mi parroquia participar en la Pascua Juvenil?',fecha:addDays(-4),hecho:true}],
  chat:[
-  {id:'h1',sala:'dio',firma:'Mateo R. – San Pedro – Daule',texto:'Pásame tu whatsapp y hablamos mejor por privado',fecha:addDays(0),estado:'rev',motivo:'Palabra a revisar: whatsapp',rep:0},
-  {id:'h2',sala:'z1',firma:'Kevin Alvarado – San José – Daule',texto:'Los de Balzar siempre llegan tarde, son unos vagos',fecha:addDays(-1),estado:'rep',motivo:'Reportado por 3 personas',rep:3},
-  {id:'h3',sala:'p3',firma:'Dani M. – San Pedro – Daule',texto:'¿Alguien sabe a qué hora es el ensayo del coro?',fecha:addDays(0),estado:'ok',motivo:'',rep:1}],
- salas:[{id:'dio',nombre:'Diócesis de Daule',abierta:true},{id:'z1',nombre:'Zona Norte',abierta:true},{id:'p3',nombre:'San Pedro',abierta:true},{id:'z2',nombre:'Zona Centro',abierta:false}],
+  {id:'h1',par:'p3',firma:'Mateo R. – San Pedro – Daule',texto:'Pásame tu whatsapp y hablamos mejor por privado',fecha:addDays(0),estado:'rev',motivo:'Palabra a revisar: whatsapp',rep:0},
+  {id:'h2',par:'p5',firma:'Kevin Alvarado – San José – Daule',texto:'Los de Balzar siempre llegan tarde, son unos vagos',fecha:addDays(-1),estado:'rep',motivo:'Reportado por 3 personas',rep:3},
+  {id:'h3',par:'p3',firma:'Dani M. – San Pedro – Daule',texto:'¿Alguien sabe a qué hora es el ensayo del coro?',fecha:addDays(0),estado:'ok',motivo:'',rep:1}],
+ salas:[{id:'gen',nombre:'Moderadores de la Costa',abierta:true},{id:'dio',nombre:'Equipo de la Diócesis de Daule',abierta:true},{id:'z1',nombre:'Equipo de la Zona Norte',abierta:true}],
  palabras:[
   {id:'w1',palabra:'idiota',accion:'bloquear',activa:true,costa:true},{id:'w2',palabra:'estúpido',accion:'bloquear',activa:true,costa:true},{id:'w3',palabra:'imbécil',accion:'bloquear',activa:true,costa:true},
   {id:'w4',palabra:'whatsapp',accion:'revisar',activa:true},{id:'w5',palabra:'por privado',accion:'revisar',activa:true},{id:'w6',palabra:'mi número',accion:'revisar',activa:true},{id:'w7',palabra:'vago',accion:'revisar',activa:false}],
@@ -255,7 +255,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.dio)S=seed();
 if(!S.retos)S.retos=seed().retos;
 if(!S.conv)S.conv=seed().conv;
-if(!S.chat){const z=seed();S.chat=z.chat;S.salas=z.salas;S.palabras=z.palabras}
+if(!S.chat||S.chat[0].sala){const z=seed();S.chat=z.chat;S.salas=z.salas;S.palabras=z.palabras}
 if(S.retos[0]&&S.retos[0].acc===undefined)S.retos=seed().retos;
 if(!S.materiales.some(m=>m.coms))S.materiales=seed().materiales;
 if(!S.materiales||!S.materiales.some(m=>m.id==='x6'))S.materiales=seed().materiales;
@@ -539,25 +539,27 @@ R.mensajes=()=>{
 };
 
 // --- ¡Spontana!: moderación del chat (sin mensajes privados) ---
-const misSalas=()=>(S.salas||[]).filter(x=>S.as==='B1'||(S.as==='B2'?x.id===ME.B2.zona||misPar().some(p=>p.id===x.id):x.id===ME.B3.par));
-const chatPend=()=>(S.chat||[]).filter(h=>(h.estado==='rev'||h.estado==='rep')&&misSalas().some(x=>x.id===h.sala));
+// salas solo para moderadores: la de la Costa y las de los equipos de mi territorio y superiores
+const misSalas=()=>(S.salas||[]).filter(x=>x.id==='gen'||x.id==='dio'||(S.as==='B1'?true:S.as==='B2'?x.id===ME.B2.zona||misPar().some(p=>p.id===x.id):x.id===ME.B3.par||x.id===par(ME.B3.par).zona));
+// el chat de los jóvenes es uno: cada moderador revisa lo de las personas de su territorio
+const chatPend=()=>(S.chat||[]).filter(h=>(h.estado==='rev'||h.estado==='rep')&&misPar().some(p=>p.id===h.par));
 const comPend=()=>S.materiales.filter(m=>miNivel(m.nivel)).flatMap(m=>(m.coms||[]).filter(c=>c.oculto&&!c.visto).map(c=>({m,c})));
 R.spontana=()=>{
  const f=V.f||'rev';const np=chatPend().length+comPend().length;
- const seg='<div class="seg">'+[['rev','Por revisar'+(np?' ('+np+')':'')],['pal','Palabras'],['sal','Salas']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
- const head=back()+'<h1>¡Spontana!</h1><p class="lead">El chat de los jóvenes: solo salas y comentarios, nunca mensajes privados. Todos escriben con su nombre de cuenta.</p>'+seg;
+ const seg='<div class="seg">'+[['rev','Por revisar'+(np?' ('+np+')':'')],['pal','Palabras'],['sal','Salas del equipo']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
+ const head=back()+'<h1>¡Spontana!</h1><p class="lead">Un solo chat para todos los jóvenes de la Costa, más los comentarios bajo los materiales. Nunca mensajes privados. Todos escriben con su nombre de cuenta.</p>'+seg;
  if(f==='pal'){const edit=S.as==='B1';const pal=S.palabras||[];
   const fila=w=>'<button class="opt palabra" '+(w.costa||!edit?'disabled ':'')+'data-wtog="'+w.id+'" aria-pressed="'+w.activa+'"><span class="dot" style="border-radius:6px"></span><span>'+esc(w.palabra)+'<small>'+(w.accion==='bloquear'?'No se envía':'Se oculta hasta que lo revises')+'</small></span></button>';
   return head+'<p class="lead">'+(edit?'Marca las palabras que el chat debe vigilar y añade las que faltan. El cambio vale al momento en toda la diócesis.':'Las palabras de la diócesis las decide el moderador diocesano. Si falta alguna, escríbele desde Mensajes.')+'</p>'+
   (edit?'<div class="form" style="margin-bottom:16px"><label for="w-n">Nueva palabra o frase<input id="w-n" maxlength="40" placeholder="Por ejemplo: pásame tu número"></label><div class="seg">'+[['bloquear','No se envía'],['revisar','Se oculta hasta revisarla']].map(x=>'<button data-wacc="'+x[0]+'" aria-pressed="'+((V.wacc||'bloquear')===x[0])+'">'+x[1]+'</button>').join('')+'</div><div class="acts"><button class="btn main" data-wadd>Añadir</button></div></div>':'')+
   '<h2>De la diócesis</h2><div class="opts form">'+pal.filter(w=>!w.costa).map(fila).join('')+'</div><h2>De toda la Costa</h2><p class="lead">Las decide el Administrador zonal (Costa).</p><div class="opts form">'+pal.filter(w=>w.costa).map(fila).join('')+'</div>'}
- if(f==='sal'){const l=misSalas();const nombreMio=S.as==='B1'?'':S.as==='B2'?zona(ME.B2.zona).nombre:par(ME.B3.par).nombre;
-  return head+'<p class="lead">Cada sala la ven los jóvenes verificados de ese lugar y sus moderadores. Una sala cerrada se puede leer, pero no se escribe.</p>'+
-  (S.as!=='B1'&&!l.some(x=>x.id===miAmbito())?'<div class="acts" style="margin:0 0 14px"><button class="btn main big" data-snueva>＋ Abrir la sala de '+esc(nombreMio)+'</button></div>':'')+
-  (l.length?'<div class="list">'+l.map(x=>'<div class="item noicon"><div><h3>'+esc(x.nombre)+'</h3><div class="chips">'+(x.abierta?'<span class="chip pub">Abierta</span>':'<span class="chip ocu">Cerrada</span>')+'</div><div class="acts"><button class="btn" data-stog="'+x.id+'">'+(x.abierta?'Cerrar sala':'Abrir sala')+'</button></div></div></div>').join('')+'</div>':'<div class="empty">Tu lugar aún no tiene sala.</div>')}
+ if(f==='sal'){const l=misSalas();const nombreMio=S.as==='B1'?'la diócesis':S.as==='B2'?zona(ME.B2.zona).nombre:par(ME.B3.par).nombre;
+  return head+'<p class="lead">Salas solo para moderadores, para coordinarse. Los jóvenes no las ven. Una sala cerrada se puede leer, pero no se escribe.</p>'+
+  (!l.some(x=>x.id===miAmbito())?'<div class="acts" style="margin:0 0 14px"><button class="btn main big" data-snueva>＋ Abrir la sala del equipo de '+esc(nombreMio)+'</button></div>':'')+
+  (l.length?'<div class="list">'+l.map(x=>'<div class="item noicon"><div><h3>'+esc(x.nombre)+'</h3><div class="chips">'+(x.abierta?'<span class="chip pub">Abierta</span>':'<span class="chip ocu">Cerrada</span>')+'</div>'+((S.as==='B1'?x.id!=='gen':x.id===miAmbito()||misPar().some(p=>p.id===x.id))?'<div class="acts"><button class="btn" data-stog="'+x.id+'">'+(x.abierta?'Cerrar sala':'Abrir sala')+'</button></div>':'')+'</div></div>').join('')+'</div>':'<div class="empty">Tu lugar aún no tiene sala.</div>')}
  const l=chatPend(),k=comPend();
  return head+'<p class="lead">Mensajes ocultos por una palabra o porque tres personas los reportaron. Nada se borra: decide si se ve o sigue oculto.</p>'+
- (l.length+k.length?'<div class="list">'+l.map(h=>'<div class="item noicon"><div><h3 style="font-size:17px">«'+esc(h.texto)+'»</h3><p>'+esc(h.firma)+' · Sala '+esc((S.salas.find(x=>x.id===h.sala)||{}).nombre||'')+'</p><div class="chips"><span class="chip bor">'+esc(h.motivo)+'</span></div><div class="acts"><button class="btn main" data-hok="'+h.id+'">Mostrar en el chat</button><button class="btn warn" data-hocu="'+h.id+'">Mantener oculto</button></div></div></div>').join('')+
+ (l.length+k.length?'<div class="list">'+l.map(h=>'<div class="item noicon"><div><h3 style="font-size:17px">«'+esc(h.texto)+'»</h3><p>'+esc(h.firma)+' · En ¡Spontana!</p><div class="chips"><span class="chip bor">'+esc(h.motivo)+'</span></div><div class="acts"><button class="btn main" data-hok="'+h.id+'">Mostrar en el chat</button><button class="btn warn" data-hocu="'+h.id+'">Mantener oculto</button></div></div></div>').join('')+
   k.map(({m,c})=>'<div class="item noicon"><div><h3 style="font-size:17px">«'+esc(c.texto)+'»</h3><p>'+esc(c.firma)+' · Comentario en «'+esc(m.titulo)+'»</p><div class="chips"><span class="chip bor">'+esc(c.motivo||'Oculto')+'</span></div><div class="acts"><button class="btn main" data-kok="'+m.id+'|'+c.id+'">Mostrar</button><button class="btn warn" data-kocu="'+m.id+'|'+c.id+'">Mantener oculto</button></div></div></div>').join('')+'</div>':'<div class="empty">Nada por revisar. El chat está tranquilo.</div>');
 };
 
@@ -669,7 +671,7 @@ document.addEventListener('click',ev=>{
  if(d.wacc){V.wacc=d.wacc;const k=val('w-n');render();document.getElementById('w-n').value=k;return}
  if('wadd' in d){const n=val('w-n').toLowerCase();if(n.length<2){toast('Escribe la palabra.');return}if(S.palabras.some(w=>w.palabra===n)){toast('Esa palabra ya está en la lista.');return}S.palabras.unshift({id:uid(),palabra:n,accion:V.wacc||'bloquear',activa:true});log('añadiste la palabra «'+n+'»');save();render();toast('Añadida. El chat ya la vigila.');return}
  if(d.stog){const x=S.salas.find(y=>y.id===d.stog);x.abierta=!x.abierta;save();render();toast(x.abierta?'Sala abierta.':'Sala cerrada: se lee, pero no se escribe.');return}
- if('snueva' in d){const id=miAmbito();S.salas.push({id,nombre:S.as==='B2'?zona(id).nombre:par(id).nombre,abierta:true});save();render();toast('Sala abierta.');return}
+ if('snueva' in d){const id=miAmbito();S.salas.push({id,nombre:'Equipo de '+(S.as==='B1'?'la Diócesis de Daule':S.as==='B2'?'la '+zona(id).nombre:par(id).nombre),abierta:true});save();render();toast('Sala abierta.');return}
  if(d.hok||d.hocu){const h=S.chat.find(x=>x.id===(d.hok||d.hocu));h.estado=d.hok?'ok':'ocu';log((d.hok?'mostraste':'ocultaste')+' un mensaje del chat');save();render();toast(d.hok?'Visible en el chat.':'Sigue oculto. Queda en el archivo.');return}
  if(d.kok||d.kocu||d.kt){const [mi,ci]=(d.kok||d.kocu||d.kt).split('|');const c=S.materiales.find(x=>x.id===mi).coms.find(x=>x.id===ci);c.oculto=d.kt?!c.oculto:!!d.kocu;c.visto=true;save();render();toast(c.oculto?'Comentario oculto.':'Comentario visible.');return}
  if(d.xcom){V.coms=V.coms===d.xcom?null:d.xcom;render();return}
