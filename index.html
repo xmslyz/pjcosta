@@ -484,7 +484,8 @@ const mapSVG=(sel,mini,nodim)=>{
   if(!mini){
     o+=Object.values(MAP.caps).map(([x,y])=>`<circle class="cap" cx="${x}" cy="${y}" r="4"/>`).join("");
     const short={"san-jacinto":"San Jacinto","santo-domingo":"Santo Domingo","santa-elena":"Santa Elena"};
-    o+=ORD.slice(0,8).map(id=>{const [x,y]=MAP.labels[id];return `<text x="${x}" y="${y+18}" text-anchor="middle">${short[id]||byId(id).n}</text>`}).join("");
+    const LPOS={"santo-domingo":[408,334],"san-jacinto":[342,792]};
+    o+=ORD.slice(0,8).map(id=>{const [x,y]=LPOS[id]||[MAP.labels[id][0],MAP.labels[id][1]+18];return `<text x="${x}" y="${y}" text-anchor="middle">${short[id]||byId(id).n}</text>`}).join("");
   }
   return {vb:`0 0 ${W} ${H}`,html:o};
 };
