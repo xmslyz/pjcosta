@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pastoral Juvenil Costa</title>
-<meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo visual, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
+<meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se consulta el calendario litúrgico del día con su color y un reto, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo visual, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -231,10 +231,33 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 :root[data-skin=noche]{color-scheme:dark;--stars:1}
 :root[data-text=grande] body{font-size:18.5px}
 :root[data-text=grande] .hxt b{font-size:14px}
+/* maná diario */
+.mana{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:24px}
+.page{position:relative;border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge);background:var(--bg);overflow:hidden;transform:rotate(-2deg)}
+.page .top{background:var(--lc);color:var(--lt);padding:14px 18px 22px;text-align:center;font-weight:800;font-size:17px}
+.page .top::after{content:"";position:absolute;left:0;right:0;top:48px;height:12px;background:radial-gradient(circle at 10px 0,var(--bg) 7px,transparent 7.5px) 0 0/22px 12px repeat-x}
+.page .day{font:400 clamp(84px,12vw,128px)/1 Shrikhand,serif;text-align:center;padding:18px 0 4px;color:var(--ink)}
+.page .mon{text-align:center;font-weight:800;padding-bottom:16px}
+.page .lit{display:block;text-align:center;font-weight:600;font-size:14px;color:var(--soft);padding:0 12px 18px}
+.mtxt blockquote{margin:0 0 10px;font:400 clamp(26px,3.4vw,40px)/1.12 Shrikhand,serif;text-wrap:balance}
+.mtxt cite{display:block;font:700 15px Figtree,sans-serif;font-style:normal;color:var(--soft);margin-bottom:16px}
+.reads{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 16px}
+.reads li{padding:6px 14px;border-radius:999px;border:2px solid var(--edge);font-weight:700;font-size:15px;background:var(--bg)}
+.reto{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:18px;background:var(--mango);color:#14110f;font-weight:700;border:2px solid var(--edge)}
+.reto b{flex:none;font:400 18px Shrikhand,serif}
+.week{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:8px;margin-top:26px}
+.week .nav{font:800 24px Figtree,sans-serif;border-width:0;background:none;color:var(--ink);min-height:44px}
+.week button{min-height:64px;border:2px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;font:700 13px Figtree,sans-serif;display:grid;place-items:center;gap:2px;padding:6px 2px}
+.week button b{font:400 22px/1 Shrikhand,serif}
+.week button i{width:12px;height:12px;border-radius:50%;background:var(--lc);border:1px solid rgba(0,0,0,.25)}
+.week button i{background:var(--lc)}
+.week button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
+@media(max-width:860px){.mana{grid-template-columns:minmax(0,1fr)}.page{max-width:300px;justify-self:center;width:100%}}
+@media(max-width:420px){.week{gap:3px;grid-template-columns:22px repeat(7,minmax(0,1fr)) 22px}.week button{font-size:11px;min-height:56px}.week button b{font-size:18px}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#ruta">Mapa</a><a href="#encaja">¿Dónde encajas?</a><a href="#agenda">Agenda</a><a href="#redes">Redes</a><a href="#unete">Únete</a></div><button class="skinbtn" id="skinbtn" type="button">Tu estilo</button></div></nav>
+<nav><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#mana">Maná</a><a href="#ruta">Mapa</a><a href="#encaja">¿Dónde encajas?</a><a href="#agenda">Agenda</a><a href="#redes">Redes</a><a href="#unete">Únete</a></div><button class="skinbtn" id="skinbtn" type="button">Tu estilo</button></div></nav>
 
 <header class="hero home" id="inicio">
   <div class="htop">
@@ -292,6 +315,19 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
     </g>
   </svg>
 </header>
+
+<section class="band home" id="mana">
+  <div class="wrap">
+    <h2>Maná de hoy</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:12px"><p style="max-width:46em;margin:0;color:var(--soft)">Qué celebra hoy la Iglesia, el color del día y un reto pequeño para vivirlo.</p><button class="btn ghost" type="button" id="mhoy">Hoy</button></div>
+    <div class="mana">
+      <div class="page" id="mpage"></div>
+      <div class="mtxt" id="mtxt"></div>
+    </div>
+    <div class="week" id="mweek" aria-label="Esta semana"></div>
+    <p class="note" style="margin-top:14px">Calendario litúrgico de la Diócesis de Daule (motor LitCal), de noviembre de 2026 a 2030. Las fiestas propias de Daule van marcadas. Los retos son sugerencias de la Pastoral Juvenil.</p>
+  </div>
+</section>
 
 <section class="band sea home" id="vive">
   <div class="wrap">
@@ -489,7 +525,7 @@ const showSub=id=>{
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li style="background:${i%2?"#fff":d.c}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join("");
   fd.value=d.id;
 };
-const HOME=["inicio","vive","ruta","redes","encaja","agenda"];
+const HOME=["inicio","mana","vive","ruta","redes","encaja","agenda"];
 const route=()=>{
   const h=location.hash.slice(1);
   if(byId(h)){showSub(h);document.body.classList.add("sub-on");scrollTo(0,0)}
@@ -591,6 +627,42 @@ $("#slvl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("#sdio").addEventListener("change",e=>{fD=e.target.value;drawComb()});
 comb.addEventListener("click",e=>{const b=e.target.closest(".hxt");if(b)showDet(+b.dataset.i)});
 let lastW=0;const roC=new ResizeObserver(()=>{const w=comb.clientWidth;if(w!==lastW){lastW=w;requestAnimationFrame(drawComb)}});roC.observe(comb);
+
+/* maná: calendario litúrgico (datos LitCal de la Diócesis de Daule, data/calendario/daule-AAAA.js) */
+const GRADO={solemnity:"Solemnidad",feast:"Fiesta",memorial:"Memoria",triduum:"Triduo pascual",sunday:"Domingo",commemoration:"Conmemoración",ash:"Miércoles de Ceniza",feria:"Feria"};
+const LCOL={green:["#2fa84f","#fff","Verde"],white:["#f4ecd8","#14110f","Blanco"],violet:["#8e3bc9","#fff","Morado"],red:["#d93030","#fff","Rojo"],rose:["#f0a3c0","#14110f","Rosa"]};
+const TIEMPO={advent:"Adviento",christmas:"Navidad",lent:"Cuaresma",easter:"Pascua",ordinary:"Tiempo ordinario"};
+const RETO={
+advent:["Apaga el celular 15 minutos y prepara tu corazón en silencio.","Escribe a alguien con quien tienes algo pendiente.","Ayuda en casa sin que te lo pidan.","Arma tu corona de Adviento con tu familia o tu grupo.","Regala tiempo: visita a un abuelo o abuela.","Elige una canción de Adviento y compártela con tu grupo."],
+christmas:["Da las gracias en persona a tres personas.","Lleva algo de comer a quien lo necesita.","Reza un misterio gozoso del rosario.","Escribe una tarjeta de Navidad a mano.","Comparte una foto del pesebre de tu parroquia."],
+lent:["Ayuna de una red social hoy.","Ofrece tu almuerzo o tu pasaje a alguien.","Haz un examen de conciencia antes de dormir.","Busca confesarte esta semana.","Reza el viacrucis con tu grupo.","Perdona algo concreto y dilo."],
+easter:["Cuenta a alguien algo bueno que Dios hizo en tu vida.","Invita a un amigo a la misa del domingo.","Canta en voz alta tu canción favorita de alabanza.","Haz una minga en tu barrio o en tu playa.","Sal a caminar y agradece por la creación."],
+ordinary:["Lee el Evangelio del día con tu grupo.","Ayuda a alguien en tu colegio o trabajo sin esperar nada.","Reza por tu parroquia y por su párroco.","Sonríe y saluda a quien nunca saludas.","Recoge basura en tu calle o en la playa.","Escribe una intención y llévala a la misa.","Llama a un amigo que está lejos de la fe."]};
+const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],DIA=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const loaded={};
+const loadYear=y=>loaded[y]||(loaded[y]=new Promise(res=>{if(window.CALENDARIO&&window.CALENDARIO[y])return res();const sc=document.createElement("script");sc.src=`data/calendario/daule-${y}.js`;sc.onload=res;sc.onerror=res;document.head.appendChild(sc)}));
+const dato=d=>(window.CALENDARIO||{})[String(d.getFullYear())]?.[ymd(d)];
+let mSel=new Date();mSel.setHours(0,0,0,0);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const drawMana=async()=>{
+  const ws=addD(mSel,-((mSel.getDay()+6)%7));
+  await Promise.all([...new Set([mSel.getFullYear(),ws.getFullYear(),addD(ws,6).getFullYear()])].map(loadYear));
+  const e=dato(mSel),pg=$("#mpage");
+  if(!e){pg.style.setProperty("--lc","#cfd8d8");pg.style.setProperty("--lt","#14110f");pg.innerHTML=`<div class="top">${DIA[mSel.getDay()]}</div><div class="day">${mSel.getDate()}</div><div class="mon">${MES[mSel.getMonth()]} ${mSel.getFullYear()}</div><span class="lit">Todavía no hay calendario para esta fecha.</span>`;$("#mtxt").innerHTML="";}
+  else{
+    const c=LCOL[e.c]||LCOL.green;pg.style.setProperty("--lc",c[0]);pg.style.setProperty("--lt",c[1]);
+    pg.innerHTML=`<div class="top">${DIA[mSel.getDay()]}</div><div class="day">${mSel.getDate()}</div><div class="mon">${MES[mSel.getMonth()]} ${mSel.getFullYear()}</div><span class="lit">${TIEMPO[e.s]||""}${e.w?` · semana ${e.w}`:""}${e.p?` · salterio ${["","I","II","III","IV"][e.p]||e.p}`:""}</span>`;
+    const R=RETO[e.s]||RETO.ordinary,doy=Math.round((mSel-new Date(mSel.getFullYear(),0,1))/864e5);
+    $("#mtxt").innerHTML=`<blockquote>${esc(e.n)}</blockquote><cite>${e.sub?esc(e.sub)+(e.src==="ec-dau"?" de Daule":"")+" · ":""}${e.src==="ec-dau"&&!e.sub?"Propio de la Diócesis de Daule · ":""}${GRADO[e.t]||""}</cite><ul class="reads"><li style="background:${c[0]};color:${c[1]}">Color ${c[2].toLowerCase()}</li><li>${TIEMPO[e.s]||""}</li>${(e.op||[]).map(o=>`<li>También: ${esc(o)}</li>`).join("")}</ul><div class="reto"><b>Reto</b><span>${R[doy%R.length]}</span></div>`;
+  }
+  $("#mweek").innerHTML=`<button type="button" class="nav" data-m="-7" aria-label="Semana anterior">‹</button>`+Array.from({length:7},(_,i)=>{const d=addD(ws,i),x=dato(d),k=ymd(d);return `<button type="button" data-k="${k}" style="--lc:${x?(LCOL[x.c]||LCOL.green)[0]:"transparent"}" aria-pressed="${k===ymd(mSel)}" aria-label="${d.getDate()} de ${MES[d.getMonth()]}">${DIA[d.getDay()].slice(0,3)}<b>${d.getDate()}</b><i></i></button>`}).join("")+`<button type="button" class="nav" data-m="7" aria-label="Semana siguiente">›</button>`;
+};
+$("#mweek").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m)mSel=addD(mSel,+b.dataset.m);else{const [y,m,d]=b.dataset.k.split("-").map(Number);mSel=new Date(y,m-1,d)}drawMana()});
+$("#mhoy").addEventListener("click",()=>{mSel=new Date();mSel.setHours(0,0,0,0);drawMana()});
+drawMana();
+
 
 }
 </script>
