@@ -555,6 +555,9 @@ html.fiat-on{overflow:hidden}
 #shead .aviso{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 18px;padding:10px 12px 10px 16px;background:#fff;color:#14110f;border:2px solid #14110f;border-radius:18px;box-shadow:3px 3px 0 #14110f;font-weight:800;max-width:560px}
 #shead .aviso span{flex:1 1 200px}
 #shead .aviso .btn{background:#14110f;border-color:#14110f;color:#fff;padding:8px 16px;font-size:15px}
+.mbadge{display:inline-grid;place-items:center;min-width:26px;height:19px;padding:0 5px;border-radius:6px;font:800 11px/1 Figtree,sans-serif;letter-spacing:.04em;vertical-align:2px;font-style:normal;text-transform:none}
+.m-A{background:#14110f;color:#fff}.m-MD{background:#e2552f;color:#fff}.m-MZ{background:#1f7a8c;color:#fff}.m-MP{background:#f2b134;color:#14110f}
+.ibtn.ava{position:relative}.ibtn.ava .mbadge{position:absolute;right:-8px;bottom:-6px;min-width:22px;height:16px;font-size:10px;box-shadow:0 0 0 2px var(--bg)}
 .ibtn.ava{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:800;font-size:15px}
 .ucard{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
 .ucard .av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
@@ -1098,18 +1101,20 @@ skf.addEventListener("change",e=>{
   if(e.target.name==="st"){curSt=e.target.value;ls("pjc-style",curSt);applyLook();drawCols()}
   if(e.target.name==="sk"){ls(colKey(),e.target.value);applyLook()}});
 $("#tsz").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setText(b.dataset.t)});
+const BADGE={A:["A","Administración zonal (Costa)"],B1:["MD","Moderador diocesano"],B2:["MZ","Moderador zonal"],B3:["MP","Moderador parroquial"],general:["A","Administración zonal (Costa)"],diocesis:["MD","Moderador diocesano"],zona:["MZ","Moderador zonal"],parroquia:["MP","Moderador parroquial"]};
+window.badge=k=>{const b=BADGE[k];return b?`<span class="mbadge m-${b[0]}" title="${b[1]}">${b[0]}</span>`:""};
 /* cuenta demo: moderadora diocesana */
 const DEMO={id:"carolina",n:"Carolina Bravo",ini:"CB",rol:"B1",cargo:"Moderadora diocesana",dio:"daule",dn:"Diócesis de Daule"};
 const user=DEMO;try{if(!localStorage.getItem("pjc-user")){localStorage.setItem("pjc-user",DEMO.id);localStorage.setItem("pjc-rol",DEMO.rol)}}catch(e){}
 const pend=()=>{let S=null;try{S=JSON.parse(localStorage.getItem("pj-panel-demo-v1"))}catch(e){}
   if(!S)return{jov:2,msg:3,eq:1};const c=(a,f)=>(a||[]).filter(f).length;return{jov:c(S.jovenes,j=>!j.verif),msg:c(S.mensajes,m=>!m.hecho),eq:c(S.equipo,m=>!m.verif)}};
 const lb=$("#loginbtn");lb.insertAdjacentHTML("beforebegin",'<button class="mpbtn" type="button" id="mpbtn" title="«Hágase en mí según tu palabra» (Lc 1,38): tu panel de moderadora">¡Fiat!</button>');
-const paintUser=()=>{if(user){lb.classList.add("ava");lb.textContent=user.ini;lb.title=user.n+": tu menú";lb.setAttribute("aria-label",lb.title)}else{lb.classList.remove("ava");lb.innerHTML=lbIco;lb.title="Iniciar sesión";lb.setAttribute("aria-label",lb.title)}};
+const paintUser=()=>{if(user){lb.classList.add("ava");lb.innerHTML=user.ini+badge(user.rol);lb.title=user.n+": tu menú";lb.setAttribute("aria-label",lb.title)}else{lb.classList.remove("ava");lb.innerHTML=lbIco;lb.title="Iniciar sesión";lb.setAttribute("aria-label",lb.title)}};
 const setRol=r=>{try{localStorage.setItem("pjc-rol",r)}catch(e){}const f=$("#frol");if(f&&f.value!==r){f.value=r;f.dispatchEvent(new Event("change"))}};
 const drawLogin=()=>{const f=$("#loginf"),b=(n,x)=>x?`<span class="bd">${n}</span>`:"";
-  if(!user){f.innerHTML=`<h2 id="login-t">Tu cuenta <span class="demo">demo</span></h2><p style="color:var(--soft)">Las cuentas de verdad llegarán pronto. Mientras tanto puedes entrar con un perfil de ejemplo para ver qué encuentra un moderador.</p><div class="ucard"><span class="av">${DEMO.ini}</span><span><b>${DEMO.n}</b><small>${DEMO.cargo} · ${DEMO.dn}</small></span></div><p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" type="button" id="uin">Entrar como ${DEMO.n.split(" ")[0]}</button><button class="btn ghost" value="ok">Ahora no</button></p>`;return}
+  if(!user){f.innerHTML=`<h2 id="login-t">Tu cuenta <span class="demo">demo</span></h2><p style="color:var(--soft)">Las cuentas de verdad llegarán pronto. Mientras tanto puedes entrar con un perfil de ejemplo para ver qué encuentra un moderador.</p><div class="ucard"><span class="av">${DEMO.ini}</span><span><b>${DEMO.n} ${badge(DEMO.rol)}</b><small>${DEMO.cargo} · ${DEMO.dn}</small></span></div><p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" type="button" id="uin">Entrar como ${DEMO.n.split(" ")[0]}</button><button class="btn ghost" value="ok">Ahora no</button></p>`;return}
   const p=pend();
-  f.innerHTML=`<div class="ucard"><span class="av">${user.ini}</span><span><b id="login-t">${user.n}</b><small>${user.cargo} · ${user.dn}</small></span></div>
+  f.innerHTML=`<div class="ucard"><span class="av">${user.ini}</span><span><b id="login-t">${user.n} ${badge(user.rol)}</b><small>${user.cargo} · ${user.dn}</small></span></div>
   <p class="uhd">En la página</p><ul class="maslist u">
   <li><a href="#${user.dio}">Mi diócesis<small>Cómo la ven los jóvenes</small></a></li>
   <li><a href="#formacion">Formación<small>Publicar y aprobar</small></a></li>
@@ -1229,7 +1234,7 @@ const RETOS=[
 {n:"diocesis",d:"babahoyo",x:"Reza cada día de esta semana por la JNJ Babahoyo y por quienes la preparan.",a:"Equipo diocesano de PJ de Babahoyo"},
 {n:"diocesis",d:"galapagos",x:"Recoge diez plásticos en tu playa y súbelo a las redes del grupo.",a:"Equipo de PJ del Vicariato de Galápagos"},
 {n:"parroquia",d:"santa-elena",x:"Trae a un amigo nuevo al grupo del viernes.",a:"Grupo juvenil Santa Teresita, Salinas",up:1}];
-const retoCard=(lvl,x,a,up,c)=>`<div class="reto"${c?` style="background:${c}"`:""}><b>Reto</b><span>${x}<small class="rby">${NIV[lvl]}${up?" · aprobado para toda la zona":""} · propone: ${a}</small></span></div>`;
+const retoCard=(lvl,x,a,up,c)=>`<div class="reto"${c?` style="background:${c}"`:""}><b>Reto</b><span>${x}<small class="rby">${NIV[lvl]}${up?" · aprobado para toda la zona":""} · propone: ${a} ${badge(up?"parroquia":lvl)}</small></span></div>`;
 const retosHTML=(e,doy,R)=>{
   let dio="guayaquil";try{dio=localStorage.getItem("pjc-dioc")||dio}catch(_){}
   const d=byId(dio)||byId("guayaquil");
@@ -1316,7 +1321,7 @@ const sel=$("#frol");sel.innerHTML=R.map(r=>`<option value="${r[0]}">${r[1]}</op
 const ve=(m,r)=>vis(m).includes(r);
 const quien=(v,au)=>lista(v.map(r=>grupo(r,au||rol).replace(/^./,c=>c.toLowerCase())));
 $("#ftipo").innerHTML=[["todo","Todo"]].concat(Object.entries(TIPO).map(([k,v])=>[k,v[1].replace('aria-hidden="true"','aria-hidden="true" width="18" height="18"')+v[0]])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===tipo}">${l}</button>`).join("");
-const card=(m,isnew)=>`<li class="stk${isnew?" new":""}"><span class="fic" style="--fc:${TIPO[m.y][2]}">${TIPO[m.y][1]}</span><h3>${m.t}</h3><span class="fby ftg"><span class="tag auto">${m.src||TIPO[m.y][0]}</span>${(m.tg||[]).map(t=>`<button type="button" class="htag" data-tag="${t}">#${t}</button>`).join("")}</span><span class="fby">Sube: ${m.by} (${AMB[m.n]||m.n})</span><span class="fmeta"><span class="tag" title="Visible para ${quien(vis(m),m.n)}">${para(m)}</span>${ve(m,rol)?"":`<span class="tag">Lo ves por ser autor</span>`}<span class="tag">Ejemplo</span><a class="open" href="#mat-${m.id}">Abrir</a></span></li>`;
+const card=(m,isnew)=>`<li class="stk${isnew?" new":""}"><span class="fic" style="--fc:${TIPO[m.y][2]}">${TIPO[m.y][1]}</span><h3>${m.t}</h3><span class="fby ftg"><span class="tag auto">${m.src||TIPO[m.y][0]}</span>${(m.tg||[]).map(t=>`<button type="button" class="htag" data-tag="${t}">#${t}</button>`).join("")}</span><span class="fby">Sube: ${m.by} ${badge(m.n)}</span><span class="fmeta"><span class="tag" title="Visible para ${quien(vis(m),m.n)}">${para(m)}</span>${ve(m,rol)?"":`<span class="tag">Lo ves por ser autor</span>`}<span class="tag">Ejemplo</span><a class="open" href="#mat-${m.id}">Abrir</a></span></li>`;
 let last=null;
 const draw=()=>{
   const L=M.filter(m=>(ve(m,rol)||m.n===rol)&&(tipo==="todo"||m.y===tipo)&&(!ftag||(m.tg||[]).includes(ftag)));
@@ -1324,7 +1329,7 @@ const draw=()=>{
   $("#fn").textContent=`${L.length} ${L.length===1?"material":"materiales"} para ti`;
   $("#fgrid").innerHTML=L.length?L.map(m=>card(m,m===last)).join(""):`<li class="empty" style="grid-column:1/-1">Todavía no hay materiales de este tipo para tu nivel.</li>`;
   const mine=P.filter(p=>p.para===rol);
-  $("#fprop").innerHTML=mine.length?`<div class="fpend stk"><h3>Propuestas para aprobar</h3><ul>${mine.map(p=>`<li><span><b>${p.t}</b><br><small class="fby">Propone: ${p.by} (${R[ri(p.n)][1].toLowerCase()}) · ${para(p).toLowerCase()}</small></span><button type="button" class="btn" data-ap="${P.indexOf(p)}">Aprobar</button><button type="button" class="btn ghost" data-rj="${P.indexOf(p)}">Rechazar</button></li>`).join("")}</ul></div>`:"";
+  $("#fprop").innerHTML=mine.length?`<div class="fpend stk"><h3>Propuestas para aprobar</h3><ul>${mine.map(p=>`<li><span><b>${p.t}</b><br><small class="fby">Propone: ${p.by} ${badge(p.n)} · ${para(p).toLowerCase()}</small></span><button type="button" class="btn" data-ap="${P.indexOf(p)}">Aprobar</button><button type="button" class="btn ghost" data-rj="${P.indexOf(p)}">Rechazar</button></li>`).join("")}</ul></div>`:"";
   const i=ri(rol);
   $("#fupbox").innerHTML=i<=3?`<button type="button" class="btn" id="fup">Subir material</button><p>Puedes publicar para tu nivel y los de abajo, o solo para uno de ellos${i>0?`, o proponer un material a los ${RN[R[i-1][0]]}`:""}.</p>`:i===4?`<button type="button" class="btn ghost" id="fup">Proponer un material</button><p>Tu moderador parroquial lo revisa antes de publicarlo.</p>`:`<p>Inicia sesión para ver más materiales y proponer los tuyos.</p>`;
 };
@@ -1393,7 +1398,7 @@ const showMat=id=>{const m=M.find(x=>x.id===id);const box=$("#fdet");
     <div class="ctas"><button type="button" class="btn" disabled title="Material de ejemplo">${act}</button><button type="button" class="btn ghost" id="fshare">Copiar enlace</button></div>
   </div>
   <aside class="stk fside">
-    <dl><dt>Sube</dt><dd>${m.by}</dd><dt>Nivel</dt><dd>${AMB[m.n]||m.n}</dd><dt>Lo ven</dt><dd>${para(m).replace(/^Para /,"").replace(/^./,c=>c.toUpperCase())}</dd><dt>Tipo</dt><dd>${TIPO[m.y][0]}${m.src&&m.src!==TIPO[m.y][0]?" · "+m.src:""}</dd></dl>
+    <dl><dt>Sube</dt><dd>${m.by} ${badge(m.n)}</dd><dt>Nivel</dt><dd>${AMB[m.n]||m.n}</dd><dt>Lo ven</dt><dd>${para(m).replace(/^Para /,"").replace(/^./,c=>c.toUpperCase())}</dd><dt>Tipo</dt><dd>${TIPO[m.y][0]}${m.src&&m.src!==TIPO[m.y][0]?" · "+m.src:""}</dd></dl>
     ${m.n===rol||ri(rol)<ri(m.n)?`<div class="fmod"><small>${m.n===rol?"Eres el autor":"Puedes moderarlo"}</small><button type="button" class="btn ghost" disabled>Editar</button><button type="button" class="btn ghost" disabled>Retirar</button></div>`:""}
     <p class="note">Material de ejemplo.</p>
   </aside></div>
