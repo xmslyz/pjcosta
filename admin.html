@@ -24,7 +24,9 @@ a{color:var(--sea)}
 .top{background:var(--dio);color:var(--dioink);border-bottom:3px solid #0c2427;padding:12px max(4vw,16px)}
 .top .row{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-family:Shrikhand,Georgia,serif;font-size:22px;line-height:1;text-decoration:none;color:inherit}
-.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600}
+.volver{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:99px;background:#0c2427;color:#fff;font-weight:800;text-decoration:none;white-space:nowrap}
+.volver:hover{filter:brightness(1.25)}
+.who{display:flex;align-items:center;gap:10px;font-weight:600}
 .ava{width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #0c2427;display:grid;place-items:center;font-weight:800;color:#0c2427}
 .rolepill{background:#0c2427;color:#fff;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap}
 main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px)}
@@ -115,7 +117,7 @@ textarea{min-height:140px;resize:vertical}
 .demo{max-width:1100px;margin:30px auto 0;padding:14px max(4vw,16px);font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:2px dashed color-mix(in srgb,var(--edge) 40%,transparent)}
 .demo .seg{margin:0}
 .file{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}.who span.name{display:none}.meter{grid-template-columns:6.5em minmax(0,1fr) 2.2em}}
+@media(max-width:520px){.top .row{flex-wrap:nowrap}.top .rolepill{display:none}.volver .vt::before{content:"Página";font-size:15px}.volver .vt{font-size:0}.two{grid-template-columns:minmax(0,1fr)}.who span.name{display:none}.meter{grid-template-columns:6.5em minmax(0,1fr) 2.2em}}
 @media(prefers-reduced-motion:reduce){.tile,.btn{transition:none}}
 </style>
 </head>
@@ -123,6 +125,7 @@ textarea{min-height:140px;resize:vertical}
 <header class="top"><div class="row">
   <a class="brand" href="#inicio">PJ Costa</a>
   <span id="scope" class="rolepill"></span>
+  <a class="volver" href="./" title="Volver a la página PJ Costa"><span aria-hidden="true">←</span> <span class="vt">Volver a la página</span></a>
   <div class="who"><span class="name" id="who-name"></span><span class="ava" id="who-ava"></span></div>
 </div></header>
 <main id="app" aria-live="polite"></main>
@@ -272,7 +275,7 @@ R.inicio=()=>{
  return '<h1>Hola, '+esc(ME[S.as].nombre.split(' ')[0])+'</h1><p class="lead">'+(p.length?'Esto te espera hoy:':'Todo al día. Elige qué quieres hacer.')+'</p>'+
  (p.length?'<div class="pend">'+p.map(x=>'<button data-go="'+x[0]+'"><b>'+x[1]+'</b>'+esc(x[2])+'</button>').join('')+'</div>':'')+
  '<div class="tiles">'+t.map(x=>'<button class="tile" data-go="'+x[0]+'">'+(x[4]?'<span class="count">'+x[4]+'</span>':'')+ico(x[1])+'<strong>'+esc(x[2])+'</strong><small>'+esc(x[3])+'</small></button>').join('')+
- '<a class="tile" href="https://xmslyz.github.io/pjcosta/#daule" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">'+ico('eye')+'<strong>Ver la página</strong><small>Cómo la ven los jóvenes</small></a></div>';
+ '<a class="tile" href="./#daule" style="text-decoration:none;color:inherit">'+ico('eye')+'<strong>Ver la página</strong><small>Cómo la ven los jóvenes</small></a></div>';
 };
 
 R.perfil=()=>{
