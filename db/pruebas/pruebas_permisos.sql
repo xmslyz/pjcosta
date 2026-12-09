@@ -821,5 +821,20 @@ select prueba.como('');
 select prueba.error('el público NO acepta retos (necesita cuenta)', $$insert into pj.retos_hechos (reto_id) values ((select id from pj.retos where texto = 'Reza un misterio del rosario por tu familia'))$$);
 reset role;
 
+-- 17. Afiche y enlace del evento --------------------------------------------------------
+select prueba.como('mod.parroquial@x');
+select prueba.ok('B3 sube un evento con afiche PNG y su post de Instagram',
+  $$insert into pj.eventos (parroquia_id, titulo, inicio, afiche, afiche_formato, afiche_nombre, enlace_url)
+    values ('00000000-0000-0000-0000-0000000000b1', 'Noche de alabanza', now() + interval '3 days', '\x89504e47', 'image/png', 'afiche.png', 'https://www.instagram.com/p/abc123/')$$);
+select prueba.cuenta('el enlace se reconoce como Instagram', $$select * from pj.eventos where titulo = 'Noche de alabanza' and enlace_red = 'instagram'$$, 1);
+select prueba.error('solo PDF, PNG o JPG', $$insert into pj.eventos (parroquia_id, titulo, inicio, afiche, afiche_formato) values ('00000000-0000-0000-0000-0000000000b1', 'x', now(), '\x00', 'image/gif')$$);
+select prueba.error('afiche de hasta 5 MB', $$insert into pj.eventos (parroquia_id, titulo, inicio, afiche, afiche_formato) values ('00000000-0000-0000-0000-0000000000b1', 'x', now(), decode(repeat('00', 5 * 1024 * 1024 + 1), 'hex'), 'image/png')$$);
+select prueba.error('el enlace debe ser https', $$insert into pj.eventos (parroquia_id, titulo, inicio, enlace_url) values ('00000000-0000-0000-0000-0000000000b1', 'x', now(), 'http://instagram.com/p/1')$$);
+select prueba.filas('B3 cambia el afiche por un PDF', $$update pj.eventos set afiche = '\x25504446', afiche_formato = 'application/pdf', afiche_nombre = 'programa.pdf' where titulo = 'Noche de alabanza'$$, 1);
+reset role;
+select prueba.como('');
+select prueba.cuenta('el público ve el afiche y el enlace', $$select * from pj.eventos where titulo = 'Noche de alabanza' and afiche is not null and enlace_url is not null$$, 1);
+reset role;
+
 select 'TODAS LAS PRUEBAS PASARON' as resultado;
 rollback;

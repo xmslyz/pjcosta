@@ -128,8 +128,19 @@ create table pj.eventos (
   inicio       timestamptz not null,
   fin          timestamptz,
   lugar        text,
-  imagen_url   text,
-  enlace_url   text,
+  imagen_url   text check (imagen_url ~ '^https://'),        -- afiche guardado fuera (p. ej. Supabase Storage)
+  afiche       bytea check (octet_length(afiche) <= 5 * 1024 * 1024),  -- o el afiche en la base: PDF, PNG o JPG
+  afiche_formato text check (afiche_formato in ('application/pdf', 'image/png', 'image/jpeg')),
+  afiche_nombre  text,
+  constraint afiche_con_formato check ((afiche is null) = (afiche_formato is null)),
+  enlace_url   text check (enlace_url ~ '^https://'),        -- el spot: post de Instagram, TikTok, video…
+  enlace_red   text generated always as (
+                 case when enlace_url ~* '^https://([a-z0-9-]+\.)?instagram\.com/' then 'instagram'
+                      when enlace_url ~* '^https://([a-z0-9-]+\.)?tiktok\.com/' then 'tiktok'
+                      when enlace_url ~* '^https://([a-z0-9-]+\.)?(facebook\.com|fb\.watch)/' then 'facebook'
+                      when enlace_url ~* '^https://([a-z0-9-]+\.)?(youtube\.com|youtu\.be)/' then 'youtube'
+                      when enlace_url ~* '^https://(wa\.me|chat\.whatsapp\.com)/' then 'whatsapp'
+                      when enlace_url is not null then 'web' end) stored,
   estado       pj.estado not null default 'publicado',
   eliminado    timestamptz,                   -- borrado suave: solo superadmin borra de verdad
   autor_id     uuid references pj.personas(id),

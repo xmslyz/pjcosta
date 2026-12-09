@@ -282,8 +282,9 @@ begin
           case when tg_table_name = 'diocesis' then fila ->> 'id'
                when tg_table_name in ('personas', 'identidades') then null  -- datos personales: solo A1/A2
                else fila ->> 'diocesis_id' end,
-          case when tg_op <> 'INSERT' then to_jsonb(old) end,
-          case when tg_op <> 'DELETE' then to_jsonb(new) end);
+          -- sin los archivos (afiches, PDF): ocuparían demasiado en el historial
+          case when tg_op <> 'INSERT' then to_jsonb(old) - array['afiche', 'archivo'] end,
+          case when tg_op <> 'DELETE' then to_jsonb(new) - array['afiche', 'archivo'] end);
   return coalesce(new, old);
 end $$;
 create or replace trigger anotar after insert or update or delete on pj.diocesis   for each row execute function pj.anotar();
