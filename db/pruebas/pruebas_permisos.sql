@@ -35,7 +35,8 @@ grant execute on all functions in schema prueba to pj_web;
 
 -- Datos de prueba (como dueño) ------------------------------------------------
 insert into pj.personas (email) values
-  ('super@x'), ('admin@x'), ('admin2@x'), ('mod.daule@x'), ('mod.gye@x'), ('mod.zonal@x'), ('mod.parroquial@x'), ('bloqueado@x');
+  ('super@x'), ('admin@x'), ('admin2@x'), ('mod.daule@x'), ('mod.gye@x'), ('mod.zonal@x'), ('mod.parroquial@x'), ('bloqueado@x'),
+  ('mod.sinverificar@x');
 update pj.personas set bloqueada = true where email = 'bloqueado@x';
 insert into pj.zonas (id, diocesis_id, nombre) values
   ('00000000-0000-0000-0000-0000000000a1', 'daule', 'Zona Norte'),
@@ -53,8 +54,29 @@ select p.id, r.rol::pj.rol, r.d, r.v::uuid, r.par::uuid from pj.personas p join 
   ('mod.gye@x', 'moderador_diocesano', 'guayaquil', null, null),
   ('mod.zonal@x', 'moderador_zonal', 'daule', '00000000-0000-0000-0000-0000000000a1', null),
   ('mod.parroquial@x', 'moderador_parroquial', 'daule', null, '00000000-0000-0000-0000-0000000000b1'),
-  ('bloqueado@x', 'moderador_diocesano', 'daule', null, null)
+  ('bloqueado@x', 'moderador_diocesano', 'daule', null, null),
+  ('mod.sinverificar@x', 'moderador_diocesano', 'daule', null, null)
 ) r(email, rol, d, v, par) on r.email = p.email;
+-- el equipo B ya verificado (salvo mod.sinverificar@x)
+insert into pj.identidades (persona_id, cedula, nombres, apellidos, fecha_nacimiento, acepto_version, verificada_en)
+select p.id, r.cedula, 'Equipo', p.email, date '1990-01-01', 'v1', now()
+  from pj.personas p join (values
+    ('mod.daule@x', '0810000000'), ('mod.gye@x', '0810001370'), ('mod.zonal@x', '0810002741'),
+    ('mod.parroquial@x', '0810004119'), ('bloqueado@x', '0810005488')
+  ) r(email, cedula) on r.email = p.email;
+insert into pj.identidades (persona_id, cedula, nombres, apellidos, fecha_nacimiento, acepto_version)
+select id, '0810006858', 'Equipo', 'pendiente', date '1992-01-01', 'v1' from pj.personas where email = 'mod.sinverificar@x';
+
+-- 0. Un moderador sin verificar no tiene poder ---------------------------------
+select prueba.como('mod.sinverificar@x');
+select prueba.filas('B1 sin verificar NO edita su diócesis', $$update pj.diocesis set descripcion = 'x' where id = 'daule'$$, 0);
+select prueba.error('B1 sin verificar NO publica',
+  $$insert into pj.eventos (diocesis_id, titulo, inicio) values ('daule', 'x', now())$$);
+reset role;
+select prueba.como('mod.daule@x');
+select prueba.error('otro B1 de la misma diócesis NO lo verifica',
+  $$select pj.verificar_usuario((select id from pj.personas where email = 'mod.sinverificar@x'))$$);
+reset role;
 
 -- 1. Visitante anónimo -------------------------------------------------------
 select prueba.como('');
@@ -194,7 +216,7 @@ select prueba.error('A2 NO nombra otro A2',
   $$insert into pj.permisos (persona_id, rol) values (current_setting('prueba.nuevo')::uuid, 'admin')$$);
 select prueba.error('A2 NO nombra A1',
   $$insert into pj.permisos (persona_id, rol) values (current_setting('prueba.nuevo')::uuid, 'superadmin')$$);
-select prueba.filas('A2 bloquea a un moderador', $$update pj.personas set bloqueada = true where email = 'mod.gye@x'$$, 1);
+select prueba.filas('A2 bloquea a un moderador', $$update pj.personas set bloqueada = true where email = 'mod.zonal@x'$$, 1);
 select prueba.error('A2 NO bloquea a A1', $$update pj.personas set bloqueada = true where email = 'super@x'$$);
 select prueba.filas('A2 NO borra eventos de verdad', $$delete from pj.eventos$$, 0);
 select prueba.filas('A2 NO borra personas', $$delete from pj.personas where email = 'nuevo@x'$$, 0);
@@ -240,7 +262,7 @@ reset role;
 select prueba.como('mod.daule@x');
 select prueba.cuenta('B1 Daule ve a Ana (nombre y edad)', $$select * from pj.usuarios where nombres = 'Ana' and edad = 17$$, 1);
 select prueba.cuenta('B1 Daule NO ve a Beto (Guayaquil)', $$select * from pj.usuarios where nombres = 'Beto'$$, 0);
-select prueba.cuenta('B1 Daule NO ve cédulas ni fechas de nacimiento', $$select * from pj.identidades$$, 0);
+select prueba.cuenta('B1 Daule NO ve cédulas ni fechas de nacimiento de otros', $$select * from pj.identidades where persona_id <> pj.yo()$$, 0);
 select prueba.cuenta('B1 Daule NO ve el email de Ana', $$select * from pj.personas where email = 'ana@x'$$, 0);
 select prueba.cuenta('la bitácora de B1 no tiene datos personales',
   $$select * from pj.bitacora where tabla in ('personas', 'identidades')$$, 0);
@@ -260,14 +282,67 @@ select prueba.como('mod.gye@x');
 select prueba.error('B1 de otra diócesis NO verifica a Ana',
   $$select pj.verificar_usuario(current_setting('prueba.ana')::uuid)$$);
 reset role;
+-- Beto (13 años, Guayaquil): sin escaneo de la autorización no se verifica
+select set_config('prueba.beto', (select id::text from pj.personas where email = 'beto@x'), true);
+select prueba.como('mod.gye@x');
+select prueba.cuenta('B1 Guayaquil ve a Beto como menor sin verificar',
+  $$select * from pj.usuarios where nombres = 'Beto' and edad = 13 and not verificada$$, 1);
+select prueba.error('sin escaneo de la autorización Beto NO se verifica',
+  $$select pj.verificar_usuario(current_setting('prueba.beto')::uuid)$$);
+select prueba.error('un archivo que no es PDF/JPG/PNG NO se acepta',
+  $$insert into pj.documentos (persona_id, archivo, formato) values (current_setting('prueba.beto')::uuid, '\x00', 'text/plain')$$);
+select prueba.ok('B1 Guayaquil sube el escaneo firmado',
+  $$insert into pj.documentos (persona_id, archivo, formato) values (current_setting('prueba.beto')::uuid, '\x255044462d', 'application/pdf')$$);
+select prueba.ok('con el escaneo, Beto se verifica', $$select pj.verificar_usuario(current_setting('prueba.beto')::uuid)$$);
+select prueba.cuenta('quien lo subió ve el escaneo', $$select * from pj.documentos$$, 1);
+reset role;
+select prueba.como('mod.daule@x');
+select prueba.error('B1 Daule NO sube documentos de un joven de Guayaquil',
+  $$insert into pj.documentos (persona_id, archivo, formato) values (current_setting('prueba.beto')::uuid, '\x00', 'image/png')$$);
+select prueba.cuenta('B1 Daule NO ve escaneos ajenos', $$select * from pj.documentos$$, 0);
+reset role;
+select prueba.como('beto@x');
+select prueba.cuenta('Beto NO ve el escaneo (solo equipo)', $$select * from pj.documentos$$, 0);
+reset role;
+
 select prueba.como('admin@x');
-select prueba.cuenta('A2 ve la identidad completa de los usuarios', $$select * from pj.identidades$$, 2);
+select prueba.cuenta('A2 ve la identidad completa de los usuarios', $$select * from pj.identidades where nombres in ('Ana', 'Beto')$$, 2);
+select prueba.cuenta('A2 ve todos los escaneos', $$select * from pj.documentos$$, 1);
+select prueba.ok('A2 verifica al B1 pendiente',
+  $$select pj.verificar_usuario((select id from pj.personas where email = 'mod.sinverificar@x'))$$);
 select prueba.filas('A2 bloquea a un usuario', $$update pj.personas set bloqueada = true where email = 'ana@x'$$, 1);
 reset role;
 select prueba.cuenta('un usuario bloqueado ya no puede participar',
   $$select 1 where pj.puede_participar(current_setting('prueba.ana')::uuid)$$, 0);
 
--- 9. Superadmin (A1) -------------------------------------------------------------
+select prueba.como('mod.sinverificar@x');
+select prueba.filas('tras la verificación el B1 ya edita su diócesis', $$update pj.diocesis set descripcion = 'ok' where id = 'daule'$$, 1);
+reset role;
+
+-- 9. Visitante (D): formularios ---------------------------------------------------
+select prueba.como('');
+select prueba.ok('visitante envía un formulario a su parroquia',
+  $$insert into pj.formularios (parroquia_id, nombre, contacto, mensaje, acepto_privacidad)
+    values ('00000000-0000-0000-0000-0000000000b1', 'Luis', '0991234567', 'Quiero unirme al grupo', true)$$);
+select prueba.error('sin aceptar la privacidad NO se envía',
+  $$insert into pj.formularios (diocesis_id, nombre, contacto, acepto_privacidad) values ('daule', 'Luis', '0991234567', false)$$);
+select prueba.cuenta('el visitante NO puede leer formularios', $$select * from pj.formularios$$, 0);
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.cuenta('B3 de la parroquia lee el formulario (diócesis completada)',
+  $$select * from pj.formularios where diocesis_id = 'daule'$$, 1);
+select prueba.filas('B3 lo marca atendido', $$update pj.formularios set mensaje = 'cambiado'$$, 1);
+select prueba.cuenta('el mensaje original no cambia y queda atendido',
+  $$select * from pj.formularios where mensaje = 'Quiero unirme al grupo' and atendido_por is not null$$, 1);
+reset role;
+select prueba.como('mod.gye@x');
+select prueba.cuenta('B1 de otra diócesis NO lo lee', $$select * from pj.formularios$$, 0);
+reset role;
+select prueba.como('ana@x');
+select prueba.cuenta('un usuario C NO lee formularios', $$select * from pj.formularios$$, 0);
+reset role;
+
+-- 10. Superadmin (A1) -------------------------------------------------------------
 select prueba.como('super@x');
 select prueba.ok('superadmin crea evento de toda la Costa',
   $$insert into pj.eventos (titulo, inicio) values ('JNJ Babahoyo', now())$$);

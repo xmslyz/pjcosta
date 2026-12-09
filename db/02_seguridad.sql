@@ -30,11 +30,15 @@ language sql stable security definer set search_path = pj, public as $$
   limit 1
 $$;
 
+-- Los rangos B solo cuentan cuando la persona está verificada (identidad confirmada).
+-- Los rangos A (superadmin, admin) no necesitan verificación.
 create or replace function pj.tiene_rol(r pj.rol, ambito text default null) returns boolean
 language sql stable security definer set search_path = pj, public as $$
   select exists (
     select 1 from pj.permisos x
     where x.persona_id = pj.yo() and x.rol = r
+      and (r in ('superadmin', 'admin')
+           or exists (select 1 from pj.identidades i where i.persona_id = x.persona_id and i.verificada_en is not null))
       and (ambito is null
            or (r = 'moderador_diocesano'      and x.diocesis_id = ambito)
            or (r = 'moderador_zonal'   and x.zona_id::text = ambito)
@@ -115,12 +119,18 @@ language sql stable security definer set search_path = pj, public as $$
                  and pj.puede_ambito(x.diocesis_id, x.zona_id, x.parroquia_id))
 $$;
 
--- ¿Este usuario (C) está en mi ámbito? (A1/A2, o moderador de su diócesis, zona o parroquia)
+-- ¿Esta persona está en mi ámbito? A1/A2 siempre; un moderador, si es un usuario (C) de su
+-- diócesis/zona/parroquia o alguien del equipo con un rango que él mismo podría otorgar.
 create or replace function pj.usuario_en_mi_ambito(persona uuid) returns boolean
 language sql stable security definer set search_path = pj, public as $$
-  select pj.es_admin() or exists (
-    select 1 from pj.personas u where u.id = persona
-      and (pj.puede_diocesis(u.diocesis_id) or pj.puede_parroquia(u.parroquia_id)))
+  select pj.es_admin() or case
+    when exists (select 1 from pj.permisos x where x.persona_id = persona)
+      -- miembro del equipo: solo quien puede otorgar su rango
+      then exists (select 1 from pj.permisos x where x.persona_id = persona
+                   and pj.puede_otorgar(x.rol, x.diocesis_id, x.zona_id, x.parroquia_id))
+    else exists (select 1 from pj.personas u where u.id = persona
+                 and (pj.puede_diocesis(u.diocesis_id) or pj.puede_parroquia(u.parroquia_id)))
+  end
 $$;
 
 -- Cédula ecuatoriana: 10 dígitos, provincia 01-24 o 30, tercer dígito < 6, dígito verificador módulo 10
@@ -362,6 +372,55 @@ create policy borrar on pj.eventos for delete using (pj.es_superadmin());
 drop policy if exists leer on pj.bitacora;
 create policy leer on pj.bitacora for select using (pj.es_admin() or pj.puede_diocesis(diocesis_id));
 
+-- Documentos (escaneos de autorizaciones) ---------------------------------------
+-- Los sube un moderador del ámbito de la persona; después solo los ven quien los subió y A1/A2.
+create or replace function pj.poner_subido_por() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin new.subido_por := pj.yo(); new.subido_en := now(); return new; end $$;
+create or replace trigger poner_subido_por before insert on pj.documentos
+  for each row execute function pj.poner_subido_por();
+
+alter table pj.documentos enable row level security;
+drop policy if exists leer on pj.documentos;
+create policy leer on pj.documentos for select using (pj.es_admin() or subido_por = pj.yo());
+drop policy if exists subir on pj.documentos;
+create policy subir on pj.documentos for insert
+  with check (persona_id <> pj.yo() and pj.usuario_en_mi_ambito(persona_id));
+drop policy if exists borrar on pj.documentos;
+create policy borrar on pj.documentos for delete using (pj.es_admin());
+
+-- Formularios de visitantes (D) ---------------------------------------------------
+-- Cualquiera (también sin cuenta) envía; nadie de fuera lo puede leer.
+-- Lo leen A1/A2 y los moderadores de la diócesis/parroquia elegida; ellos lo marcan atendido.
+create or replace function pj.limpiar_formulario() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.enviado := now(); new.atendido_por := null; new.atendido_en := null;
+    if new.parroquia_id is not null then
+      select diocesis_id into strict new.diocesis_id from pj.parroquias where id = new.parroquia_id;
+    end if;
+  else
+    -- al atender solo cambia el estado; el contenido enviado no se edita
+    new := old; new.atendido_por := pj.yo(); new.atendido_en := now();
+  end if;
+  return new;
+end $$;
+create or replace trigger limpiar_formulario before insert or update on pj.formularios
+  for each row execute function pj.limpiar_formulario();
+
+alter table pj.formularios enable row level security;
+drop policy if exists enviar on pj.formularios;
+create policy enviar on pj.formularios for insert with check (true);
+drop policy if exists leer on pj.formularios;
+create policy leer on pj.formularios for select
+  using (pj.es_admin() or pj.puede_diocesis(diocesis_id) or pj.puede_parroquia(parroquia_id));
+drop policy if exists atender on pj.formularios;
+create policy atender on pj.formularios for update
+  using (pj.es_admin() or pj.puede_diocesis(diocesis_id) or pj.puede_parroquia(parroquia_id));
+drop policy if exists borrar on pj.formularios;
+create policy borrar on pj.formularios for delete using (pj.es_admin());
+
 -- Usuarios (C) -----------------------------------------------------------------
 -- Registro con cédula. Desde 15 años consiente el propio joven; con menos de 15 hace falta
 -- su representante legal (LOPDP art. 21). La cuenta queda "sin verificar" hasta que un
@@ -436,6 +495,11 @@ begin
   if pj.yo() is null or persona = pj.yo() or not pj.usuario_en_mi_ambito(persona) then
     raise exception 'No puedes verificar a esta persona';
   end if;
+  -- menores de 15: primero hay que subir el escaneo de la autorización firmada
+  if exists (select 1 from pj.identidades where persona_id = persona and pj.edad(fecha_nacimiento) < 15)
+     and not exists (select 1 from pj.documentos where persona_id = persona and tipo = 'autorizacion_representante') then
+    raise exception 'Falta el escaneo de la autorización firmada por el representante legal';
+  end if;
   update pj.identidades set verificada_por = pj.yo(), verificada_en = now() where persona_id = persona;
   if not found then raise exception 'Esta persona no tiene identidad registrada'; end if;
 end $$;
@@ -463,4 +527,6 @@ grant update on pj.diocesis to pj_web;
 grant insert, update, delete on pj.zonas, pj.parroquias, pj.personas, pj.eventos to pj_web;
 grant insert, delete on pj.permisos to pj_web;
 grant update on pj.identidades to pj_web;
+grant insert, delete on pj.documentos to pj_web;
+grant insert, update, delete on pj.formularios to pj_web;
 grant execute on all functions in schema pj to pj_web;

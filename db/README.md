@@ -6,11 +6,12 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 
 | Plik | Co robi |
 |---|---|
-| `01_esquema.sql` | tabele: `diocesis`, `zonas`, `parroquias`, `personas`, `identidades`, `permisos`, `eventos`, `bitacora` |
+| `01_esquema.sql` | tabele: `diocesis`, `zonas`, `parroquias`, `personas`, `identidades`, `documentos`, `permisos`, `eventos`, `formularios`, `bitacora` |
 | `02_seguridad.sql` | uprawnienia w samej bazie (Row Level Security), rejestracja użytkowników, dziennik zmian; można uruchomić ponownie |
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
-| `pruebas/pruebas_permisos.sql` | 87 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
+| `pruebas/pruebas_permisos.sql` | 110 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -21,7 +22,10 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | B1 | `moderador_diocesano` | 1 diecezja | opis diecezji, wydarzenia, strefy i parafie; nadaje B2 i B3 w swojej diecezji | A1, A2 |
 | B2 | `moderador_zonal` | 1 strefa (wikariat) | opis strefy, wydarzenia strefy i jej parafii; nadaje B3 w swojej strefie | B1 (i wyżej) |
 | B3 | `moderador_parroquial` | 1 parafia | opis parafii, wydarzenia parafialne | B2 (i wyżej) |
-| C | (bez rangi) | — | ogląda; przyszły czat „Spontana!” | rejestracja z cédulą |
+| C | (bez rangi) | — | konto; przyszły czat „Spontana!” | rejestracja z cédulą |
+| D | (bez konta) | — | przegląda stronę, wysyła formularze | nikt, bez logowania |
+
+**Weryfikacja:** każdy poza A1/A2 musi być zweryfikowany. Ranga B działa dopiero po weryfikacji tożsamości: B1 weryfikuje A1/A2, B2 weryfikuje B1 (lub wyżej), B3 weryfikuje B2 (lub wyżej). Inny B1 tej samej diecezji nie może zweryfikować kolegi.
 
 Wydarzenia pojawiają się od razu; każdy wyżej w hierarchii może je ukryć (`oculto`). Na stałe usuwa tylko A1, pozostali ustawiają `eliminado`. Każda zmiana trafia do `bitacora`.
 
@@ -32,7 +36,9 @@ Ustawa o ochronie danych (LOPDP, art. 21) pozwala młodym od 15 lat samodzielnie
 - Rejestracja przez `pj.registrarme(...)`: imiona, nazwiska, cédula (sprawdzana cyfra kontrolna), data urodzenia, diecezja, parafia, wersja zaakceptowanej informacji o prywatności.
 - Poniżej 15 lat: bez imienia i cédula przedstawiciela rejestracja nie przechodzi.
 - Jedna cédula = jedno konto.
-- Konto jest „niezweryfikowane”, dopóki moderator jego parafii, strefy lub diecezji nie potwierdzi tożsamości osobiście (`pj.verificar_usuario`). Cédula nie jest sprawdzana w Registro Civil, więc ta weryfikacja na miejscu jest jedyną pewnością, że ktoś nie wpisał cudzego numeru.
+- Konto jest „niezweryfikowane”, dopóki moderator jego parafii, strefy lub diecezji nie potwierdzi tożsamości osobiście (`pj.verificar_usuario`).
+  - **15 lat i więcej:** weryfikacja uproszczona, moderator sprawdza cédulę na miejscu.
+  - **Poniżej 15 lat:** przedstawiciel drukuje i podpisuje oświadczenie (`plantillas/autorizacion-representante.html`), moderator wgrywa skan (PDF/JPG/PNG, do 5 MB) do tabeli `documentos`. Bez skanu baza nie pozwala zweryfikować konta. Skan widzą tylko ten, kto go wgrał, oraz A1/A2. Cédula nie jest sprawdzana w Registro Civil, więc ta weryfikacja na miejscu jest jedyną pewnością, że ktoś nie wpisał cudzego numeru.
 - Cédula, data urodzenia i dane przedstawiciela widzą tylko sam użytkownik oraz A1/A2. Moderatorzy w widoku `pj.usuarios` widzą wyłącznie imię, nazwisko, wiek, parafię i to, czy konto jest zweryfikowane. Nie widzą e-maila.
 - `pj.puede_participar(osoba)` zwraca prawdę tylko dla konta zweryfikowanego i niezablokowanego. Przyszły czat ma wpuszczać wyłącznie takie osoby.
 
@@ -44,6 +50,10 @@ Ustawa o ochronie danych (LOPDP, art. 21) pozwala młodym od 15 lat samodzielnie
 4. Wiadomości przechowywane przez określony czas i widoczne dla moderatorów; bez znikających wiadomości.
 5. Dla niepełnoletnich bez wysyłania zdjęć, numerów telefonu i linków (filtr po stronie bazy).
 6. Moderatorzy podpisują kodeks postępowania diecezji w sprawie ochrony małoletnich, zanim dostaną rangę.
+
+## Gość D i formularze
+
+Gość bez konta może wysłać formularz (`pj.formularios`: imię, kontakt, wiadomość, diecezja/parafia, obowiązkowa zgoda na przetwarzanie). Sam nie może niczego odczytać. Formularz czytają A1/A2 i moderatorzy wybranej diecezji lub parafii; oznaczają go jako obsłużony, ale nie mogą zmienić treści. Ochronę przed spamem (np. captcha, limit zgłoszeń) trzeba dodać po stronie serwera lub strony.
 
 ## Kto jest zalogowany
 

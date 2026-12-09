@@ -148,3 +148,34 @@ create table pj.bitacora (
   despues      jsonb
 );
 create index bitacora_diocesis on pj.bitacora (diocesis_id, cuando desc);
+
+-- Documentos de verificación ------------------------------------------------
+-- Menores de 15: escaneo de la autorización firmada por el representante legal.
+-- Se guarda dentro de la base (bytea) para que una copia de seguridad lo incluya todo.
+create table pj.documentos (
+  id           uuid primary key default gen_random_uuid(),
+  persona_id   uuid not null references pj.personas(id) on delete cascade,
+  tipo         text not null default 'autorizacion_representante',
+  archivo      bytea not null,
+  formato      text not null check (formato in ('application/pdf', 'image/jpeg', 'image/png')),
+  subido_por   uuid references pj.personas(id),
+  subido_en    timestamptz not null default now(),
+  constraint tamano check (octet_length(archivo) between 1 and 5 * 1024 * 1024)
+);
+
+-- Formularios de visitantes (D, sin cuenta) ----------------------------------
+-- Cualquiera puede enviar; solo el equipo del ámbito lo lee. Pedir lo mínimo.
+create table pj.formularios (
+  id           uuid primary key default gen_random_uuid(),
+  tipo         text not null default 'contacto',      -- contacto, inscripcion, oracion...
+  diocesis_id  text references pj.diocesis(id),
+  parroquia_id uuid references pj.parroquias(id),
+  nombre       text not null check (length(nombre) between 1 and 120),
+  contacto     text not null check (length(contacto) between 3 and 160),   -- email o teléfono
+  mensaje      text check (length(mensaje) <= 2000),
+  acepto_privacidad boolean not null check (acepto_privacidad),
+  enviado      timestamptz not null default now(),
+  atendido_por uuid references pj.personas(id),
+  atendido_en  timestamptz
+);
+create index formularios_diocesis on pj.formularios (diocesis_id, enviado desc);
