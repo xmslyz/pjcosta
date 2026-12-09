@@ -271,7 +271,7 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 .tabbar{display:none}
 @media(max-width:760px){
 .topnav .links{display:none}
-.tabbar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;background:var(--bg);border-top:2px solid var(--edge);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;background:var(--bg);border-top:2px solid var(--edge);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
 .tabbar a{display:grid;justify-items:center;gap:2px;min-height:50px;padding:4px 0;text-decoration:none;color:var(--soft);font:700 11.5px/1.1 Figtree,sans-serif;border-radius:14px;letter-spacing:-.01em}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .tabbar a[aria-current=page]{color:var(--ink);background:var(--tint)}
@@ -511,6 +511,55 @@ a.open{text-decoration:underline}
 :root[data-flat] .fgrid .fic{border-radius:var(--rad)}
 :root[data-flat] .frol select{border-width:1px;border-radius:var(--rad)}
 :root[data-style=viaje] .fgrid li.stk{background:var(--B)!important}
+/* nosotros */
+.subnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.subnav a{padding:8px 16px;border:2px solid var(--edge);border-radius:999px;font-weight:700;text-decoration:none;color:var(--ink)}
+.subnav a:hover{background:var(--tint)}
+.qs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,56px);align-items:start}
+.qs p{font-size:18px}
+.metodo{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;counter-reset:m}
+.metodo li{counter-increment:m;position:relative;padding:16px 18px;border:2px solid var(--edge);border-radius:20px;background:var(--bg);color:var(--ink)}
+.metodo li::before{content:counter(m);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;margin-bottom:10px}
+.metodo li:not(:last-child)::after{content:"";position:absolute;left:calc(100% + 4px);top:31px;width:20px;border-top:4px dotted var(--soft)}
+.metodo b{display:block;font:italic 900 24px/1.1 Fraunces,serif;margin-bottom:6px}
+.metodo span{font-size:15px;color:var(--soft);font-weight:600}
+@media(max-width:860px){.qs{grid-template-columns:minmax(0,1fr)}.metodo{grid-template-columns:minmax(0,1fr)}.metodo li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 14px}.metodo li::before{grid-row:span 2;margin:0}.metodo li:not(:last-child)::after{left:33px;top:calc(100% + 4px);width:0;height:20px;border-top:0;border-left:4px dotted var(--soft)}}
+.ogrid{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.ogrid li a,.ogrid li>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:2px 12px;padding:14px 16px;border:2px solid var(--edge);border-radius:18px;text-decoration:none;color:var(--ink);background:var(--bg);height:100%}
+.ogrid i{width:14px;height:14px;border-radius:50%;margin-top:6px;grid-row:span 2}
+.ogrid b{font-size:18px}
+.ogrid small{color:var(--soft);font-weight:600}
+.clist{list-style:none;margin:16px 0 0;padding:0;border-top:2px solid var(--ink)}
+.clist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.clist i{width:12px;height:12px;border-radius:50%}
+.clist small{display:block;color:var(--soft);font-weight:600}
+.clist .pend2{color:var(--soft);font-weight:600;font-size:14px}
+.phead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.prox{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.prox li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:center;padding:14px 16px;border:2px solid var(--edge);border-radius:20px;background:var(--bg);color:var(--ink)}
+.prox .dt{display:grid;place-items:center;text-align:center;width:64px;height:64px;border-radius:16px;background:var(--mango);color:#14110f;font-weight:800;font-size:12px;line-height:1.05}
+.prox .dt b{display:block;font:italic 900 20px/1 Fraunces,serif}
+.prox h3{font-size:19px;line-height:1.15}
+.prox p{margin:0;font-size:14px;color:var(--soft);font-weight:600}
+@media(max-width:860px){.prox{grid-template-columns:minmax(0,1fr)}}
+.fnav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none}
+.fnav a,.fnav button{color:inherit;font:600 15px Figtree,sans-serif;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+footer .wrap{row-gap:14px}
+footer .fcol{flex-basis:100%}
+.maslist{list-style:none;margin:12px 0 18px;padding:0;display:grid;gap:8px}
+.maslist a{display:block;padding:12px 16px;border:2px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);font-weight:800;font-size:17px}
+.maslist small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
+.tabbar button{display:grid;justify-items:center;gap:2px;min-height:50px;padding:4px 0;border:0;background:none;color:var(--soft);font:700 11.5px/1.1 Figtree,sans-serif;border-radius:14px;cursor:pointer}
+.tabbar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tabbar button[aria-current=page]{color:var(--ink);background:var(--tint)}
+.tabbar button[aria-current=page] svg{stroke:var(--coral)}
+:root[data-flat] :is(.subnav a,.metodo li,.ogrid li a,.ogrid li>div,.prox li){border-width:1px;border-radius:var(--rad)}
+:root[data-flat] .metodo b,:root[data-flat] .prox .dt b{font-family:var(--hf,Figtree);font-weight:var(--hw,800);text-transform:var(--htt,none)}
+:root[data-flat] .prox .dt{border-radius:var(--rad)}
+:root[data-bands] #metodo{background:var(--B)!important;--ink:var(--Bi);--soft:color-mix(in srgb,var(--Bi) 75%,var(--B));--line:color-mix(in srgb,var(--Bi) 25%,var(--B));--edge:var(--Bi);--on:var(--B);color:var(--Bi)}
+:root[data-bands] #metodo li{--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));color:var(--pk);background:var(--pg)}
+:root[data-bands] #proximas{background:var(--C)!important;--ink:var(--Ci);--soft:color-mix(in srgb,var(--Ci) 75%,var(--C));--edge:var(--Ci);--on:var(--C);color:var(--Ci)}
+:root[data-bands] #proximas li{--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));color:var(--pk);background:var(--pg)}
 :root:not([data-flat]) :is(h1,h2,h3,.logo,.next b,.burst b,.metodo b,.page .day,.week button b,.mtxt blockquote,.pt h3,.steps h3,.steps .n,.reto b,.prox .dt b,.hxt .av,footer b){letter-spacing:-.005em;font-variation-settings:"SOFT" 100,"WONK" 0}
 :root:not([data-flat]) :is(h1,h2){line-height:1.04}
 .slist{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
@@ -524,15 +573,15 @@ a.open{text-decoration:underline}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg>
-<nav class="topnav"><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#inicio" data-tab="inicio">Inicio</a><a href="#mana" data-tab="mana">Hoy</a><a href="#ruta" data-tab="ruta">Mapa</a><a href="#agenda" data-tab="agenda">Agenda</a><a href="#formacion" data-tab="formacion">Formación</a><a href="#redes" data-tab="redes">Redes</a><a href="#unete" data-tab="unete">Únete</a></div><div class="nbtns"><button class="ibtn" id="skinbtn" type="button" aria-label="Tu estilo" title="Tu estilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button><button class="ibtn" id="loginbtn" type="button" aria-label="Iniciar sesión" title="Iniciar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg></button></div></div></nav>
-<nav class="tabbar" aria-label="Secciones"><a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></a><a href="#mana" data-tab="mana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Hoy</span></a><a href="#ruta" data-tab="ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span>Mapa</span></a><a href="#agenda" data-tab="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Agenda</span></a><a href="#formacion" data-tab="formacion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.7 12 6.5c2.5-1.8 5.5-2 8-1V19c-2.5-1-5.5-.8-8 1-2.5-1.8-5.5-2-8-1z"/><path d="M12 6.5V20"/></svg><span>Formación</span></a><a href="#redes" data-tab="redes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M9.6 10.6l4.8-3M9.6 13.4l4.8 3"/></svg><span>Redes</span></a><a href="#unete" data-tab="unete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Únete</span></a></nav>
+<nav class="topnav"><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#inicio" data-tab="inicio">Inicio</a><a href="#mana" data-tab="mana">Hoy</a><a href="#ruta" data-tab="ruta">Mapa</a><a href="#agenda" data-tab="agenda">Actividades</a><a href="#formacion" data-tab="formacion">Formación</a><a href="#unete" data-tab="unete">Participa</a><a href="#nosotros" data-tab="nosotros" title="Pastoral Juvenil: quiénes somos">PJ</a></div><div class="nbtns"><button class="ibtn" id="skinbtn" type="button" aria-label="Tu estilo" title="Tu estilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button><button class="ibtn" id="loginbtn" type="button" aria-label="Iniciar sesión" title="Iniciar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg></button></div></div></nav>
+<nav class="tabbar" aria-label="Secciones"><a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></a><a href="#mana" data-tab="mana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Hoy</span></a><a href="#ruta" data-tab="ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span>Mapa</span></a><a href="#agenda" data-tab="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Actividades</span></a><a href="#formacion" data-tab="formacion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.7 12 6.5c2.5-1.8 5.5-2 8-1V19c-2.5-1-5.5-.8-8 1-2.5-1.8-5.5-2-8-1z"/><path d="M12 6.5V20"/></svg><span>Formación</span></a><button type="button" id="masbtn" data-tab="mas" aria-label="Más secciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></button></nav>
 
 <header class="hero home" id="inicio">
   <div class="htop">
     <div>
       <h1>Pastoral Juvenil Zona Costa</h1>
       <p class="lead">De Esmeraldas a Galápagos, miles de jóvenes se encuentran en sus parroquias para rezar, servir, cantar y caminar juntos. Hay un lugar para ti.</p>
-      <div class="ctas"><a class="btn" href="#unete">Quiero unirme</a><a class="btn ghost" href="#ruta">Encuentra tu diócesis</a></div>
+      <div class="ctas"><a class="btn" href="#unete">Quiero unirme</a><a class="btn ghost" href="#nosotros">Conócenos</a><a class="btn ghost" href="#agenda">Ver actividades</a></div>
     </div>
     <div class="nexts">
     <aside class="next" aria-label="Jornada Nacional de la Juventud en Babahoyo">
@@ -598,9 +647,16 @@ a.open{text-decoration:underline}
   </div>
 </section>
 
+<section class="band home" id="proximas">
+  <div class="wrap">
+    <div class="phead"><h2>Próximas actividades</h2><a class="btn ghost" href="#agenda">Ver todas</a></div>
+    <ul class="prox" id="prox"></ul>
+  </div>
+</section>
+
 <section class="band sea home" id="vive">
   <div class="wrap">
-    <div class="intro"><h2>Cuatro formas de vivir la fe en la costa</h2><p>La Pastoral Juvenil no es un club: es la Iglesia joven que se encuentra con Jesús y sale a servir a su barrio, a su río y a su playa.</p></div>
+    <div class="intro"><h2>Cuatro formas de vivir la fe en la costa</h2><p>La Pastoral Juvenil no es un club: es la Iglesia joven que se encuentra con Jesús y sale a servir a su barrio, a su río y a su playa. <a href="#quienes" style="font-weight:800;white-space:nowrap">Leer más →</a></p></div>
     <div class="pill">
       <div><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="12" fill="#ffbf2e"/><path d="M4 44 q14 -10 28 0 t28 0 V60 H4Z" fill="#0b9aa0"/></svg><h3>Encuentro</h3><p>Retiros, vigilias y adoración frente al mar. Un tiempo para escuchar a Dios y a los demás.</p></div>
       <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40 q12 -14 24 -2 q12 -12 24 2 l-24 18Z" fill="#f2552c"/><circle cx="32" cy="18" r="8" fill="#ffbf2e"/></svg><h3>Servicio</h3><p>Misiones en recintos y comunas, mingas, visitas a enfermos y a los que más lo necesitan.</p></div>
@@ -623,21 +679,7 @@ a.open{text-decoration:underline}
   </div>
 </section>
 
-<section class="band home" id="redes" style="background:var(--tint)">
-  <div class="wrap">
-    <h2>Síguelos en redes</h2>
-    <p style="max-width:46em;margin-top:12px;color:var(--soft)">Grupos de la zona, de cada diócesis y de las parroquias. Filtra por red y toca un hexágono para ir a su perfil.</p>
-    <div class="soc-f">
-      <div class="seg" id="snet" aria-label="Red social"></div>
-      <div class="seg" id="slvl" aria-label="Nivel"></div>
-      <select id="sdio" aria-label="Diócesis"></select>
-    </div>
-    <p class="soc-n" id="scount"></p>
-    <div class="comb" id="comb"></div>
-    <div class="sdet stk" id="sdet" hidden></div>
-    <p class="note" style="margin-top:14px">Perfiles de ejemplo. Cada parroquia y diócesis añadirá sus enlaces reales desde su panel, y aparecerán aquí.</p>
-  </div>
-</section>
+
 
 <section class="band coral home" id="encaja">
   <div class="wrap quiz">
@@ -652,7 +694,7 @@ a.open{text-decoration:underline}
 
 <section class="band home" id="agenda">
   <div class="wrap">
-    <h2>Agenda joven</h2>
+    <h2>Actividades</h2>
     <ul class="poster" id="ag"></ul>
     <p class="note" style="margin-top:14px">Las fechas marcadas como ejemplo son orientativas, para completar con cada diócesis. La JMJ de Seúl tiene fechas oficiales.</p>
   </div>
@@ -674,6 +716,66 @@ a.open{text-decoration:underline}
   </div>
 </section>
 
+<section class="band home" id="nosotros">
+  <div class="wrap">
+    <h2>Nosotros</h2>
+    <p class="lead2">Quiénes somos, cómo trabajamos, cómo estamos organizados y cómo encontrarnos.</p>
+    <div class="subnav" role="navigation" aria-label="Nosotros"><a href="#quienes">Quiénes somos</a><a href="#metodo">Metodología</a><a href="#organizacion">Organización</a><a href="#contacto">Contacto</a><a href="#redes">Redes</a></div>
+  </div>
+</section>
+<section class="band home" id="quienes" style="padding-top:0">
+  <div class="wrap qs">
+    <h2>¿Qué es la Pastoral Juvenil?</h2>
+    <div>
+      <p>Es la Iglesia que acompaña a los jóvenes: los escucha, los ayuda a encontrarse con Jesús y los anima a ser protagonistas en su parroquia, su barrio y su país.</p>
+      <p>En la zona eclesiástica Costa caminamos juntos nueve jurisdicciones, de Esmeraldas a Galápagos. Cada parroquia tiene su grupo, cada diócesis su equipo, y como zona compartimos encuentros, formación y misión.</p>
+    </div>
+  </div>
+</section>
+<section class="band home" id="metodo">
+  <div class="wrap">
+    <h2>Nuestra metodología</h2>
+    <p class="lead2">Así trabaja cada grupo: partimos de la vida, la miramos con los ojos de la fe y la transformamos juntos.</p>
+    <ol class="metodo">
+      <li><b>Ver</b><span>Miramos la realidad de los jóvenes y de nuestra comunidad, sin miedo.</span></li>
+      <li><b>Juzgar</b><span>La iluminamos con la Palabra de Dios y la enseñanza de la Iglesia.</span></li>
+      <li><b>Actuar</b><span>Decidimos algo concreto y lo hacemos juntos.</span></li>
+      <li><b>Revisar</b><span>Vemos qué salió bien, qué aprendimos y qué cambiar.</span></li>
+      <li><b>Celebrar</b><span>Damos gracias a Dios por el camino, con fiesta y oración.</span></li>
+    </ol>
+  </div>
+</section>
+<section class="band home" id="organizacion">
+  <div class="wrap">
+    <h2>Nuestra organización</h2>
+    <p class="lead2">La zona Costa reúne 2 vicariatos apostólicos, 5 diócesis y 2 arquidiócesis, además de movimientos y pastorales específicas.</p>
+    <div class="soc-f"><div class="seg" id="otipo" aria-label="Tipo"></div></div>
+    <ul class="ogrid" id="ogrid"></ul>
+  </div>
+</section>
+<section class="band home" id="contacto">
+  <div class="wrap">
+    <h2>Contacto</h2>
+    <p class="lead2">Escribe al equipo de tu jurisdicción. Si no sabes cuál es, usa <a href="#unete">Participa</a> y te ayudamos.</p>
+    <ul class="clist" id="clist"></ul>
+  </div>
+</section>
+
+<section class="band home" id="redes" style="background:var(--tint)">
+  <div class="wrap">
+    <h2>Síguelos en redes</h2>
+    <p style="max-width:46em;margin-top:12px;color:var(--soft)">Grupos de la zona, de cada diócesis y de las parroquias. Filtra por red y toca un hexágono para ir a su perfil.</p>
+    <div class="soc-f">
+      <div class="seg" id="snet" aria-label="Red social"></div>
+      <div class="seg" id="slvl" aria-label="Nivel"></div>
+      <select id="sdio" aria-label="Diócesis"></select>
+    </div>
+    <p class="soc-n" id="scount"></p>
+    <div class="comb" id="comb"></div>
+    <div class="sdet stk" id="sdet" hidden></div>
+    <p class="note" style="margin-top:14px">Perfiles de ejemplo. Cada parroquia y diócesis añadirá sus enlaces reales desde su panel, y aparecerán aquí.</p>
+  </div>
+</section>
 <main id="sub" aria-live="polite">
   <header class="shead" id="shead"></header>
   <section class="band"><div class="wrap sgrid" id="sbody"></div></section>
@@ -704,9 +806,37 @@ a.open{text-decoration:underline}
   <div class="wrap">
     <div><b>Pastoral Juvenil Zona Costa</b><p>Zona eclesiástica Costa · Ecuador</p></div>
     <p class="dioc">Esmeraldas · Santo Domingo · Portoviejo · Santa Elena · Daule · Guayaquil · San Jacinto de Yaguachi · Babahoyo · Galápagos</p>
+    <ul class="fnav fcol"><li><a href="#quienes">Quiénes somos</a></li><li><a href="#organizacion">Organización</a></li><li><a href="#contacto">Contacto</a></li><li><a href="#redes">Redes sociales</a></li><li><button type="button" data-dlg="privacidad">Política de privacidad</button></li><li><button type="button" data-dlg="fotos">Aviso sobre fotografías</button></li></ul>
   </div>
 </footer>
 
+<dialog class="skin" id="privacidad" aria-labelledby="priv-t"><form method="dialog" style="padding:22px">
+  <h2 id="priv-t">Política de privacidad</h2>
+  <p class="note">Borrador para revisar con la coordinación y un asesor legal.</p>
+  <p>Hoy esta página no guarda datos personales en ningún servidor. El formulario «Participa» solo arma un mensaje que tú copias y envías. Tus preferencias (estilo, diócesis) quedan en tu navegador.</p>
+  <p>Cuando existan cuentas, pediremos solo lo necesario (nombre, parroquia, edad) para conectarte con tu grupo. Los menores de 15 años necesitarán la autorización de su representante. No vendemos ni cedemos datos.</p>
+  <p>Podrás pedir acceso, corrección o eliminación de tus datos, conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador. Contacto: por definir.</p>
+  <button class="btn" value="ok">Cerrar</button>
+</form></dialog>
+<dialog class="skin" id="fotos" aria-labelledby="fotos-t"><form method="dialog" style="padding:22px">
+  <h2 id="fotos-t">Aviso sobre fotografías</h2>
+  <p class="note">Borrador para revisar con la coordinación.</p>
+  <p>Publicamos fotos de nuestras actividades para compartir la vida de la Pastoral Juvenil. Las fotos de menores se publican solo con autorización de sus representantes, y nunca con su nombre completo ni datos que permitan ubicarlos.</p>
+  <p>Si apareces en una foto y quieres que la retiremos, escríbenos y la quitamos lo antes posible. Contacto: por definir.</p>
+  <button class="btn" value="ok">Cerrar</button>
+</form></dialog>
+<dialog class="skin" id="mas" aria-labelledby="mas-t"><form method="dialog" style="padding:22px">
+  <h2 id="mas-t">Más</h2>
+  <ul class="maslist">
+    <li><a href="#unete">Participa<small>Súmate a un grupo</small></a></li>
+    <li><a href="#quienes">Quiénes somos</a></li>
+    <li><a href="#metodo">Metodología</a></li>
+    <li><a href="#organizacion">Organización</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+    <li><a href="#redes">Redes</a></li>
+  </ul>
+  <button class="btn ghost" value="ok">Cerrar</button>
+</form></dialog>
 <dialog class="skin" id="login" aria-labelledby="login-t"><form method="dialog" style="padding:22px"><h2 id="login-t">Tu cuenta</h2><p style="color:var(--soft)">Muy pronto podrás entrar para guardar tu estilo, tu diócesis, tu parroquia y los retos que cumples.</p><button class="btn" value="ok">Entendido</button></form></dialog>
 <dialog class="skin" id="fdlg" aria-labelledby="fdlg-t"><form method="dialog" id="fform" style="padding:22px">
   <h2 id="fdlg-t">Subir material</h2>
@@ -811,11 +941,12 @@ const burst=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="$
 const CYC=["#ffbf2e","#ff6fae","#22c3c9","#b8dc4a","#a98bff","#ff8a1f"];
 const poster=(el,A,cols)=>{$(el).innerHTML=A.map((a,i)=>`<li style="background:${(cols||CYC)[i%(cols||CYC).length]}"><div class="burst">${burst()}<span>${a.m}<b>${a.d}</b></span></div><div class="pt"><h3>${a.h}</h3><p>${a.p}</p></div><span class="tag ${a.r===1?"real":""}">${a.r===1?"Fecha oficial":a.r===2?"Sede anunciada":"Ejemplo"}</span></li>`).join("")};
 const BIG=[{m:"JNJ",d:"¿?",h:"Jornada Nacional de la Juventud, Babahoyo",p:"Jóvenes de todo Ecuador en la Diócesis de Babahoyo. Fecha por confirmar.",r:2},{m:"ago",d:"3–8",h:"Jornada Mundial de la Juventud, Seúl",p:"El encuentro mundial con el Papa León XIV en Corea del Sur.",r:1}];
-poster("#ag",[
+const AGE=[
 {m:"dic",d:"13",h:"Vigilia joven de Adviento",p:"En cada parroquia, con adoración y música.",r:0},
 {m:"ene",d:"10",h:"Campamento de verano costeño",p:"Fin de semana de playa, fe y amistad en Santa Elena.",r:0},
 {m:"mar",d:"21–28",h:"Misiones juveniles de Semana Santa",p:"Jóvenes de toda la zona llegan a recintos y comunas.",r:0},
-{m:"mayo",d:"2027",h:"Festival zonal de la juventud",p:"Música, testimonios y Eucaristía con las nueve diócesis.",r:0}].concat(BIG));
+{m:"mayo",d:"2027",h:"Festival zonal de la juventud",p:"Música, testimonios y Eucaristía con las nueve diócesis.",r:0}];
+poster("#ag",AGE.concat(BIG));
 
 /* sub-páginas */
 const STEPS=[["Llega a tu grupo","Pregunta en tu parroquia por el grupo juvenil. Te reciben como eres."],["Vive un retiro","Un fin de semana para encontrarte con Jesús y con otros jóvenes."],["Sal en misión","Semana Santa, mingas y visitas: la fe se hace servicio."],["Fórmate como líder","Escuela de animadores para acompañar a otros."],["Camina con la Iglesia","Encuentros diocesanos, la JNJ y la JMJ."]];
@@ -831,7 +962,7 @@ const showSub=id=>{
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li style="background:${i%2?"#fff":d.c}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join("");
   fd.value=d.id;
 };
-const TABS={inicio:["inicio","vive","encaja"],mana:["mana"],ruta:["ruta"],agenda:["agenda"],formacion:["formacion"],redes:["redes"],unete:["unete"]};
+const TABS={inicio:["inicio","proximas","vive","encaja"],mana:["mana"],ruta:["ruta"],agenda:["agenda"],formacion:["formacion"],unete:["unete"],nosotros:["nosotros","quienes","metodo","organizacion","contacto","redes"]};
 const ALL=Object.values(TABS).flat();
 const route=()=>{
   const h=location.hash.slice(1);
@@ -843,9 +974,9 @@ const route=()=>{
     ALL.forEach(id=>{document.getElementById(id).hidden=!TABS[tab].includes(id)});
     const el=document.getElementById(h);
     if(el&&h!==TABS[tab][0])el.scrollIntoView();else scrollTo(0,0);
-    if(tab==="redes"&&window.__dc)window.__dc();
+    if(h==="redes"&&window.__dc)window.__dc();
   }
-  document.querySelectorAll("nav [data-tab]").forEach(a=>{if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.querySelectorAll("nav [data-tab]").forEach(a=>{if(a.dataset.tab===tab||(a.dataset.tab==="mas"&&(tab==="unete"||tab==="nosotros")))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 };
 route();addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const a=e.target.closest("[data-join]");if(a)fd.value=a.dataset.join});
@@ -1060,6 +1191,24 @@ $("#mcal").innerHTML=CALS.map(c=>`<option value="${c[0]}">${c[0]==="ec"?c[1]:"Di
 $("#mcal").addEventListener("change",e=>setCal(e.target.value));
 $("#mhoy").addEventListener("click",()=>{mSel=new Date();mSel.setHours(0,0,0,0);drawMana()});
 drawMana();
+/* nosotros: organización, contacto, próximas */
+(()=>{
+const OT=[["todo","Todo"],["Vicariato Apostólico","Vicariatos"],["Diócesis","Diócesis"],["Arquidiócesis","Arquidiócesis"],["mov","Movimientos"],["esp","Pastoral específica"]];
+const EXTRA=[{k:"mov",n:"Movimientos juveniles",t:"Movimientos y comunidades que trabajan con jóvenes en la zona. Lista por completar con la coordinación."},{k:"esp",n:"Pastoral Juvenil Afro",t:"Pastoral específica para jóvenes afroecuatorianos. Información por completar."}];
+let ot="todo";
+$("#otipo").innerHTML=OT.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===ot}">${l}</button>`).join("");
+const drawO=()=>{const J=ORD.map(byId).filter(d=>ot==="todo"||d.k===ot).map(d=>`<li><a href="#${d.id}"><i style="background:${d.c}"></i><b>${d.n}</b><small>${d.k} · ${d.p}</small></a></li>`);
+  const X=EXTRA.filter(e=>ot==="todo"||e.k===ot).map(e=>`<li><div><i style="background:var(--soft)"></i><b>${e.n}</b><small>${e.t}</small></div></li>`);
+  $("#ogrid").innerHTML=J.concat(X).join("")};
+$("#otipo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ot=b.dataset.k;$("#otipo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawO()});
+drawO();
+const CT={daule:`Responsable de PJ: P. Yovane Cox`,guayaquil:`<a href="https://linktr.ee/pjguayaquil" target="_blank" rel="noopener">linktr.ee/pjguayaquil</a>`};
+$("#clist").innerHTML=ORD.map(byId).map(d=>`<li><i style="background:${d.c}"></i><span><b>${d.n}</b><small>${d.k}</small></span><span class="${CT[d.id]?"":"pend2"}">${CT[d.id]||"Contacto por confirmar"}</span></li>`).join("");
+$("#prox").innerHTML=AGE.slice(0,3).map(a=>`<li><span class="dt"><span>${a.m}<b>${a.d}</b></span></span><span><h3>${a.h}</h3><p>${a.p}</p></span></li>`).join("");
+const mas=$("#mas");$("#masbtn").addEventListener("click",()=>{try{mas.showModal()}catch(e){mas.setAttribute("open","")}});
+mas.addEventListener("click",e=>{if(e.target.closest("a"))mas.close()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dlg]");if(b){const d=document.getElementById(b.dataset.dlg);try{d.showModal()}catch(_){d.setAttribute("open","")}}});
+})();
 /* formación: materiales por rango */
 (()=>{
 const R=[["A","Administrador zonal (Costa)"],["B1","Moderador diocesano"],["B2","Moderador zonal"],["B3","Moderador parroquial"],["C","Joven registrado"],["D","Visitante"]];
