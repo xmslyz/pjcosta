@@ -983,7 +983,7 @@ const AFI=[];
 const evExtra=a=>{if(!a.af&&!a.link)return"";let o="";
   if(a.af){const img=/^image\//.test(a.af.tipo||"")&&a.af.url;const i=AFI.push(a.af)-1;
     o+=img?`<button type="button" class="afth" data-afi="${i}" aria-label="Ver afiche de ${a.h.replace(/"/g,"&quot;")}"><img src="${a.af.url}" alt=""></button>`
-      :a.af.url?`<a class="pbtn" href="${a.af.url}" target="_blank" rel="noopener" download="${(a.af.nombre||"afiche.pdf").replace(/"/g,"")}">Ver afiche (PDF)</a>`
+      :a.af.url?`<a class="pbtn" href="${a.af.url}" target="_blank" rel="noopener">Ver afiche (PDF)</a>`
       :`<span class="pbtn off" title="En la demo el PDF no se guarda">Afiche (PDF)</span>`}
   if(a.link&&/^https:\/\//i.test(a.link))o+=`<a class="pbtn dk" href="${a.link}" target="_blank" rel="noopener">Ver en ${redDe(a.link)} →</a>`;
   return `<div class="pacts">${o}</div>`};
