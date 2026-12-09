@@ -1,0 +1,12 @@
+{"formato": 1, "fuente": "LitCal (Manna)", "calendarios": [
+  {"codigo": "ec", "nombre": "Ecuador (calendario general)", "archivo": "ec", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]},
+  {"codigo": "ec-esm", "nombre": "Vicariato Apostólico de Esmeraldas", "archivo": "ec-esm", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036], "sin_propio": true},
+  {"codigo": "ec-sdo", "nombre": "Diócesis de Santo Domingo en Ecuador", "archivo": "ec-sdo", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]},
+  {"codigo": "ec-pvo", "nombre": "Arquidiócesis de Portoviejo", "archivo": "ec-pvo", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]},
+  {"codigo": "ec-sel", "nombre": "Diócesis de Santa Elena", "archivo": "ec-sel", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036], "sin_propio": true},
+  {"codigo": "ec-dau", "nombre": "Diócesis de Daule", "archivo": "daule", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]},
+  {"codigo": "ec-gye", "nombre": "Arquidiócesis de Guayaquil", "archivo": "ec-gye", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]},
+  {"codigo": "ec-sja", "nombre": "Diócesis de San Jacinto de Yaguachi", "archivo": "ec-sja", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]},
+  {"codigo": "ec-bab", "nombre": "Diócesis de Babahoyo", "archivo": "ec-bab", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]},
+  {"codigo": "ec-gal", "nombre": "Vicariato Apostólico de Galápagos", "archivo": "ec-gal", "anios": [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036]}
+]}
