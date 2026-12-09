@@ -471,6 +471,11 @@ select prueba.cuenta('B3 NO ve lo que es solo para jóvenes', $$select * from pj
 select prueba.ok('B3 sube un PDF para su parroquia (B3 y jóvenes)',
   $$insert into pj.materiales (titulo, tipo, archivo, formato, nombre_archivo, audiencia, parroquia_id)
     values ('Guion de la novena', 'pdf', '\x255044462d', 'application/pdf', 'novena.pdf', array['B3', 'C'], '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.ok('B3 publica algo solo para los jóvenes (sin B3)',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id)
+    values ('Solo para jóvenes', 'enlace', 'https://ejemplo.org/j', array['C'], '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.cuenta('el propio nivel no lo ve como destinatario, pero B3 sí lo gestiona',
+  $$select * from pj.materiales where titulo = 'Solo para jóvenes' and not pj.veo_material(materiales)$$, 1);
 select prueba.error('B3 NO publica para B2',
   $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id)
     values ('Para la zona', 'enlace', 'https://ejemplo.org', array['B2'], '00000000-0000-0000-0000-0000000000b1')$$);
@@ -480,7 +485,7 @@ select prueba.error('B3 NO aprueba lo suyo', $$select pj.decidir_material((selec
 reset role;
 select prueba.como('carla@x');
 select prueba.cuenta('la joven ve lo que es para C en su zona y parroquia',
-  $$select * from pj.materiales where titulo in ('Lista de Adviento', 'Guion de la novena')$$, 2);
+  $$select * from pj.materiales where titulo in ('Lista de Adviento', 'Guion de la novena', 'Solo para jóvenes')$$, 3);
 select prueba.cuenta('la joven NO ve lo que es solo para moderadores', $$select * from pj.materiales where titulo like 'Preparar%'$$, 0);
 reset role;
 select prueba.como('mod.gye@x');
@@ -499,6 +504,8 @@ reset role;
 select prueba.como('mod.daule@x');
 select prueba.ok('B1 publica una guía para el público de la diócesis',
   $$insert into pj.materiales (titulo, tipo, url, audiencia, diocesis_id) values ('Qué es la Pastoral Juvenil', 'enlace', 'https://ejemplo.org/pj', array['D'], 'daule')$$);
+select prueba.ok('B1 publica algo solo para los zonales',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, diocesis_id) values ('Solo zonales', 'enlace', 'https://ejemplo.org/z', array['B2'], 'daule')$$);
 select prueba.ok('B1 la propone a nivel general', $$select pj.proponer_material((select id from pj.materiales where titulo like 'Qué es%'))$$);
 select prueba.error('B1 NO aprueba la propuesta general', $$select pj.decidir_material((select id from pj.materiales where titulo like 'Qué es%'), true)$$);
 reset role;
@@ -508,7 +515,7 @@ reset role;
 select prueba.como('admin@x');
 select prueba.ok('A2 la aprueba como general', $$select pj.decidir_material((select id from pj.materiales where titulo like 'Qué es%'), true)$$);
 select prueba.cuenta('ya es general', $$select * from pj.materiales where titulo like 'Qué es%' and nivel = 'general'$$, 1);
-select prueba.cuenta('A2 ve todos los materiales', $$select * from pj.materiales$$, 4);
+select prueba.cuenta('A2 ve todos los materiales', $$select * from pj.materiales$$, 6);
 reset role;
 
 -- 13. Superadmin (A1) -------------------------------------------------------------

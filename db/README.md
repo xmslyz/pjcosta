@@ -11,7 +11,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 177 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 181 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -73,7 +73,7 @@ Każdy pisze retos swojego poziomu (A2: ogólne, B1: diecezjalne, B2: strefowe, 
 Tabela `pj.materiales`: PDF lub inny plik (do 15 MB, w bazie) albo link `https://` (YouTube, Spotify, strona).
 
 - **Gdzie** (`diocesis_id`, `zona_id`, `parroquia_id`, wszystkie puste = ogólne) i **dla kogo** (`audiencia`: tablica z `B1`, `B2`, `B3`, `C`, `D`).
-- Odbiorców można wybrać tylko na swoim poziomie i niżej: przy diecezji B1–D, przy strefie B2–D, przy parafii B3–D. A1/A2 widzą wszystko.
+- Odbiorców wybiera się dowolnie (nie trzeba zaznaczać własnego poziomu, np. parafialny tylko dla C, diecezjalny tylko dla B2), ale tylko na swoim poziomie i niżej: przy diecezji B1–D, przy strefie B2–D, przy parafii B3–D. A1/A2 widzą wszystko.
 - B2 Zony Norte wysyła materiał z `audiencia = {B2,B3}`: widzą go B3 parafii tej strefy, a jej młodzież (C) już nie.
 - C widzi tylko po weryfikacji i tylko w swoim terenie; D to wszyscy bez logowania.
 - `pj.proponer_material(id)` proponuje zawsze o jeden poziom wyżej (parafia → strefa, a bez strefy → diecezja; strefa → diecezja; diecezja → ogólne). `pj.decidir_material(id, true|false, motivo)` zatwierdza ten, kto zarządza wyższym poziomem; podpis (`firma`) zostaje, a zatwierdzający może poszerzyć odbiorców.
