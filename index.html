@@ -460,6 +460,13 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .fform .full{grid-column:1/-1}
 .franges{border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
 .franges legend{font-weight:800;padding:0 6px}
+.fwho{border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;margin:0}
+.fwho legend{font-weight:800;padding:0 6px}
+#ffwho{display:grid;gap:8px}
+#ffwho label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600}
+#ffwho label:has(input:checked){border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--bg))}
+#ffwho input{width:20px;height:20px;min-height:0;accent-color:var(--coral);margin:0}
+#ffwho small{margin-left:auto;color:var(--soft);font-size:12px}
 .fprev{background:var(--tint);border-radius:12px;padding:10px 14px;margin:0;font-weight:600}
 @media(max-width:480px){.fform,.franges{grid-template-columns:minmax(0,1fr)}.frol select{min-width:0;width:100%}.frol{width:100%}}
 :root[data-bands] #formacion{background:var(--A)!important;--ink:var(--Ai);--soft:color-mix(in srgb,var(--Ai) 75%,var(--A));--line:color-mix(in srgb,var(--Ai) 25%,var(--A));--edge:var(--Ai);--tint:color-mix(in srgb,var(--Ai) 8%,var(--A));--on:var(--A);color:var(--Ai);border-top:0}
@@ -666,10 +673,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
     <label>Tema<select id="fftema"></select></label>
     <label class="full">Título<input id="fftit" required placeholder="Ej.: Preparar la Navidad con tu grupo"></label>
     <label class="full">Enlace o archivo<input id="ffurl" placeholder="https://… o el nombre del PDF"></label>
-    <fieldset class="full franges"><legend>¿Para quién?</legend>
-      <label>Desde<select id="ffdesde"></select></label>
-      <label>Hasta<select id="ffhasta"></select></label>
-    </fieldset>
+    <fieldset class="full fwho"><legend>¿Quién lo ve?</legend><div id="ffwho"></div></fieldset>
     <p class="full fprev" id="ffprev"></p>
   </div>
   <div class="row"><button class="btn ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn" id="ffok" value="ok">Publicar</button></div>
@@ -1018,7 +1022,9 @@ drawMana();
 const R=[["A","Administrador zonal (Costa)"],["B1","Moderador diocesano"],["B2","Moderador zonal"],["B3","Moderador parroquial"],["C","Joven con cuenta"],["D","Visitante"]];
 const RN={A:"administradores de la Costa",B1:"moderadores diocesanos",B2:"moderadores zonales",B3:"moderadores parroquiales",C:"jóvenes con cuenta",D:"visitantes"};
 const PL={A:"administración Costa",B1:"diocesanos",B2:"zonales",B3:"parroquiales",C:"jóvenes",D:"visitantes"};
-const para=m=>m.d==="A"&&m.h==="D"?"Para todos":"Para "+R.slice(ri(m.d),ri(m.h)+1).map(x=>PL[x[0]]).join(", ").replace(/, ([^,]*)$/," y $1");
+const vis=m=>m.v||(m.v=R.slice(ri(m.d),ri(m.h)+1).map(x=>x[0]));
+const lista=a=>a.join(", ").replace(/, ([^,]*)$/," y $1");
+const para=m=>vis(m).length===6?"Para todos":"Para "+lista(vis(m).map(r=>PL[r]));
 const ri=r=>R.findIndex(x=>x[0]===r);
 const AMB={A:"Zona Costa",B1:"Diócesis",B2:"Zona",B3:"Parroquia",C:"Joven"};
 const SV=(p)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1041,11 +1047,10 @@ let P=[{t:"Retiro de Adviento para confirmandos",y:"pdf",tm:"Adviento y Navidad"
 {t:"Video: testimonio de misión en Semana Santa",y:"video",tm:"Iglesia y JMJ",by:"Equipo de la zona pastoral",n:"B2",d:"B1",h:"D",para:"B1"}];
 let rol="D",tipo="todo";try{rol=localStorage.getItem("pjc-rol")||rol}catch(e){}
 const sel=$("#frol");sel.innerHTML=R.map(r=>`<option value="${r[0]}">${r[1]}</option>`).join("");sel.value=rol;
-const rango=m=>m.d===m.h?m.d:`${m.d}–${m.h}`;
-const ve=(m,r)=>ri(r)>=ri(m.d)&&ri(r)<=ri(m.h);
-const quien=(d,h)=>R.slice(ri(d),ri(h)+1).map(x=>RN[x[0]]).join(", ").replace(/, ([^,]*)$/," y $1");
+const ve=(m,r)=>vis(m).includes(r);
+const quien=v=>lista(v.map(r=>RN[r]));
 $("#ftipo").innerHTML=[["todo","Todo"]].concat(Object.entries(TIPO).map(([k,v])=>[k,v[1].replace('aria-hidden="true"','aria-hidden="true" width="18" height="18"')+v[0]])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===tipo}">${l}</button>`).join("");
-const card=(m,isnew)=>`<li class="stk${isnew?" new":""}"><span class="fic" style="--fc:${TIPO[m.y][2]}">${TIPO[m.y][1]}</span><h3>${m.t}</h3><span class="fby">${TIPO[m.y][0]} · ${m.tm}</span><span class="fby">Sube: ${m.by} (${AMB[m.n]||m.n})</span><span class="fmeta"><span class="tag" title="Visible para ${quien(m.d,m.h)}">${para(m)}</span>${ve(m,rol)?"":`<span class="tag">Lo ves por ser autor</span>`}<span class="tag">Ejemplo</span><button type="button" class="open" disabled>Abrir</button></span></li>`;
+const card=(m,isnew)=>`<li class="stk${isnew?" new":""}"><span class="fic" style="--fc:${TIPO[m.y][2]}">${TIPO[m.y][1]}</span><h3>${m.t}</h3><span class="fby">${TIPO[m.y][0]} · ${m.tm}</span><span class="fby">Sube: ${m.by} (${AMB[m.n]||m.n})</span><span class="fmeta"><span class="tag" title="Visible para ${quien(vis(m))}">${para(m)}</span>${ve(m,rol)?"":`<span class="tag">Lo ves por ser autor</span>`}<span class="tag">Ejemplo</span><button type="button" class="open" disabled>Abrir</button></span></li>`;
 let last=null;
 const draw=()=>{
   const L=M.filter(m=>(ve(m,rol)||m.n===rol)&&(tipo==="todo"||m.y===tipo));
@@ -1060,20 +1065,24 @@ sel.addEventListener("change",()=>{rol=sel.value;last=null;try{localStorage.setI
 $("#ftipo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tipo=b.dataset.k;$("#ftipo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
 $("#fprop").addEventListener("click",e=>{const a=e.target.closest("[data-ap],[data-rj]");if(!a)return;const p=P[+(a.dataset.ap??a.dataset.rj)];P=P.filter(x=>x!==p);if(a.dataset.ap!==undefined){const m={...p};delete m.para;m.by=p.by;M.unshift(m);last=m}draw()});
 /* diálogo */
-const fd2=$("#fdlg"),dd=$("#ffdesde"),hh=$("#ffhasta");
+const fd2=$("#fdlg"),W=$("#ffwho");
 $("#fftipo").innerHTML=Object.entries(TIPO).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("");
 $("#fftema").innerHTML=TEMAS.map(t=>`<option>${t}</option>`).join("");
-const fillH=()=>{const a=ri(dd.value),keep=hh.value;hh.innerHTML=R.slice(a,6).map(r=>`<option value="${r[0]}">${RN[r[0]].replace(/^./,c=>c.toUpperCase())}</option>`).join("");if([...hh.options].some(o=>o.value===keep))hh.value=keep;else hh.selectedIndex=0;prev()};
-const aprueba=()=>rol==="C"?"B3":ri(dd.value)<ri(rol)?dd.value:null;
-const prev=()=>{const ap=aprueba(),prop=!!ap;$("#ffprev").textContent=(prop?`Propuesta: la revisan los ${RN[ap]} antes de publicarse. `:"")+(!prop&&ri(dd.value)>ri(rol)?"No lo verá tu propio nivel, solo tú como autor. ":"")+`Lo verán: ${quien(dd.value,hh.value)}.`;$("#ffok").textContent=prop?"Enviar propuesta":"Publicar"};
-dd.addEventListener("change",fillH);hh.addEventListener("change",prev);
+const sel2=()=>[...W.querySelectorAll("input:checked")].map(x=>x.value);
+const aprueba=v=>rol==="C"?"B3":v.some(r=>ri(r)<ri(rol))?R[ri(rol)-1][0]:null;
+const prev=()=>{const v=sel2(),ap=aprueba(v);
+  $("#ffok").disabled=!v.length;
+  $("#ffprev").textContent=!v.length?"Marca al menos un grupo.":(ap?`Propuesta: la revisan los ${RN[ap]} antes de publicarse. `:"")+(!v.includes(rol)&&rol!=="C"?"Tu propio nivel no lo verá; tú sí, como autor. ":"")+`Lo verán: ${quien(v)}.`;
+  $("#ffok").textContent=ap?"Enviar propuesta":"Publicar"};
+W.addEventListener("change",prev);
 $("#fupbox").addEventListener("click",e=>{if(!e.target.closest("#fup"))return;const i=ri(rol);
-  dd.innerHTML=R.slice(i===4?3:Math.max(0,i-1),6).map((r,k)=>`<option value="${r[0]}">${RN[r[0]].replace(/^./,c=>c.toUpperCase())}${ri(r[0])<i||i===4?" (propuesta)":""}</option>`).join("");dd.value=i===4?"C":rol;
-  $("#fquien").textContent=`Subes como ${R[i][1].replace(/^./,c=>c.toLowerCase())}. Desde tu nivel hacia abajo publicas directo; un nivel más arriba queda como propuesta.`;
-  $("#fform").reset();dd.value=i===4?"C":rol;fillH();try{fd2.showModal()}catch(_){fd2.setAttribute("open","")}});
-fd2.addEventListener("close",()=>{if(fd2.returnValue!=="ok")return;const t=$("#fftit").value.trim();if(!t)return;
-  const m={t,y:$("#fftipo").value,tm:$("#fftema").value,by:"Tú",n:rol,d:dd.value,h:hh.value};
-  const ap=aprueba();if(ap){m.para=ap;P.push(m);$("#fn").textContent=`Propuesta enviada a los ${RN[ap]}. Cambia «Ver como» a ${R[ri(ap)][1].toLowerCase()} para aprobarla.`;$("#fgrid").scrollIntoView({block:"nearest"});const k=$("#fn").textContent;draw();$("#fn").textContent=k}
+  $("#fform").reset();
+  W.innerHTML=R.slice(i===4?3:Math.max(0,i-1),6).map(r=>`<label><input type="checkbox" value="${r[0]}"${r[0]===rol||(i===4&&r[0]==="C")?" checked":""}>${RN[r[0]].replace(/^./,c=>c.toUpperCase())}${ri(r[0])<i||i===4?"<small>propuesta</small>":r[0]===rol?"<small>tu nivel</small>":""}</label>`).join("");
+  $("#fquien").textContent=`Subes como ${R[i][1].replace(/^./,c=>c.toLowerCase())}. Marca quién lo puede ver. Para tu nivel y los de abajo publicas directo; el nivel de arriba queda como propuesta.`;
+  prev();try{fd2.showModal()}catch(_){fd2.setAttribute("open","")}});
+fd2.addEventListener("close",()=>{if(fd2.returnValue!=="ok")return;const t=$("#fftit").value.trim(),v=sel2();if(!t||!v.length)return;
+  const m={t,y:$("#fftipo").value,tm:$("#fftema").value,by:"Tú",n:rol,v};
+  const ap=aprueba(v);if(ap){m.para=ap;P.push(m);$("#fn").textContent=`Propuesta enviada a los ${RN[ap]}. Cambia «Ver como» a ${R[ri(ap)][1].toLowerCase()} para aprobarla.`;$("#fgrid").scrollIntoView({block:"nearest"});const k=$("#fn").textContent;draw();$("#fn").textContent=k}
   else{M.unshift(m);last=m;draw()}});
 draw();
 })();
