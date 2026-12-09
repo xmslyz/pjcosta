@@ -107,6 +107,12 @@ textarea{min-height:140px;resize:vertical}
 .meter div{height:22px;border:2px solid var(--edge);border-radius:8px;overflow:hidden}
 .meter div span{display:block;height:100%;background:var(--dio)}
 .meter b{text-align:right;font-variant-numeric:tabular-nums}
+.afiche{display:flex;gap:12px;align-items:center;border:2px solid var(--edge);border-radius:14px;padding:10px;margin-top:8px}
+.afiche img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1.5px solid var(--edge)}
+.afiche div{display:grid;justify-items:start}.afiche small{color:var(--soft)}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:8px 16px;border:2px dashed var(--edge);border-radius:12px;font-weight:800;cursor:pointer;position:relative}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn:focus-within{outline:3px solid var(--sea);outline-offset:2px}
 .insig{display:inline-block;background:var(--edge);color:var(--bg);border-radius:6px;padding:0 5px;font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:1px}
 .acepta{color:var(--ink)!important;margin:8px 0 0}
 .linkbtn{background:none;border:0;padding:6px 0;font:inherit;font-weight:700;text-decoration:underline;color:var(--ink);cursor:pointer;min-height:32px}
@@ -188,7 +194,7 @@ function seed(){return{
   {id:'p7',nombre:'Inmaculada Concepción',ciudad:'Samborondón',zona:'z3'},{id:'p8',nombre:'San Jacinto',ciudad:'Salitre',zona:'z3'}],
  eventos:[
   {id:'e1',titulo:'Pascua Juvenil diocesana',fecha:addDays(18),hora:'08:00',lugar:'Santuario de Daule',desc:'Encuentro de todos los grupos de la diócesis.',nivel:'dio',estado:'pub'},
-  {id:'e2',titulo:'Vigilia de jóvenes de la Zona Norte',fecha:addDays(6),hora:'19:00',lugar:'Parroquia San Pedro, Pedro Carbo',desc:'',nivel:'z1',estado:'pub'},
+  {id:'e2',enlace:'https://www.instagram.com/p/ejemplo/',afiche:{nombre:'afiche-vigilia.pdf',tipo:'application/pdf',url:''},titulo:'Vigilia de jóvenes de la Zona Norte',fecha:addDays(6),hora:'19:00',lugar:'Parroquia San Pedro, Pedro Carbo',desc:'',nivel:'z1',estado:'pub'},
   {id:'e3',titulo:'Formación de animadores',fecha:addDays(11),hora:'09:00',lugar:'Casa diocesana',desc:'Para coordinadores de grupos parroquiales.',nivel:'dio',estado:'bor'},
   {id:'e4',titulo:'Misa joven',fecha:addDays(3),hora:'18:30',lugar:'Santa Lucía',desc:'',nivel:'p2',estado:'pub'},
   {id:'e5',titulo:'Retiro de confirmación',fecha:addDays(-9),hora:'08:30',lugar:'Nobol',desc:'',nivel:'p6',estado:'pub'}],
@@ -334,11 +340,15 @@ R.eventos=()=>{
  return back()+'<h1>Eventos</h1><p class="lead">'+(S.as==='B1'?'Los de toda la diócesis, sus zonas y parroquias. Puedes ocultar cualquiera.':'Los de tu ámbito.')+'</p>'+
  '<div class="acts" style="margin:0 0 14px"><button class="btn main big" data-edit="nuevo">＋ Nuevo evento</button></div>'+
  '<div class="seg">'+[['prox','Próximos'],['bor','Borradores'],['pas','Pasados']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
- (l.length?'<div class="list">'+l.map(e=>{const d=parse(e.fecha);return '<div class="item"><div class="date"><b>'+d.getDate()+'</b><span>'+MES[d.getMonth()]+'</span></div><div><h3>'+esc(e.titulo)+'</h3><p>'+esc(e.hora)+' · '+esc(e.lugar)+'</p><div class="chips"><span class="chip">'+esc(lugarNivel(e.nivel))+'</span>'+(e.estado==='pub'?'<span class="chip pub">Publicado</span>':e.estado==='bor'?'<span class="chip bor">Borrador</span>':'<span class="chip ocu">Oculto</span>')+'</div><div class="acts"><button class="btn" data-edit="'+e.id+'">Editar</button><button class="btn" data-ocultar="'+e.id+'">'+(e.estado==='ocu'?'Mostrar':'Ocultar')+'</button><button class="btn" data-dup="'+e.id+'">Duplicar</button><button class="btn warn" data-del="'+e.id+'">Eliminar</button></div></div></div>'}).join('')+'</div>':'<div class="empty">'+(f==='bor'?'No hay borradores.':f==='pas'?'Aún no hay eventos pasados.':'No hay eventos próximos. Crea el primero con «Nuevo evento».')+'</div>');
+ (l.length?'<div class="list">'+l.map(e=>{const d=parse(e.fecha);return '<div class="item"><div class="date"><b>'+d.getDate()+'</b><span>'+MES[d.getMonth()]+'</span></div><div><h3>'+esc(e.titulo)+'</h3><p>'+esc(e.hora)+' · '+esc(e.lugar)+'</p><div class="chips"><span class="chip">'+esc(lugarNivel(e.nivel))+'</span>'+(e.afiche?'<span class="chip">Afiche</span>':'')+(redDe(e.enlace)?'<span class="chip tipo">'+REDES[redDe(e.enlace)]+'</span>':'')+(e.estado==='pub'?'<span class="chip pub">Publicado</span>':e.estado==='bor'?'<span class="chip bor">Borrador</span>':'<span class="chip ocu">Oculto</span>')+'</div><div class="acts"><button class="btn" data-edit="'+e.id+'">Editar</button><button class="btn" data-ocultar="'+e.id+'">'+(e.estado==='ocu'?'Mostrar':'Ocultar')+'</button><button class="btn" data-dup="'+e.id+'">Duplicar</button><button class="btn warn" data-del="'+e.id+'">Eliminar</button></div></div></div>'}).join('')+'</div>':'<div class="empty">'+(f==='bor'?'No hay borradores.':f==='pas'?'Aún no hay eventos pasados.':'No hay eventos próximos. Crea el primero con «Nuevo evento».')+'</div>');
 };
+const REDES={instagram:'Instagram',tiktok:'TikTok',facebook:'Facebook',youtube:'YouTube',whatsapp:'WhatsApp',web:'Página web'};
+const redDe=u=>{u=(u||'').toLowerCase();if(!/^https:\/\/./.test(u))return '';
+ return /^https:\/\/([a-z0-9-]+\.)?instagram\.com\//.test(u)?'instagram':/^https:\/\/([a-z0-9-]+\.)?tiktok\.com\//.test(u)?'tiktok':/^https:\/\/([a-z0-9-]+\.)?(facebook\.com|fb\.watch)\//.test(u)?'facebook':/^https:\/\/([a-z0-9-]+\.)?(youtube\.com|youtu\.be)\//.test(u)?'youtube':/^https:\/\/(wa\.me|chat\.whatsapp\.com)\//.test(u)?'whatsapp':'web'};
+const aficheHtml=a=>a?'<div class="afiche">'+(a.url?'<img src="'+esc(a.url)+'" alt="Afiche del evento">':'<span class="mico">'+ico('book')+'</span>')+'<div><b>'+esc(a.nombre)+'</b><small>'+(a.tipo==='application/pdf'?'PDF':'Imagen')+'</small><button class="linkbtn" data-equita>Quitar el afiche</button></div></div>':'';
 function eventoForm(){
  const e=V.edit==='nuevo'?{titulo:'',fecha:addDays(7),hora:'18:00',lugar:'',desc:'',nivel:S.as==='B1'?'dio':S.as==='B2'?ME.B2.zona:ME.B3.par,estado:'pub'}:S.eventos.find(x=>x.id===V.edit);
- V.nivel=V.nivel||e.nivel;
+ V.nivel=V.nivel||e.nivel;if(V.afiche===undefined)V.afiche=e.afiche||null;
  const niv=[];
  if(S.as==='B1')niv.push(['dio','Toda la diócesis','Aparece en la página de la diócesis']);
  if(S.as!=='B3')S.zonas.filter(z=>S.as==='B1'||z.id===ME.B2.zona).forEach(z=>niv.push([z.id,z.nombre,'Para las parroquias de esta zona']));
@@ -351,6 +361,8 @@ function eventoForm(){
  '<button class="opt" data-nivel="'+(esPar?V.nivel:misPar()[0].id)+'" aria-pressed="'+esPar+'"><span class="dot"></span><span>Una parroquia<small>Elige cuál abajo</small></span></button></div>'+
  (esPar?'<label for="ev-p" style="margin-top:10px">Parroquia<select id="ev-p">'+misPar().map(p=>'<option value="'+p.id+'"'+(p.id===V.nivel?' selected':'')+'>'+esc(p.nombre+' · '+p.ciudad)+'</option>').join('')+'</select></label>':'')+'</div>'+
  '<label for="ev-d">Descripción <small>Opcional. Qué llevar, para quién es, cómo inscribirse.</small><textarea id="ev-d" maxlength="1500">'+esc(e.desc)+'</textarea></label>'+
+ '<div><b>Afiche</b> <small style="color:var(--soft)">Opcional. PDF, PNG o JPG, hasta 5 MB.</small>'+(V.afiche?aficheHtml(V.afiche):'<br><label class="filebtn" for="ev-a">＋ Subir afiche<input id="ev-a" type="file" accept="application/pdf,image/png,image/jpeg"></label>')+'</div>'+
+ '<label for="ev-u">Enlace al spot <small>Opcional. Un post de Instagram, TikTok, un video…</small><input id="ev-u" type="url" inputmode="url" placeholder="https://" value="'+esc(e.enlace||'')+'"></label><p class="auto" id="ev-red" aria-live="polite">'+(redDe(e.enlace)?'Lo reconocimos como <span class="chip tipo">'+REDES[redDe(e.enlace)]+'</span>':'')+'</p>'+
  '</div><div class="bar"><div class="row"><button class="btn" id="ev-bor">Guardar borrador</button><button class="btn main" id="ev-pub">Publicar</button></div></div>';
 }
 
@@ -589,7 +601,7 @@ document.addEventListener('click',ev=>{
  if(b.id==='reset'){ask('¿Volver a los datos de ejemplo del principio?','Reiniciar',()=>{S=seed();save();go('inicio');toast('Demo reiniciada')});return}
  if(d.go){const extra=d.new?{nuevo:d.new}:{};go(d.go,extra);return}
  if('cancel' in d){V={s:V.s};render();return}
- if(d.edit){V.edit=d.edit;V.nivel=null;V.dia=undefined;V.tiempo=undefined;render();window.scrollTo(0,0);return}
+ if(d.edit){V.edit=d.edit;V.nivel=null;V.afiche=undefined;V.dia=undefined;V.tiempo=undefined;render();window.scrollTo(0,0);return}
  if(d.rdia){const keep=val('r-t');V.dia=d.rdia==='1';render();document.getElementById('r-t').value=keep;document.getElementById('r-t').dispatchEvent(new Event('input'));return}
  if(d.rtiempo!==undefined){const keep=val('r-t'),kf=val('r-f');V.tiempo=d.rtiempo;render();document.getElementById('r-t').value=keep;const f=document.getElementById('r-f');if(f&&kf)f.value=kf;document.getElementById('r-t').dispatchEvent(new Event('input'));return}
  if(b.id==='r-pub'||b.id==='r-bor'){const t=val('r-t');if(t.length<5){toast('Escribe el reto (al menos una frase).');return}
@@ -629,14 +641,15 @@ document.addEventListener('click',ev=>{
  if(d.rno){const r=S.retos.find(x=>x.id===d.rno);const m=document.getElementById('modal');document.getElementById('mbox').innerHTML='<h3 style="margin-top:0">¿Por qué no lo apruebas?</h3><label for="m-mot" style="font-weight:600">Se lo mostramos a quien lo envió<textarea id="m-mot" maxlength="200" style="min-height:90px"></textarea></label><div class="acts"><button class="btn warn" id="m-yes">No aprobar</button><button class="btn" id="m-no">Cancelar</button></div>';m.classList.add('on');document.getElementById('m-mot').focus();
   document.getElementById('m-yes').onclick=()=>{r.prop='rechazada';r.motivo=document.getElementById('m-mot').value.trim();m.classList.remove('on');save();render();toast('Respuesta enviada.')};document.getElementById('m-no').onclick=()=>m.classList.remove('on');return}
  if(d.f){V.f=d.f;render();return}
- if(d.nivel){V.nivel=d.nivel;const keep={t:val('ev-t'),f:val('ev-f'),h:val('ev-h'),l:val('ev-l'),d:val('ev-d')};render();['t','f','h','l','d'].forEach(k=>{const el=document.getElementById('ev-'+k);if(el)el.value=keep[k]});return}
+ if(d.nivel){V.nivel=d.nivel;const keep={t:val('ev-t'),f:val('ev-f'),h:val('ev-h'),l:val('ev-l'),d:val('ev-d'),u:val('ev-u')};render();['t','f','h','l','d','u'].forEach(k=>{const el=document.getElementById('ev-'+k);if(el)el.value=keep[k]});document.getElementById('ev-u')?.dispatchEvent(new Event('input',{bubbles:true}));return}
  if(b.id==='s-texto'){const tx=val('f-desc');if(tx.length<20){toast('Escribe al menos una frase completa.');return}S.dio.descripcion=tx;S.dio.aviso=val('f-aviso');let al=val('f-aviso-url');if(al&&!/^https?:\/\//i.test(al))al='https://'+al;al=al.replace(/^http:/i,'https:');if(al&&!/^https:\/\/[^\s.]+\.[^\s]+$/i.test(al)){toast('Revisa el enlace: debe ser una dirección web.');return}const ab=val('f-aviso-boton');if(al&&!val('f-aviso')){toast('Escribe el aviso para poder poner un enlace.');return}if(ab&&!al){toast('El texto del botón necesita un enlace.');return}if(ab&&ab.length<2){toast('El texto del botón es muy corto.');return}S.dio.aviso_url=al;S.dio.aviso_boton=ab;log('cambiaste la descripción');save();V={s:'perfil'};render();toast('Guardado. Ya se ve en la página.');return}
  if(b.id==='s-contacto'){S.dio.contacto={whatsapp:val('f-wa'),instagram:val('f-ig'),correo:val('f-mail')};log('cambiaste el contacto');save();V={s:'perfil'};render();toast('Contacto guardado.');return}
  if(b.id==='ev-pub'||b.id==='ev-bor'){
   const t=val('ev-t');if(!t){toast('Ponle un nombre al evento.');document.getElementById('ev-t').focus();return}
   if(!val('ev-f')){toast('Elige el día.');return}
   const nivel=document.getElementById('ev-p')?.value||V.nivel;
-  const e={titulo:t,fecha:val('ev-f'),hora:val('ev-h'),lugar:val('ev-l')||'Por confirmar',desc:val('ev-d'),nivel,estado:b.id==='ev-pub'?'pub':'bor'};
+  const u=val('ev-u');if(u&&!/^https:\/\/./.test(u)){toast('El enlace debe empezar por https://');return}
+  const e={titulo:t,fecha:val('ev-f'),hora:val('ev-h'),lugar:val('ev-l')||'Por confirmar',desc:val('ev-d'),nivel,estado:b.id==='ev-pub'?'pub':'bor',afiche:V.afiche||null,enlace:u};
   if(V.edit==='nuevo')S.eventos.push(Object.assign({id:uid()},e));else Object.assign(S.eventos.find(x=>x.id===V.edit),e);
   log((b.id==='ev-pub'?'publicaste':'guardaste como borrador')+' «'+t+'»');save();V={s:'eventos',f:e.estado==='bor'?'bor':'prox'};render();toast(b.id==='ev-pub'?'Publicado. Ya se ve en la página.':'Borrador guardado. Solo lo ves tú.');return}
  if(d.ocultar){const e=S.eventos.find(x=>x.id===d.ocultar);e.estado=e.estado==='ocu'?'pub':'ocu';log((e.estado==='ocu'?'ocultaste':'volviste a mostrar')+' «'+e.titulo+'»');save();render();toast(e.estado==='ocu'?'Oculto. Ya no se ve en la página.':'Visible otra vez.');return}
@@ -651,6 +664,7 @@ document.addEventListener('click',ev=>{
  if(d.mver){const m=S.equipo.find(x=>x.id===d.mver);ask('¿Viste la cédula de '+m.nombre+' en persona?','Sí, verificar',()=>{m.verif=true;log('verificaste a '+m.nombre);save();render();toast(m.nombre+' ya puede publicar.')});return}
  if(d.mdel){const m=S.equipo.find(x=>x.id===d.mdel);ask('¿Quitar el rango a '+m.nombre+'? Ya no podrá publicar. Lo que publicó se queda.','Quitar rango',()=>{S.equipo=S.equipo.filter(x=>x!==m);log('quitaste el rango a '+m.nombre);save();render();toast('Rango quitado.')});return}
  if(d.jver){const j=S.jovenes.find(x=>x.id===d.jver);ask('¿Viste la cédula de '+j.nombre+' en persona'+(j.edad<15?' y la autorización firmada por su representante':'')+'?','Sí, verificar',()=>{j.verif=true;log('verificaste a '+j.nombre);save();render();toast(j.nombre+' ya está verificado.')});return}
+ if('equita' in d){const keep={t:val('ev-t'),f:val('ev-f'),h:val('ev-h'),l:val('ev-l'),d:val('ev-d'),u:val('ev-u')};V.afiche=null;render();['t','f','h','l','d','u'].forEach(k=>{const el=document.getElementById('ev-'+k);if(el)el.value=keep[k]});document.getElementById('ev-u')?.dispatchEvent(new Event('input',{bubbles:true}));return}
  if(d.wtog){const w=S.palabras.find(x=>x.id===d.wtog);w.activa=!w.activa;log((w.activa?'activaste':'desactivaste')+' la palabra «'+w.palabra+'»');save();render();return}
  if(d.wacc){V.wacc=d.wacc;const k=val('w-n');render();document.getElementById('w-n').value=k;return}
  if('wadd' in d){const n=val('w-n').toLowerCase();if(n.length<2){toast('Escribe la palabra.');return}if(S.palabras.some(w=>w.palabra===n)){toast('Esa palabra ya está en la lista.');return}S.palabras.unshift({id:uid(),palabra:n,accion:V.wacc||'bloquear',activa:true});log('añadiste la palabra «'+n+'»');save();render();toast('Añadida. El chat ya la vigila.');return}
@@ -674,10 +688,15 @@ document.addEventListener('click',ev=>{
  if(b.id==='s-send'){let t=val('s-t');if(V.nuevo==='nueva_parroquia'){const n=val('s-n');if(!n){toast('Escribe el nombre de la parroquia.');return}t='Añadir la parroquia '+n+(val('s-c')?' ('+val('s-c')+')':'')+'.'+(t?' '+t:'')}else if(t.length<3){toast('Cuéntanos qué necesitas.');return}S.solicitudes.unshift({id:uid(),tipo:V.nuevo,texto:t,estado:'pendiente',respuesta:'',fecha:ymd(new Date())});save();V={s:'solicitudes'};render();toast('Enviado. Verás la respuesta aquí.');return}
 });
 const verAuto=a=>{V.auto=a;const p=document.getElementById('x-auto');if(p)p.innerHTML=a?'Lo reconocimos como <span class="chip tipo">'+AUTO[a][0]+'</span>':''};
-document.addEventListener('input',ev=>{if(ev.target.id==='x-u'){const u=ev.target.value.trim();verAuto(/^https:\/\/./.test(u)?detectar(u,''):'')}});
+document.addEventListener('input',ev=>{if(ev.target.id==='ev-u'){const r=redDe(ev.target.value.trim());document.getElementById('ev-red').innerHTML=r?'Lo reconocimos como <span class="chip tipo">'+REDES[r]+'</span>':''}
+ if(ev.target.id==='x-u'){const u=ev.target.value.trim();verAuto(/^https:\/\/./.test(u)?detectar(u,''):'')}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='x-tag'){ev.preventDefault();document.querySelector('[data-xtagadd]')?.click()}});
 document.addEventListener('change',ev=>{
  const t=ev.target;
+ if(t.id==='ev-a'&&t.files[0]){const f=t.files[0];if(!['application/pdf','image/png','image/jpeg'].includes(f.type)){toast('El afiche debe ser PDF, PNG o JPG.');t.value='';return}if(f.size>5*1024*1024){toast('El afiche pesa más de 5 MB.');t.value='';return}
+  const keep={t:val('ev-t'),f:val('ev-f'),h:val('ev-h'),l:val('ev-l'),d:val('ev-d'),u:val('ev-u')};
+  const fin=url=>{V.afiche={nombre:f.name,tipo:f.type,url};render();['t','f','h','l','d','u'].forEach(k=>{const el=document.getElementById('ev-'+k);if(el)el.value=keep[k]});document.getElementById('ev-u')?.dispatchEvent(new Event('input',{bubbles:true}))};
+  if(f.type!=='application/pdf'&&f.size<1.5*1024*1024){const r=new FileReader();r.onload=()=>fin(r.result);r.readAsDataURL(f)}else fin('');return}
  if(t.id==='x-f'){verAuto(t.files[0]?detectar('',t.files[0].name):'');return}
  if(t.dataset.zona){par(t.dataset.zona).zona=t.value;log('pasaste '+par(t.dataset.zona).nombre+' a '+zona(t.value).nombre);save();toast('Zona cambiada.');return}
  if(t.dataset.doc&&t.files[0]){const f=t.files[0];if(f.size>5*1024*1024){toast('El archivo pesa más de 5 MB. Escanéalo con menos calidad.');return}const j=S.jovenes.find(x=>x.id===t.dataset.doc);j.doc=true;log('subiste la autorización de '+j.nombre);save();render();toast('Autorización subida: '+f.name)}
