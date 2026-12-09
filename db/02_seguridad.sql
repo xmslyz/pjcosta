@@ -895,7 +895,7 @@ begin
     raise exception 'No participas en esta conversación';
   end if;
   if c.estado = 'cerrada' then raise exception 'La conversación está cerrada'; end if;
-  new.autor_id := yo; new.creado := now();
+  new.autor_id := yo; new.creado := now(); new.insignia := pj.insignia(yo);
   new.autor_nombre := coalesce((select nombre from pj.personas where id = yo and exists (select 1 from pj.permisos where persona_id = yo)),
                                (select nombres from pj.identidades where persona_id = yo),
                                (select nombre from pj.personas where id = yo));
@@ -920,6 +920,269 @@ create policy leer on pj.mensajes for select
 drop policy if exists escribir on pj.mensajes;
 create policy escribir on pj.mensajes for insert with check (true);       -- lo decide preparar_mensaje
 
+-- ¡Spontana! y comentarios -------------------------------------------------------------
+
+-- Cuántos mensajes seguidos se pueden enviar en un minuto si nadie responde
+create or replace function pj.limite_seguidos() returns int language sql immutable as $$ select 5 $$;
+-- Y como máximo por minuto en total
+create or replace function pj.limite_minuto() returns int language sql immutable as $$ select 10 $$;
+
+-- Insignia de moderador junto al nombre: A (administración), MD, MZ, MP (el cargo más alto)
+create or replace function pj.insignia(persona uuid) returns text
+language sql stable security definer set search_path = pj, public as $$
+  select case min(case x.rol when 'superadmin' then 1 when 'admin' then 1 when 'moderador_diocesano' then 2
+                             when 'moderador_zonal' then 3 else 4 end)
+           when 1 then 'A' when 2 then 'MD' when 3 then 'MZ' when 4 then 'MP' end
+    from pj.permisos x where x.persona_id = persona
+$$;
+
+-- Nombre público. Adultos: "Nombre Apellido – Parroquia – Diócesis".
+-- Menores de 18: "Nombre A. – Parroquia – Diócesis". Moderadores: nombre y lugar, con su insignia aparte.
+create or replace function pj.firma_publica(persona uuid) returns text
+language sql stable security definer set search_path = pj, public as $$
+  select coalesce(
+    (select p.nombre || ' – ' || pj.nombre_ambito(x.diocesis_id, x.zona_id, x.parroquia_id)
+       from pj.personas p join pj.permisos x on x.persona_id = p.id
+      where p.id = persona and p.nombre is not null
+      order by x.rol limit 1),
+    (select i.nombres || ' ' || case when pj.edad(i.fecha_nacimiento) < 18
+                                     then left(i.apellidos, 1) || '.' else i.apellidos end
+            || coalesce(' – ' || x.nombre, '') || coalesce(' – ' || d.nombre, '')
+       from pj.personas p join pj.identidades i on i.persona_id = p.id
+       left join pj.parroquias x on x.id = p.parroquia_id
+       left join pj.diocesis d on d.id = coalesce(x.diocesis_id, p.diocesis_id)
+      where p.id = persona))
+$$;
+
+-- ¿Puedo estar en esta sala? Equipo de ese ámbito y superiores, A1/A2, y las personas
+-- verificadas cuya parroquia (o cuyo cargo) está dentro del ámbito de la sala.
+create or replace function pj.en_sala(s pj.salas) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select pj.es_admin() or pj.puede_ambito(s.diocesis_id, s.zona_id, s.parroquia_id)
+    or (pj.puede_participar(pj.yo()) and (
+         exists (select 1 from pj.personas u left join pj.parroquias x on x.id = u.parroquia_id
+                  where u.id = pj.yo()
+                    and pj.dentro(s.diocesis_id, s.zona_id, s.parroquia_id,
+                                  coalesce(x.diocesis_id, u.diocesis_id), x.zona_id, u.parroquia_id))
+      or exists (select 1 from pj.permisos x left join pj.parroquias y on y.id = x.parroquia_id
+                  where x.persona_id = pj.yo()
+                    and pj.dentro(s.diocesis_id, s.zona_id, s.parroquia_id,
+                                  x.diocesis_id, coalesce(x.zona_id, y.zona_id), x.parroquia_id))))
+$$;
+
+-- Texto normalizado para comparar: minúsculas, sin tildes, sin trucos tipo "p3rr0"
+create or replace function pj.normalizar(t text) returns text language sql immutable as $$
+  select translate(lower(t), 'áéíóúüàèìòù0134@$5', 'aeiouuaeiouoieaass')
+$$;
+
+-- 'bloquear', 'revisar' o null según las palabras activas (de toda la Costa y de la diócesis)
+create or replace function pj.revisar_texto(t text, d text) returns text
+language sql stable security definer set search_path = pj, public as $$
+  select case when bool_or(accion = 'bloquear') then 'bloquear' when count(*) > 0 then 'revisar' end
+    from pj.palabras
+   where activa and (diocesis_id is null or diocesis_id = d)
+     and pj.normalizar(t) ~ ('(^|[^a-z0-9ñ])'
+           || regexp_replace(pj.normalizar(palabra), '([.*+?^${}()|\[\]\\])', '\\\1', 'g')
+           || '($|[^a-z0-9ñ])')
+$$;
+
+create or replace function pj.preparar_publicacion() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+declare yo uuid := pj.yo(); s pj.salas; m pj.materiales; d text; filtro text;
+        ultimo_otro timestamptz; seguidos int; en_minuto int;
+begin
+  if tg_op = 'UPDATE' then
+    -- solo se oculta o se muestra (el equipo); el texto y el autor no cambian
+    if to_jsonb(new) - array['oculto', 'en_revision', 'oculto_por', 'motivo']
+       is distinct from to_jsonb(old) - array['oculto', 'en_revision', 'oculto_por', 'motivo'] then
+      raise exception 'Lo publicado no se edita; solo se oculta o se muestra';
+    end if;
+    if new.oculto is distinct from old.oculto then
+      new.oculto_por := case when new.motivo = 'Reportado por 3 personas' then null else yo end;
+      if not new.oculto then new.en_revision := false; new.motivo := null; end if;
+    end if;
+    return new;
+  end if;
+
+  if yo is null or not (pj.puede_participar(yo) or pj.es_admin()) then
+    raise exception 'Para escribir necesitas una cuenta verificada';
+  end if;
+  if tg_table_name = 'chat' then
+    select * into s from pj.salas where id = new.sala_id;
+    if s.id is null or not pj.en_sala(s) then raise exception 'No estás en esta sala'; end if;
+    if not s.abierta then raise exception 'La sala está cerrada'; end if;
+    d := s.diocesis_id;
+    -- antispam: mensajes seguidos sin que nadie responda, y total por minuto
+    select max(creado) into ultimo_otro from pj.chat where sala_id = s.id and autor_id <> yo;
+    select count(*) into seguidos from pj.chat
+     where sala_id = s.id and autor_id = yo and creado > greatest(now() - interval '1 minute', coalesce(ultimo_otro, '-infinity'));
+    select count(*) into en_minuto from pj.chat where autor_id = yo and creado > now() - interval '1 minute';
+  else
+    select * into m from pj.materiales where id = new.material_id;
+    if m.id is null or not (pj.veo_material(m) or pj.puede_ambito(m.diocesis_id, m.zona_id, m.parroquia_id) or pj.es_admin()) then
+      raise exception 'No puedes comentar este material';
+    end if;
+    d := m.diocesis_id;
+    seguidos := 0;
+    select count(*) into en_minuto from pj.comentarios where autor_id = yo and creado > now() - interval '1 minute';
+  end if;
+  if seguidos >= pj.limite_seguidos() then
+    raise exception 'Espera un momento: ya enviaste % mensajes seguidos. Cuando alguien responda podrás seguir.', seguidos;
+  end if;
+  if en_minuto >= pj.limite_minuto() then
+    raise exception 'Demasiados mensajes en un minuto. Espera un poco.';
+  end if;
+  filtro := pj.revisar_texto(new.texto, d);
+  if filtro = 'bloquear' then
+    raise exception 'Tu mensaje tiene palabras que no se permiten aquí';
+  end if;
+  new.autor_id := yo; new.firma := pj.firma_publica(yo); new.insignia := pj.insignia(yo); new.creado := clock_timestamp();
+  new.oculto := coalesce(filtro = 'revisar', false); new.en_revision := new.oculto;
+  new.oculto_por := null; new.motivo := case when filtro = 'revisar' then 'Palabra a revisar' end;
+  return new;
+end $$;
+create or replace trigger preparar before insert or update on pj.chat
+  for each row execute function pj.preparar_publicacion();
+create or replace trigger preparar before insert or update on pj.comentarios
+  for each row execute function pj.preparar_publicacion();
+create or replace trigger anotar after update on pj.chat for each row execute function pj.anotar();
+create or replace trigger anotar after update on pj.comentarios for each row execute function pj.anotar();
+
+create or replace function pj.preparar_sala() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  if new.parroquia_id is not null then
+    select diocesis_id, zona_id into strict new.diocesis_id, new.zona_id from pj.parroquias where id = new.parroquia_id;
+  elsif new.zona_id is not null then
+    select diocesis_id into strict new.diocesis_id from pj.zonas where id = new.zona_id;
+  end if;
+  if tg_op = 'INSERT' then new.creada_por := pj.yo(); new.creada := now();
+  elsif (new.diocesis_id, new.zona_id, new.parroquia_id) is distinct from (old.diocesis_id, old.zona_id, old.parroquia_id) then
+    raise exception 'Una sala no cambia de lugar';
+  end if;
+  return new;
+end $$;
+create or replace trigger preparar before insert or update on pj.salas
+  for each row execute function pj.preparar_sala();
+
+-- Equipo que modera un mensaje o comentario
+create or replace function pj.modero_chat(c pj.chat) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select exists (select 1 from pj.salas s where s.id = c.sala_id and pj.puede_ambito(s.diocesis_id, s.zona_id, s.parroquia_id))
+$$;
+create or replace function pj.modero_comentario(c pj.comentarios) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select exists (select 1 from pj.materiales m where m.id = c.material_id and pj.puede_ambito(m.diocesis_id, m.zona_id, m.parroquia_id))
+$$;
+
+create or replace function pj.preparar_reporte() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+declare n int;
+begin
+  if tg_op = 'INSERT' then
+    if new.chat_id is not null and not exists (select 1 from pj.chat c join pj.salas s on s.id = c.sala_id
+                                               where c.id = new.chat_id and not c.oculto and pj.en_sala(s)) then
+      raise exception 'No ves este mensaje';
+    end if;
+    if new.comentario_id is not null and not exists (select 1 from pj.comentarios c join pj.materiales m on m.id = c.material_id
+                                                     where c.id = new.comentario_id and not c.oculto
+                                                       and (pj.veo_material(m) or pj.puede_ambito(m.diocesis_id, m.zona_id, m.parroquia_id))) then
+      raise exception 'No ves este comentario';
+    end if;
+    new.autor_id := pj.yo(); new.creado := now(); new.resuelto_por := null; new.resuelto_en := null;
+    if new.autor_id is null then raise exception 'Para reportar necesitas una cuenta'; end if;
+  else
+    if (new.chat_id, new.comentario_id, new.autor_id, new.motivo) is distinct from (old.chat_id, old.comentario_id, old.autor_id, old.motivo) then
+      raise exception 'Un reporte no se modifica; solo se marca como resuelto';
+    end if;
+    new.resuelto_por := pj.yo(); new.resuelto_en := now();
+  end if;
+  return new;
+end $$;
+create or replace trigger preparar before insert or update on pj.reportes
+  for each row execute function pj.preparar_reporte();
+
+-- Con 3 reportes distintos, el mensaje se oculta solo hasta que un moderador lo revise
+create or replace function pj.ocultar_reportado() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  if new.chat_id is not null and (select count(*) from pj.reportes where chat_id = new.chat_id and resuelto_en is null) >= 3 then
+    update pj.chat set oculto = true, en_revision = true, motivo = 'Reportado por 3 personas' where id = new.chat_id;
+  elsif new.comentario_id is not null and (select count(*) from pj.reportes where comentario_id = new.comentario_id and resuelto_en is null) >= 3 then
+    update pj.comentarios set oculto = true, en_revision = true, motivo = 'Reportado por 3 personas' where id = new.comentario_id;
+  end if;
+  return null;
+end $$;
+create or replace trigger ocultar_reportado after insert on pj.reportes
+  for each row execute function pj.ocultar_reportado();
+
+create or replace function pj.preparar_palabra() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  new.palabra := lower(trim(new.palabra));
+  if tg_op = 'INSERT' then new.creada_por := pj.yo(); new.creada := now(); end if;
+  return new;
+end $$;
+create or replace trigger preparar before insert or update on pj.palabras
+  for each row execute function pj.preparar_palabra();
+create or replace trigger anotar after insert or update or delete on pj.palabras for each row execute function pj.anotar();
+
+alter table pj.salas       enable row level security;
+alter table pj.chat        enable row level security;
+alter table pj.comentarios enable row level security;
+alter table pj.palabras    enable row level security;
+alter table pj.reportes    enable row level security;
+
+drop policy if exists leer on pj.salas;
+create policy leer on pj.salas for select using (pj.en_sala(salas));
+drop policy if exists crear on pj.salas;
+create policy crear on pj.salas for insert with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+drop policy if exists editar on pj.salas;
+create policy editar on pj.salas for update using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id))
+  with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+
+drop policy if exists leer on pj.chat;
+create policy leer on pj.chat for select using (
+  exists (select 1 from pj.salas s where s.id = sala_id and pj.en_sala(s))
+  and (not oculto or autor_id = pj.yo() or pj.modero_chat(chat)));
+drop policy if exists escribir on pj.chat;
+create policy escribir on pj.chat for insert with check (true);   -- lo decide preparar_publicacion
+drop policy if exists moderar on pj.chat;
+create policy moderar on pj.chat for update using (pj.modero_chat(chat)) with check (pj.modero_chat(chat));
+
+drop policy if exists leer on pj.comentarios;
+create policy leer on pj.comentarios for select using (
+  exists (select 1 from pj.materiales m where m.id = material_id
+          and (pj.veo_material(m) or pj.puede_ambito(m.diocesis_id, m.zona_id, m.parroquia_id) or pj.es_admin()))
+  and (not oculto or autor_id = pj.yo() or pj.modero_comentario(comentarios)));
+drop policy if exists escribir on pj.comentarios;
+create policy escribir on pj.comentarios for insert with check (true);
+drop policy if exists moderar on pj.comentarios;
+create policy moderar on pj.comentarios for update using (pj.modero_comentario(comentarios)) with check (pj.modero_comentario(comentarios));
+
+-- la lista de palabras la ven y la cambian solo los moderadores (la de toda la Costa: A1/A2)
+drop policy if exists leer on pj.palabras;
+create policy leer on pj.palabras for select using (pj.es_admin() or pj.soy_equipo_de(coalesce(diocesis_id,
+  (select x.diocesis_id from pj.permisos x where x.persona_id = pj.yo() and x.diocesis_id is not null limit 1))));
+drop policy if exists crear on pj.palabras;
+create policy crear on pj.palabras for insert with check (case when diocesis_id is null then pj.es_admin() else pj.puede_diocesis(diocesis_id) end);
+drop policy if exists editar on pj.palabras;
+create policy editar on pj.palabras for update
+  using (case when diocesis_id is null then pj.es_admin() else pj.puede_diocesis(diocesis_id) end)
+  with check (case when diocesis_id is null then pj.es_admin() else pj.puede_diocesis(diocesis_id) end);
+
+drop policy if exists leer on pj.reportes;
+create policy leer on pj.reportes for select using (
+  autor_id = pj.yo()
+  or exists (select 1 from pj.chat c where c.id = chat_id and pj.modero_chat(c))
+  or exists (select 1 from pj.comentarios c where c.id = comentario_id and pj.modero_comentario(c)));
+drop policy if exists reportar on pj.reportes;
+create policy reportar on pj.reportes for insert with check (true);
+drop policy if exists resolver on pj.reportes;
+create policy resolver on pj.reportes for update using (
+  exists (select 1 from pj.chat c where c.id = chat_id and pj.modero_chat(c))
+  or exists (select 1 from pj.comentarios c where c.id = comentario_id and pj.modero_comentario(c))) with check (true);
+
 -- Privilegios del rol web ------------------------------------------------------
 grant usage on schema pj to pj_web;
 grant select on all tables in schema pj to pj_web;
@@ -935,4 +1198,5 @@ grant insert, update, delete on pj.retos to pj_web;
 grant insert, update, delete on pj.materiales to pj_web;
 grant insert, update on pj.conversaciones to pj_web;
 grant insert on pj.mensajes to pj_web;
+grant insert, update on pj.salas, pj.chat, pj.comentarios, pj.palabras, pj.reportes to pj_web;
 grant execute on all functions in schema pj to pj_web;

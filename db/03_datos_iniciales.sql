@@ -11,6 +11,11 @@ insert into pj.diocesis (id, nombre, tipo, color) values
   ('galapagos',     'Galápagos',               'Vicariato Apostólico', '#ff6a45')
 on conflict (id) do nothing;
 
+-- ¡Spontana!: la sala de toda la Costa y una por diócesis (las de zona y parroquia las abre su equipo)
+insert into pj.salas (nombre) select 'Toda la Costa' where not exists (select 1 from pj.salas where diocesis_id is null);
+insert into pj.salas (nombre, diocesis_id) select nombre, id from pj.diocesis d
+ where not exists (select 1 from pj.salas s where s.diocesis_id = d.id and s.zona_id is null and s.parroquia_id is null);
+
 -- Primer superadmin: ejecutar a mano como dueño de la base (no se guarda en el repositorio), p. ej.:
 --   insert into pj.personas (email, nombre) values ('correo@ejemplo.org', 'Nombre');
 --   insert into pj.permisos (persona_id, rol)

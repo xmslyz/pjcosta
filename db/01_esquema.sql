@@ -344,7 +344,83 @@ create table pj.mensajes (
   texto           text not null check (length(texto) between 1 and 2000),
   autor_id        uuid references pj.personas(id),
   autor_nombre    text,      -- nombre visible al escribir (los jóvenes: solo el nombre de pila)
+  insignia        text,      -- MP, MZ, MD o A si escribe un moderador
   creado          timestamptz not null default now()
 );
 create index mensajes_conv on pj.mensajes (conversacion_id, creado);
 
+
+-- ¡Spontana! (chat por salas) y comentarios a materiales ------------------------------
+-- No hay mensajes privados: solo salas (toda la Costa, diócesis, zona, parroquia) y
+-- comentarios públicos bajo los materiales. Siempre con el nombre de la cuenta, sin apodos.
+create table pj.salas (
+  id           uuid primary key default gen_random_uuid(),
+  nombre       text not null check (length(nombre) between 3 and 60),
+  diocesis_id  text references pj.diocesis(id),
+  zona_id      uuid references pj.zonas(id),
+  parroquia_id uuid references pj.parroquias(id),
+  abierta      boolean not null default true,     -- cerrada: se lee, pero no se escribe
+  creada_por   uuid references pj.personas(id),
+  creada       timestamptz not null default now()
+);
+create unique index salas_una_por_ambito on pj.salas
+  (coalesce(diocesis_id, ''), coalesce(zona_id::text, ''), coalesce(parroquia_id::text, ''));
+
+create table pj.chat (
+  id           uuid primary key default gen_random_uuid(),
+  sala_id      uuid not null references pj.salas(id),
+  texto        text not null check (length(texto) between 1 and 1000),
+  autor_id     uuid references pj.personas(id),
+  firma        text,          -- "Nombre Apellido – Parroquia – Diócesis" (menores: "Nombre A.")
+  insignia     text,          -- moderadores: MP, MZ, MD o A junto al nombre
+  creado       timestamptz not null default now(),
+  oculto       boolean not null default false,   -- nunca se borra: se oculta (queda en el archivo)
+  en_revision  boolean not null default false,   -- tenía una palabra "a revisar": espera a un moderador
+  oculto_por   uuid references pj.personas(id),
+  motivo       text
+);
+create index chat_sala on pj.chat (sala_id, creado);
+
+create table pj.comentarios (
+  id           uuid primary key default gen_random_uuid(),
+  material_id  uuid not null references pj.materiales(id),
+  texto        text not null check (length(texto) between 1 and 1000),
+  autor_id     uuid references pj.personas(id),
+  firma        text,
+  insignia     text,
+  creado       timestamptz not null default now(),
+  oculto       boolean not null default false,
+  en_revision  boolean not null default false,
+  oculto_por   uuid references pj.personas(id),
+  motivo       text
+);
+create index comentarios_material on pj.comentarios (material_id, creado);
+
+-- Palabras no permitidas. Sin diócesis = para toda la Costa. Los moderadores las marcan
+-- o desmarcan (activa) y añaden nuevas desde el panel; no están en el HTML.
+--   bloquear: el mensaje no se envía;  revisar: se guarda oculto hasta que un moderador lo vea.
+create table pj.palabras (
+  id           uuid primary key default gen_random_uuid(),
+  palabra      text not null check (length(palabra) between 2 and 40),
+  accion       text not null default 'bloquear' check (accion in ('bloquear', 'revisar')),
+  activa       boolean not null default true,
+  diocesis_id  text references pj.diocesis(id),
+  creada_por   uuid references pj.personas(id),
+  creada       timestamptz not null default now()
+);
+create unique index palabras_unica on pj.palabras (lower(palabra), coalesce(diocesis_id, ''));
+
+-- Reportes de cualquiera que vea el mensaje o comentario. Con 3 reportes se oculta solo.
+create table pj.reportes (
+  id            uuid primary key default gen_random_uuid(),
+  chat_id       uuid references pj.chat(id),
+  comentario_id uuid references pj.comentarios(id),
+  constraint uno_solo check ((chat_id is null) <> (comentario_id is null)),
+  motivo        text check (length(motivo) <= 300),
+  autor_id      uuid references pj.personas(id),
+  creado        timestamptz not null default now(),
+  resuelto_por  uuid references pj.personas(id),
+  resuelto_en   timestamptz
+);
+create unique index reportes_uno_por_persona on pj.reportes
+  (autor_id, coalesce(chat_id, comentario_id));

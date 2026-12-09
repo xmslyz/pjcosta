@@ -11,7 +11,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 245 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 302 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -100,6 +100,17 @@ Ochrona nieletnich:
 - Rozmowę widzi cały zespół adresat i poziomy wyżej (np. wiadomość do parafii widzą też strefa i diecezja). Inny młody jej nie widzi.
 - Rozmowy z młodym oznaczone `de_joven`, z niepełnoletnim `de_menor`. Młody podpisuje się tylko imieniem („Joven de Parroquia…”).
 - Wiadomości nie da się edytować ani usunąć (archiwum). Zespół może rozmowę zamknąć lub otworzyć ponownie.
+
+## ¡Spontana! (czat) i komentarze
+
+Nie ma prywatnych wiadomości: tylko **pokoje** (`pj.salas`: cała Costa, diecezja, strefa, parafia) i **komentarze pod materiałami** (`pj.comentarios`). Pokój Costa i 9 diecezjalnych tworzy `03`; strefowe i parafialne zakłada ich zespół.
+
+- Pisać mogą tylko zweryfikowani, w pokojach swojego terenu (młody z San José: San José, jego strefa, Daule, Costa). Goście nic nie widzą.
+- Podpis zawsze z konta (`firma`), bez nicków: `Imię Nazwisko – Parafia – Diecezja`; poniżej 18 lat `Imię I. – Parafia – Diecezja`. Moderatorzy mają `insignia`: `MP`, `MZ`, `MD` lub `A` (także w `pj.mensajes`).
+- Do 1000 znaków. Antyspam: najwyżej `pj.limite_seguidos()` = 5 wiadomości z rzędu w pokoju, jeśli nikt nie odpowiedział w ciągu minuty, i `pj.limite_minuto()` = 10 na minutę.
+- **Słowa** (`pj.palabras`): lista w bazie, nie w HTML. A1/A2 dla całej Costy, B1 dla swojej diecezji; w panelu zaznacza/odznacza (`activa`) i dopisuje nowe. `bloquear` = wiadomość się nie wyśle; `revisar` = zapisuje się ukryta, aż moderator ją pokaże. Porównanie bez wielkich liter, akcentów i trików typu „t0nt0”.
+- **Zgłoszenia** (`pj.reportes`): każdy może zgłosić wiadomość lub komentarz; przy 3 zgłoszeniach ukrywa się sama. Moderator terenu pokoju (lub materiału) ukrywa i pokazuje; nic się nie kasuje i nie edytuje (archiwum, `bitacora`).
+- Czas rzeczywisty na Supabase: `04` dodaje `pj.chat` i `pj.comentarios` do Realtime (respektuje RLS).
 
 ## Gość D i formularze
 

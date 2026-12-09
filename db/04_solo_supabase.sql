@@ -29,3 +29,6 @@ $$;
 grant execute on function pj.enlazar_mi_cuenta() to authenticated;
 
 -- Recuerda: en Settings → API → Exposed schemas añadir "pj".
+
+-- ¡Spontana! en tiempo real (Supabase Realtime respeta las políticas RLS de pj.chat)
+alter publication supabase_realtime add table pj.chat, pj.comentarios;
