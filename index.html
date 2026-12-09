@@ -552,6 +552,9 @@ dialog.fiatdlg{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:
 dialog.fiatdlg::backdrop{background:rgba(10,20,22,.5)}
 dialog.fiatdlg iframe{display:block;width:100%;height:100%;border:0}
 html.fiat-on{overflow:hidden}
+#shead .aviso{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 18px;padding:10px 12px 10px 16px;background:#fff;color:#14110f;border:2px solid #14110f;border-radius:18px;box-shadow:3px 3px 0 #14110f;font-weight:800;max-width:560px}
+#shead .aviso span{flex:1 1 200px}
+#shead .aviso .btn{background:#14110f;border-color:#14110f;color:#fff;padding:8px 16px;font-size:15px}
 .ibtn.ava{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:800;font-size:15px}
 .ucard{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
 .ucard .av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
@@ -967,11 +970,16 @@ poster("#ag",AGE.concat(BIG));
 /* sub-páginas */
 const STEPS=[["Llega a tu grupo","Pregunta en tu parroquia por el grupo juvenil. Te reciben como eres."],["Vive un retiro","Un fin de semana para encontrarte con Jesús y con otros jóvenes."],["Sal en misión","Semana Santa, mingas y visitas: la fe se hace servicio."],["Fórmate como líder","Escuela de animadores para acompañar a otros."],["Camina con la Iglesia","Encuentros diocesanos, la JNJ y la JMJ."]];
 const ICON=`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3l3 7 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1z" fill="#fff" stroke="#14110f" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const escA=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+/* aviso destacado: lo edita el moderador diocesano en el panel (demo: solo Daule, guardado en este navegador) */
+const avisoHtml=id=>{if(id!=="daule")return"";let a={aviso:"Inscripciones abiertas para la Pascua Juvenil"};try{const S=JSON.parse(localStorage.getItem("pj-panel-demo-v1"));if(S&&S.dio)a=S.dio}catch(e){}
+  if(!a.aviso)return"";const l=/^https:\/\//i.test(a.aviso_url||"")?a.aviso_url:"";
+  return `<p class="aviso"><span>${escA(a.aviso)}</span>${l?`<a class="btn" href="${escA(l)}" target="_blank" rel="noopener">${escA(a.aviso_boton||"Ver más")} →</a>`:""}</p>`};
 const showSub=id=>{
   const d=byId(id);
   const m=mapSVG(d.id,true);
   $("#shead").style.background=d.c;
-  $("#shead").innerHTML=`<div class="wrap"><div><a class="back" href="#ruta">← Toda la costa</a><h1>${d.n}</h1><p class="meta">${d.k} · ${d.p}. ${d.z}.</p><div class="ctas"><a class="btn" href="#unete" data-join="${d.id}" style="background:#14110f;border-color:#14110f;color:#fff">Sumarme en ${d.n}</a></div></div><div class="mini"><svg class="map" viewBox="${m.vb}" role="img" aria-label="Ubicación de ${d.n} en la costa">${m.html}</svg></div></div>`;
+  $("#shead").innerHTML=`<div class="wrap"><div><a class="back" href="#ruta">← Toda la costa</a><h1>${d.n}</h1><p class="meta">${d.k} · ${d.p}. ${d.z}.</p>${avisoHtml(d.id)}<div class="ctas"><a class="btn" href="#unete" data-join="${d.id}" style="background:#14110f;border-color:#14110f;color:#fff">Sumarme en ${d.n}</a></div></div><div class="mini"><svg class="map" viewBox="${m.vb}" role="img" aria-label="Ubicación de ${d.n} en la costa">${m.html}</svg></div></div>`;
   const contact=d.ct?`<p>${d.ct}${d.lk?` <a href="${d.lk}" target="_blank" rel="noopener">${d.lk.replace("https://","")}</a>`:""}</p>`:`<p>El contacto de la coordinación diocesana todavía está por confirmar. Mientras tanto, pregunta en tu parroquia o déjanos tus datos abajo.</p>`;
   $("#sbody").innerHTML=`<div class="stk"><h2>Así es ${d.n}</h2><p>${d.t}</p><p style="font-weight:700;margin:16px 0 10px">Su territorio:</p><ul class="chipl">${d.cant.map(c=>`<li style="background:color-mix(in srgb,${d.c} 35%,#fff);color:#14110f">${c}</li>`).join("")}</ul></div><div class="stk"><h2>Qué puedes vivir aquí</h2><ul class="vive">${d.v.map(x=>`<li style="background:${d.c};color:#14110f">${ICON}${x}</li>`).join("")}</ul><p class="note" style="margin-top:12px">Actividades de ejemplo, para confirmar con la diócesis.</p><h2 style="margin-top:22px">Contacto</h2>${contact}</div>`;
   poster("#sag",[{m:"ene",d:"16",h:`Encuentro diocesano de jóvenes de ${d.n}`,p:"Todas las parroquias, un mismo día de fe y fiesta.",r:0},{m:"mar",d:"21–28",h:"Misiones de Semana Santa",p:"Grupos juveniles salen a recintos, comunas y barrios.",r:0}].concat(BIG),[d.c,"#fff"].concat(CYC));
@@ -1125,7 +1133,7 @@ document.body.insertAdjacentHTML("beforeend",'<dialog class="fiatdlg" id="fiatdl
 const fdl=$("#fiatdlg"),ffr=$("#fiatfr");
 const openPanel=(h="inicio")=>{const u="admin.html#"+h;if(!ffr.getAttribute("src"))ffr.src=u;else{try{ffr.contentWindow.location.hash=h}catch(e){ffr.src=u}}
   document.documentElement.classList.add("fiat-on");try{fdl.showModal()}catch(e){fdl.setAttribute("open","")}};
-fdl.addEventListener("close",()=>document.documentElement.classList.remove("fiat-on"));
+fdl.addEventListener("close",()=>{document.documentElement.classList.remove("fiat-on");if(document.body.classList.contains("sub-on"))route()});
 addEventListener("message",e=>{const d=e.data;if(!d||d.pj!=="cerrar")return;fdl.close();if(d.hash)location.hash=d.hash});
 $("#mpbtn").addEventListener("click",()=>openPanel());
 $("#login").addEventListener("click",e=>{const l=$("#login");
