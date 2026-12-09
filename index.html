@@ -633,7 +633,7 @@ html.kb body{padding-bottom:0!important}
 .pjstrip a{--cc:#ccc;display:flex;align-items:flex-end;min-height:110px;padding:8px;border-radius:14px;background:var(--cc);color:#14110f;text-decoration:none;font-weight:800;font-size:13px;line-height:1.1;transition:transform .15s}
 .pjstrip a:hover{transform:translateY(-4px)}
 .pjgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.pjgo a{padding:8px 16px;border:2px solid var(--edge);border-radius:99px;font-weight:700;text-decoration:none;color:var(--ink)}
+.pjgo a:not(.btn){padding:8px 16px;border:2px solid var(--edge);border-radius:99px;font-weight:700;text-decoration:none;color:var(--ink)}
 .metodo li::before{content:attr(data-l)!important;font:italic 900 22px/1 Fraunces,serif!important}
 .pjh3{display:flex;align-items:center;gap:10px;margin:28px 0 12px;font-size:20px}
 .pjh3 span{font-size:13px;font-weight:800;background:var(--line);border-radius:99px;padding:2px 9px}
@@ -849,8 +849,7 @@ html.kb body{padding-bottom:0!important}
       <p>La Pastoral Juvenil es la Iglesia que te escucha, te acompaña y te anima a ser protagonista en tu parroquia, tu barrio y tu país. No es un club: es una familia en camino.</p>
     </div>
     <ul class="pjnums"><li><b>9</b>iglesias</li><li><b>2</b>vicariatos apostólicos</li><li><b>5</b>diócesis</li><li><b>2</b>arquidiócesis</li></ul>
-    <div class="pjstrip" id="pjstrip" aria-label="Las nueve iglesias de la Costa"></div>
-    <div class="pjgo"><a href="#metodo">Cómo caminamos ↓</a><a href="#organizacion">Nuestras iglesias ↓</a><a href="#redes">Redes ↓</a></div>
+    <div class="pjgo"><a class="btn" href="#ruta">Encuéntralas en el mapa →</a><a href="#metodo">Cómo caminamos ↓</a><a href="#organizacion">Movimientos ↓</a><a href="#redes">Redes ↓</a></div>
   </div>
 </section>
 <section class="band home" id="metodo">
@@ -868,16 +867,14 @@ html.kb body{padding-bottom:0!important}
 </section>
 <section class="band home" id="organizacion">
   <div class="wrap">
-    <h2>Nueve iglesias, una sola Costa</h2>
-    <p class="lead2">Cada iglesia tiene su equipo de Pastoral Juvenil, y cada parroquia su grupo. Toca una para ver su página, su agenda y cómo sumarte.</p>
-    <div id="casas"></div>
-    <h3 class="pjh3">También caminan con nosotros</h3>
+    <h2>También caminan con nosotros</h2>
+    <p class="lead2">Además de las nueve iglesias que ves en el <a href="#ruta">mapa</a>, en la Costa hay movimientos y pastorales que acompañan a los jóvenes.</p>
+    <div style="height:14px"></div>
     <ul class="casas" id="otros"></ul>
     <div class="pjct stk" id="contacto">
       <div><h3>¿No sabes a quién escribir?</h3><p>Cuéntanos dónde vives y te ponemos en contacto con el grupo más cercano.</p></div>
       <a class="btn" href="#unete">Escríbenos</a>
     </div>
-    <p class="note" style="margin-top:12px">Los contactos marcados «por confirmar» se completarán con cada equipo diocesano desde su panel.</p>
   </div>
 </section>
 
@@ -1304,7 +1301,7 @@ sel.addEventListener("change",()=>{as=sel.value;try{localStorage.setItem("pjc-sp
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-09.2100";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-09.2135";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
@@ -1464,12 +1461,7 @@ $("#mhoy").addEventListener("click",()=>{mSel=new Date();mSel.setHours(0,0,0,0);
 drawMana();
 /* nosotros: organización, contacto, próximas */
 (()=>{
-const CT={daule:["Responsable de PJ: P. Yovane Cox",""],guayaquil:["linktr.ee/pjguayaquil","https://linktr.ee/pjguayaquil"]};
-const GR=[["Vicariato Apostólico","Vicariatos apostólicos"],["Diócesis","Diócesis"],["Arquidiócesis","Arquidiócesis"]];
-const casa=d=>{const c=CT[d.id];return `<li class="casa" style="--cc:${d.c}"><a href="#${d.id}"><span class="cbar"></span><b>${d.n}</b><small>${d.p}</small><span class="cct${c?"":" pend2"}">${c?c[0]:"Contacto por confirmar"}</span><span class="cgo">Ver su página →</span></a></li>`};
-$("#casas").innerHTML=GR.map(([k,t])=>{const L=ORD.map(byId).filter(d=>d.k===k);return `<h3 class="pjh3">${t} <span>${L.length}</span></h3><ul class="casas">${L.map(casa).join("")}</ul>`}).join("");
 $("#otros").innerHTML=[["Movimientos juveniles","Comunidades y movimientos que trabajan con jóvenes en la zona.","Lista por completar"],["Pastoral Juvenil Afro","Pastoral específica con jóvenes afroecuatorianos.","Información por completar"]].map(([n,t,x])=>`<li class="casa otro"><div><span class="cbar"></span><b>${n}</b><small>${t}</small><span class="cct pend2">${x}</span></div></li>`).join("");
-$("#pjstrip").innerHTML=ORD.map(byId).map(d=>`<a href="#${d.id}" style="--cc:${d.c}" title="${d.k} de ${d.n}"><span>${d.n.replace("San Jacinto de Yaguachi","San Jacinto")}</span></a>`).join("");
 $("#prox").innerHTML=AGE.slice(0,3).map(a=>`<li><span class="dt"><span>${a.m}<b>${a.d}</b></span></span><span><h3>${a.h}</h3><p>${a.p}</p></span></li>`).join("");
 const mas=$("#mas");$("#masbtn").addEventListener("click",()=>{try{mas.showModal()}catch(e){mas.setAttribute("open","")}});
 mas.addEventListener("click",e=>{if(e.target.closest("a"))mas.close()});
