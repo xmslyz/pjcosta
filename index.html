@@ -1091,7 +1091,7 @@ const DEMO={id:"carolina",n:"Carolina Bravo",ini:"CB",rol:"B1",cargo:"Moderadora
 const user=DEMO;try{if(!localStorage.getItem("pjc-user")){localStorage.setItem("pjc-user",DEMO.id);localStorage.setItem("pjc-rol",DEMO.rol)}}catch(e){}
 const pend=()=>{let S=null;try{S=JSON.parse(localStorage.getItem("pj-panel-demo-v1"))}catch(e){}
   if(!S)return{jov:2,msg:3,eq:1};const c=(a,f)=>(a||[]).filter(f).length;return{jov:c(S.jovenes,j=>!j.verif),msg:c(S.mensajes,m=>!m.hecho),eq:c(S.equipo,m=>!m.verif)}};
-const lb=$("#loginbtn");lb.insertAdjacentHTML("beforebegin",'<button class="mpbtn" type="button" id="mpbtn">Mi PJ</button>');
+const lb=$("#loginbtn");lb.insertAdjacentHTML("beforebegin",'<button class="mpbtn" type="button" id="mpbtn" title="Tu espacio de moderadora">¡Fiat!</button>');
 const paintUser=()=>{if(user){lb.classList.add("ava");lb.textContent=user.ini;lb.title=user.n+": tu menú";lb.setAttribute("aria-label",lb.title)}else{lb.classList.remove("ava");lb.innerHTML=lbIco;lb.title="Iniciar sesión";lb.setAttribute("aria-label",lb.title)}};
 const setRol=r=>{try{localStorage.setItem("pjc-rol",r)}catch(e){}const f=$("#frol");if(f&&f.value!==r){f.value=r;f.dispatchEvent(new Event("change"))}};
 const drawLogin=()=>{const f=$("#loginf"),b=(n,x)=>x?`<span class="bd">${n}</span>`:"";
