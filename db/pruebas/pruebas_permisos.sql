@@ -561,6 +561,28 @@ select prueba.ok('B3 aprueba la propuesta de la joven', $$select pj.decidir_mate
 select prueba.cuenta('queda publicada en la misma parroquia', $$select * from pj.materiales where titulo like 'Canción%' and estado = 'publicado' and nivel = 'parroquia'$$, 1);
 reset role;
 
+-- 12c. Etiquetas ----------------------------------------------------------------------
+select prueba.como('mod.parroquial@x');
+select prueba.ok('B3 sube un video con etiquetas desordenadas',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id, etiquetas)
+    values ('Video de Adviento', 'enlace', 'https://www.youtube.com/watch?v=abc', array['C'], '00000000-0000-0000-0000-0000000000b1',
+            array['#Adviento', 'adviento ', 'Navidad', ''])$$);
+select prueba.cuenta('YouTube se reconoce solo y el tipo pasa a video',
+  $$select * from pj.materiales where titulo = 'Video de Adviento' and etiqueta_auto = 'youtube' and tipo = 'video'$$, 1);
+select prueba.cuenta('las etiquetas quedan limpias: sin #, en minúsculas, sin repetir',
+  $$select * from pj.materiales where titulo = 'Video de Adviento' and etiquetas = array['adviento', 'navidad']$$, 1);
+select prueba.ok('B3 sube un mp3', $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id)
+    values ('Canto', 'enlace', 'https://ejemplo.org/canto.mp3', array['C'], '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.cuenta('mp3 reconocido', $$select * from pj.materiales where titulo = 'Canto' and etiqueta_auto = 'mp3' and tipo = 'audio'$$, 1);
+select prueba.ok('B3 sube un enlace normal', $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id)
+    values ('Web', 'pdf', 'https://ejemplo.org/pagina', array['C'], '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.cuenta('enlace reconocido aunque dijera pdf', $$select * from pj.materiales where titulo = 'Web' and etiqueta_auto = 'enlace' and tipo = 'enlace'$$, 1);
+select prueba.error('no más de 10 etiquetas', $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id, etiquetas)
+    values ('Muchas', 'enlace', 'https://ejemplo.org', array['C'], '00000000-0000-0000-0000-0000000000b1',
+            array['a','b','c','d','e','f','g','h','i','j','k'])$$);
+select prueba.cuenta('se busca por etiqueta', $$select * from pj.materiales where etiquetas @> array['navidad']$$, 1);
+reset role;
+
 -- 13. Superadmin (A1) -------------------------------------------------------------
 select prueba.como('super@x');
 select prueba.ok('superadmin crea evento de toda la Costa',

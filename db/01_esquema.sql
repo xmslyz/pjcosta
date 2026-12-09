@@ -248,6 +248,20 @@ create index retos_fecha on pj.retos (fecha);
 --   general/diócesis: B1, B2, B3, C, D · zona: B2, B3, C · parroquia: B3, C
 --   (A1/A2 ven todo; C = jóvenes verificados del territorio del ámbito; D = público sin cuenta,
 --    solo desde el nivel diocesano hacia arriba)
+-- Etiqueta que se pone sola según el enlace o el archivo (youtube, spotify, mp3, pdf, enlace…)
+create or replace function pj.etiqueta_auto(url text, formato text, hay_archivo boolean)
+returns text language sql immutable as $$
+  select case when url ~* '^https://([a-z0-9-]+\.)?(youtube\.com|youtu\.be)/' then 'youtube'
+              when url ~* '^https://([a-z0-9-]+\.)?spotify\.com/' then 'spotify'
+              when url ~* '\.mp3(\?|$)' or formato = 'audio/mpeg' then 'mp3'
+              when url ~* '\.pdf(\?|$)' or formato = 'application/pdf' then 'pdf'
+              when formato like 'image/%' then 'imagen'
+              when formato like 'audio/%' then 'audio'
+              when formato like 'video/%' then 'video'
+              when hay_archivo then 'documento'
+              else 'enlace' end
+$$;
+
 create table pj.materiales (
   id           uuid primary key default gen_random_uuid(),
   titulo       text not null check (length(titulo) between 3 and 140),
@@ -258,6 +272,10 @@ create table pj.materiales (
   formato      text,
   nombre_archivo text,
   tiempo       text check (tiempo in ('adviento', 'navidad', 'cuaresma', 'pascua', 'ordinario')),
+  -- etiqueta automática según el enlace o el archivo: youtube, spotify, mp3, pdf, imagen, documento, video, audio, enlace
+  etiqueta_auto text generated always as (pj.etiqueta_auto(url, formato, archivo is not null)) stored,
+  -- etiquetas libres de quien lo sube (minúsculas, hasta 10)
+  etiquetas    text[] not null default '{}' check (cardinality(etiquetas) <= 10),
   audiencia    text[] not null check (audiencia <@ array['B1', 'B2', 'B3', 'C', 'D']),   -- puede quedar vacía mientras espera aprobación
   audiencia_pedida text[] check (audiencia_pedida <@ array['B1', 'B2', 'B3', 'C', 'D']),   -- rango de arriba que se pide al proponer
   de_joven     boolean not null default false,           -- lo propuso un joven (C) a su parroquia
@@ -284,3 +302,4 @@ create table pj.materiales (
     or (parroquia_id is null and zona_id is not null and audiencia <@ array['B2', 'B3', 'C'])
     or (parroquia_id is null and zona_id is null))
 );
+create index materiales_etiquetas on pj.materiales using gin (etiquetas);

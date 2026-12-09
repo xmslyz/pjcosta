@@ -722,6 +722,13 @@ $$;
 create or replace function pj.preparar_material() returns trigger
 language plpgsql set search_path = pj, public as $$
 begin
+  -- etiquetas: minúsculas, sin espacios sobrantes ni repetidas, máximo 30 caracteres
+  new.etiquetas := coalesce((select array_agg(distinct t order by t) from (
+                     select left(lower(trim(both ' #' from e)), 30) as t from unnest(new.etiquetas) e) x where t <> ''), '{}');
+  -- el tipo general se deduce de la etiqueta automática
+  new.tipo := case pj.etiqueta_auto(new.url, new.formato, new.archivo is not null) when 'youtube' then 'video' when 'spotify' then 'audio' when 'mp3' then 'audio'
+                when 'pdf' then 'pdf' when 'imagen' then 'imagen' when 'audio' then 'audio' when 'video' then 'video'
+                when 'documento' then 'documento' else 'enlace' end;
   if tg_op = 'INSERT' then
     new.autor_id := pj.yo(); new.creado := now();
     new.firma := pj.nombre_ambito(new.diocesis_id, new.zona_id, new.parroquia_id);

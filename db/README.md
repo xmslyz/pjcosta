@@ -11,7 +11,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 198 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 207 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -77,7 +77,8 @@ Tabela `pj.materiales`: PDF lub inny plik (do 15 MB, w bazie) albo link `https:/
 - C to zawsze młodzi z terenu materiału: materiał parafii widzą tylko jej młodzi, strefy młodzi jej parafii, diecezji młodzi diecezji. Muszą być zweryfikowani.
 - Poziom tuż nad sobą można zaznaczyć jako prośbę: `pj.proponer_material(id, array['B1'])`. Kto zarządza tym poziomem, zatwierdza `pj.decidir_material(id, true)`: materiał przechodzi wyżej, a do odbiorców dochodzi zaznaczony poziom. Bez prośby (`pedir` puste) propozycja to po prostu „o jeden poziom wyżej”.
 - Młody (C) może zaproponować link lub plik dla młodych swojej parafii; do zatwierdzenia przez moderatora parafii (`de_joven`, podpis „Propuesto por jóvenes de…” bez jego nazwiska).
-- Strona dla odbiorców: `select titulo, descripcion, tipo, url, firma, tiempo from pj.materiales` zwraca już tylko to, co zalogowana osoba może zobaczyć.
+- **Etykiety**: `etiqueta_auto` ustawia się sama z linku lub pliku (`youtube`, `spotify`, `mp3`, `pdf`, `imagen`, `audio`, `video`, `documento`, `enlace`) i z niej wynika `tipo`. Do tego `etiquetas`: własne etykiety dodającego (do 10; baza usuwa `#`, zamienia na małe litery, usuwa powtórzenia). Szukanie: `where etiquetas @> array['adviento']`.
+- Strona dla odbiorców: `select titulo, etiqueta_auto, etiquetas, descripcion, tipo, url, firma, tiempo from pj.materiales` zwraca już tylko to, co zalogowana osoba może zobaczyć.
 
 ## Gość D i formularze
 
