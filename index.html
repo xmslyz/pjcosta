@@ -560,6 +560,8 @@ footer .fcol{flex-basis:100%}
 :root[data-bands] #metodo li{--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));color:var(--pk);background:var(--pg)}
 :root[data-bands] #proximas{background:var(--C)!important;--ink:var(--Ci);--soft:color-mix(in srgb,var(--Ci) 75%,var(--C));--edge:var(--Ci);--on:var(--C);color:var(--Ci)}
 :root[data-bands] #proximas li{--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));color:var(--pk);background:var(--pg)}
+:root:not([data-flat]) :is(h1,h2,h3,.logo,.next b,.burst b,.metodo b,.page .day,.week button b,.mtxt blockquote,.pt h3,.steps h3,.steps .n,.reto b,.prox .dt b,.hxt .av,footer b){letter-spacing:.02em;word-spacing:.06em}
+:root:not([data-flat]) :is(h1,h2){line-height:1.12}
 .slist{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
 .slist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .slist i{width:12px;height:12px;border-radius:50%}
