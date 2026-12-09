@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pastoral Juvenil Costa</title>
-<meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
+<meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo visual, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -174,10 +174,67 @@ footer b{font:400 24px Shrikhand,serif;color:#fff;display:block}
 footer .dioc{max-width:44em}
 @media(max-width:860px){.htop,.intro,.quiz,.join{grid-template-columns:minmax(0,1fr)}.pill{grid-template-columns:repeat(2,minmax(0,1fr))}.mapgrid,.sgrid,.shead .wrap{grid-template-columns:minmax(0,1fr)}.mini{justify-self:start;max-width:260px}.steps li:nth-child(even){margin-left:0}}
 @media(max-width:600px){nav .links{display:none}.poster li,.poster li:nth-child(even){grid-template-columns:72px minmax(0,1fr);border-radius:26px;padding:14px}.poster li:nth-child(even) .burst{order:0}.poster li:nth-child(even) .pt{order:0;text-align:left}.poster .tag,.poster li:nth-child(even) .tag{order:3;grid-column:2;justify-self:start}.burst{width:72px;height:72px;font-size:12px}.burst b{font-size:18px}form{grid-template-columns:minmax(0,1fr)}.pill{gap:20px}}
+/* redes: siatka hex */
+.soc-f{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:22px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);font:700 15px Figtree,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
+.seg svg{width:18px;height:18px}
+#sdio{min-height:44px;width:auto;border:2px solid var(--edge);border-radius:999px;padding:6px 14px;font-weight:700}
+.soc-n{color:var(--soft);font-weight:600;margin:6px 0 0}
+.comb{position:relative;margin-top:18px;min-height:180px}
+.hxt{position:absolute;width:var(--w);height:calc(var(--w)*1.1547);border:0;padding:0;background:none;cursor:pointer;color:#14110f;font:inherit}
+.hxt::before,.hxt span.f{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hxt::before{background:color-mix(in srgb,var(--c) 66%,#14110f);transform:translateY(4px)}
+.hxt span.f{background:var(--c);display:grid;place-items:center;align-content:center;gap:4px;padding:18% 12%;text-align:center;transition:transform .2s}
+.hxt:hover span.f,.hxt:focus-visible span.f,.hxt[aria-pressed=true] span.f{transform:translateY(-4px)}
+.hxt:focus-visible{outline:none}
+.hxt[aria-pressed=true] span.f{background:color-mix(in srgb,var(--c) 80%,#fff)}
+.hxt .av{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #14110f;display:grid;place-items:center;font:400 15px Shrikhand,serif}
+.hxt b{font-size:13px;line-height:1.15;font-weight:800}
+.hxt small{font-size:12px;font-weight:600;opacity:.8}
+.hxt .ic{display:flex;gap:4px;justify-content:center}
+.hxt .ic svg{width:15px;height:15px}
+.comb.sm .hxt small{display:none}
+.comb.sm .hxt .av{width:28px;height:28px;font-size:12px}
+.comb.sm .hxt b{font-size:11.5px}
+.comb.sm .hxt span.f{gap:3px;padding:16% 8%}
+.empty{padding:28px;text-align:center;color:var(--soft);font-weight:600}
+.sdet{margin-top:20px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.sdet[hidden]{display:none}
+.sdet h3{font-size:26px;flex:1 1 260px}
+.sdet .seg a{text-decoration:none}
+/* panel de estilo */
+.skinbtn{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--hink);background:transparent;color:var(--hink);font:700 15px Figtree,sans-serif;cursor:pointer}
+dialog.skin{border:3px solid var(--edge);border-radius:26px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;background:var(--bg);color:var(--ink);box-shadow:6px 6px 0 var(--edge)}
+dialog.skin::backdrop{background:rgba(10,20,22,.45)}
+.skin form{display:block;padding:22px}
+.skin h2{font-size:32px;margin-bottom:6px}
+.skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.skins label{display:block;cursor:pointer;border:2px solid var(--line);border-radius:18px;padding:12px;font-weight:700}
+.skins input{position:absolute;opacity:0}
+.skins input:checked+span{outline:3px solid var(--coral);outline-offset:6px;border-radius:12px}
+.skins input:focus-visible+span{outline:3px dashed var(--coral);outline-offset:6px}
+.sw{display:flex;gap:4px;margin-bottom:8px}
+.sw i{flex:1;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}
+.skins small{display:block;font-weight:500;color:var(--soft);font-size:13px}
+.skin .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
+/* temas */
+:root[data-skin=sereno]{--sky1:light-dark(#e8efec,#142220);--sky2:light-dark(#cfdcd7,#22332f);--sun:light-dark(#fbf6e6,#ece8da);--coral:light-dark(#b8664f,#d58a70);--mango:light-dark(#cfae62,#dcc07a);--sea2:light-dark(#33524f,#16302d)}
+:root[data-skin=sereno] .scene,:root[data-skin=sereno] .map .dio,:root[data-skin=sereno] .shead,:root[data-skin=sereno] .poster li,:root[data-skin=sereno] .steps li,:root[data-skin=sereno] .vive li,:root[data-skin=sereno] .chipl li,:root[data-skin=sereno] .hxt,:root[data-skin=sereno] .kind{filter:saturate(.5)}
+:root[data-skin=sereno] .stk,:root[data-skin=sereno] .poster li,:root[data-skin=sereno] .steps li,:root[data-skin=sereno] .mini{box-shadow:none;border-width:1.5px}
+:root[data-skin=clasico]{--sky1:light-dark(#ffffff,#111315);--sky2:light-dark(#f1f3f5,#1b1e21);--hink:light-dark(#111111,#ffffff);--coral:light-dark(#1f4fd1,#6d8ff0);--mango:light-dark(#1f4fd1,#9fb5f5);--sea2:light-dark(#16181b,#0b0c0d);--sun:light-dark(#e9edf2,#e9edf2)}
+:root[data-skin=clasico] h1,:root[data-skin=clasico] h2,:root[data-skin=clasico] h3,:root[data-skin=clasico] .logo,:root[data-skin=clasico] .burst b,:root[data-skin=clasico] .steps .n,:root[data-skin=clasico] .next b,:root[data-skin=clasico] .hxt .av{font-family:Figtree,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+:root[data-skin=clasico] .scene,:root[data-skin=clasico] .map .dio,:root[data-skin=clasico] .shead,:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .vive li,:root[data-skin=clasico] .chipl li,:root[data-skin=clasico] .hxt,:root[data-skin=clasico] .kind{filter:saturate(.22)}
+:root[data-skin=clasico] .stk,:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .mini,:root[data-skin=clasico] .back{box-shadow:none;border-width:1px;border-radius:12px}
+:root[data-skin=clasico] .poster li{border-radius:12px}
+:root[data-skin=noche]{color-scheme:dark;--stars:1}
+:root[data-text=grande] body{font-size:18.5px}
+:root[data-text=grande] .hxt b{font-size:14px}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#ruta">Mapa</a><a href="#encaja">¿Dónde encajas?</a><a href="#agenda">Agenda</a><a href="#unete">Únete</a></div></div></nav>
+<nav><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#ruta">Mapa</a><a href="#encaja">¿Dónde encajas?</a><a href="#agenda">Agenda</a><a href="#redes">Redes</a><a href="#unete">Únete</a></div><button class="skinbtn" id="skinbtn" type="button">Tu estilo</button></div></nav>
 
 <header class="hero home" id="inicio">
   <div class="htop">
@@ -262,6 +319,22 @@ footer .dioc{max-width:44em}
   </div>
 </section>
 
+<section class="band home" id="redes" style="background:var(--tint)">
+  <div class="wrap">
+    <h2>Síguelos en redes</h2>
+    <p style="max-width:46em;margin-top:12px;color:var(--soft)">Grupos de la zona, de cada diócesis y de las parroquias. Filtra por red y toca un hexágono para ir a su perfil.</p>
+    <div class="soc-f">
+      <div class="seg" id="snet" aria-label="Red social"></div>
+      <div class="seg" id="slvl" aria-label="Nivel"></div>
+      <select id="sdio" aria-label="Diócesis"></select>
+    </div>
+    <p class="soc-n" id="scount"></p>
+    <div class="comb" id="comb"></div>
+    <div class="sdet stk" id="sdet" hidden></div>
+    <p class="note" style="margin-top:14px">Perfiles de ejemplo. Cada parroquia y diócesis añadirá sus enlaces reales desde su panel, y aparecerán aquí.</p>
+  </div>
+</section>
+
 <section class="band coral home" id="encaja">
   <div class="wrap quiz">
     <div>
@@ -313,6 +386,23 @@ footer .dioc{max-width:44em}
     <p class="dioc">Esmeraldas · Santo Domingo · Portoviejo · Santa Elena · Daule · Guayaquil · San Jacinto de Yaguachi · Babahoyo · Galápagos</p>
   </div>
 </footer>
+
+<dialog class="skin" id="skin" aria-labelledby="skin-t">
+  <form method="dialog" id="skinf">
+    <h2 id="skin-t">Tu estilo</h2>
+    <p style="margin:0;color:var(--soft)">Elige cómo quieres ver la página. Cuando inicies sesión, se guardará en tu cuenta. Por ahora queda en este navegador.</p>
+    <div class="skins">
+      <label><input type="radio" name="sk" value="fiesta"><span><span class="sw"><i style="background:#ffcf7a"></i><i style="background:#f2552c"></i><i style="background:#00707a"></i><i style="background:#ff6fae"></i></span>Fiesta<small>Colores de playa y afiche</small></span></label>
+      <label><input type="radio" name="sk" value="sereno"><span><span class="sw"><i style="background:#e8efec"></i><i style="background:#b8664f"></i><i style="background:#33524f"></i><i style="background:#cfae62"></i></span>Sereno<small>Tonos suaves, sin sombras</small></span></label>
+      <label><input type="radio" name="sk" value="clasico"><span><span class="sw"><i style="background:#ffffff"></i><i style="background:#111111"></i><i style="background:#1f4fd1"></i><i style="background:#d5d9de"></i></span>Clásico<small>Sobrio, blanco y negro</small></span></label>
+      <label><input type="radio" name="sk" value="noche"><span><span class="sw"><i style="background:#0b1d3a"></i><i style="background:#061a1f"></i><i style="background:#ff7a52"></i><i style="background:#ffc94d"></i></span>Noche<small>Fondo oscuro</small></span></label>
+    </div>
+    <div class="row">
+      <div class="seg" id="tsz" aria-label="Tamaño de letra"><button type="button" data-t="normal" aria-pressed="true">Letra normal</button><button type="button" data-t="grande" aria-pressed="false">Letra grande</button></div>
+      <button class="btn" value="ok">Listo</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 {
@@ -399,7 +489,7 @@ const showSub=id=>{
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li style="background:${i%2?"#fff":d.c}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join("");
   fd.value=d.id;
 };
-const HOME=["inicio","vive","ruta","encaja","agenda"];
+const HOME=["inicio","vive","ruta","redes","encaja","agenda"];
 const route=()=>{
   const h=location.hash.slice(1);
   if(byId(h)){showSub(h);document.body.classList.add("sub-on");scrollTo(0,0)}
@@ -443,6 +533,65 @@ f.addEventListener("submit",e=>{e.preventDefault();
   msg.textContent=`¡Hola! Me llamo ${nm}${ed?`, tengo ${ed} años`:""} y vivo en la diócesis de ${d.n}${pa?`, parroquia ${pa}`:""}. Me gustaría sumarme a la Pastoral Juvenil. Me interesa: ${$("#fi").value}. ¿Cuándo se reúne el grupo juvenil?`;
   out.classList.add("on");$("#copy").textContent="Copiar mensaje"});
 $("#copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(msg.textContent);$("#copy").textContent="Copiado"}catch(e){$("#copy").textContent="Selecciona el texto y cópialo"}});
+/* estilo personal */
+const root=document.documentElement,dlg=$("#skin"),skf=$("#skinf");
+const setSkin=v=>{if(v==="fiesta")root.removeAttribute("data-skin");else root.setAttribute("data-skin",v);try{localStorage.setItem("pjc-skin",v)}catch(e){}};
+const setText=v=>{if(v==="grande")root.setAttribute("data-text","grande");else root.removeAttribute("data-text");$("#tsz").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===v));try{localStorage.setItem("pjc-text",v)}catch(e){}};
+let sk0="fiesta",tx0="normal";try{sk0=localStorage.getItem("pjc-skin")||sk0;tx0=localStorage.getItem("pjc-text")||tx0}catch(e){}
+setSkin(sk0);setText(tx0);
+skf.querySelector(`input[value="${sk0}"]`).checked=true;
+skf.addEventListener("change",e=>{if(e.target.name==="sk")setSkin(e.target.value)});
+$("#tsz").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setText(b.dataset.t)});
+$("#skinbtn").addEventListener("click",()=>{try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}});
+
+/* redes: siatka hex */
+const NET={ig:["Instagram",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>'],
+tt:["TikTok",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M14 3c.6 2.8 2.4 4.4 5 4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'],
+fb:["Facebook",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-7.5h2.6l.4-3h-3v-2c0-.9.3-1.5 1.6-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.3H9v3h2.5V21" fill="currentColor"/></svg>']};
+const S=[
+{n:"PJ Zona Costa",l:"zona",d:"guayaquil",ig:1,tt:1,fb:1},
+...D.map((d,i)=>({n:"PJ "+d.n.replace(" de Yaguachi",""),l:"diocesis",d:d.id,ig:1,tt:i%3!==1,fb:i%2===0})),
+{n:"San Pedro",c:"Manta",l:"parroquia",d:"portoviejo",ig:1,tt:1,fb:0},
+{n:"Cristo Rey",c:"Esmeraldas",l:"parroquia",d:"esmeraldas",ig:1,tt:0,fb:1},
+{n:"Santa Narcisa",c:"Nobol",l:"parroquia",d:"daule",ig:0,tt:1,fb:1},
+{n:"La Merced",c:"Babahoyo",l:"parroquia",d:"babahoyo",ig:1,tt:1,fb:0},
+{n:"San Jacinto",c:"Yaguachi",l:"parroquia",d:"san-jacinto",ig:1,tt:0,fb:1},
+{n:"Santa Teresita",c:"Salinas",l:"parroquia",d:"santa-elena",ig:1,tt:1,fb:1},
+{n:"Espíritu Santo",c:"Santo Domingo",l:"parroquia",d:"santo-domingo",ig:0,tt:1,fb:0},
+{n:"María Auxiliadora",c:"Guayaquil",l:"parroquia",d:"guayaquil",ig:1,tt:1,fb:1},
+{n:"San Francisco",c:"Puerto Ayora",l:"parroquia",d:"galapagos",ig:1,tt:0,fb:1},
+{n:"Sagrado Corazón",c:"Portoviejo",l:"parroquia",d:"portoviejo",ig:1,tt:0,fb:0},
+{n:"Santa Marianita",c:"Guayaquil",l:"parroquia",d:"guayaquil",ig:0,tt:1,fb:1},
+{n:"San José",c:"Quevedo",l:"parroquia",d:"babahoyo",ig:1,tt:1,fb:0}];
+const LVL={todo:"Todo",zona:"Zona",diocesis:"Diócesis",parroquia:"Parroquias"};
+const LV1={zona:"Zona",diocesis:"Diócesis",parroquia:"Parroquia"};
+let fN="all",fL="todo",fD="all",selS=-1;
+$("#snet").innerHTML=`<button type="button" data-n="all" aria-pressed="true">Todas</button>`+Object.entries(NET).map(([k,[n,ic]])=>`<button type="button" data-n="${k}" aria-pressed="false">${ic}${n}</button>`).join("");
+$("#slvl").innerHTML=Object.entries(LVL).map(([k,n])=>`<button type="button" data-l="${k}" aria-pressed="${k==="todo"}">${n}</button>`).join("");
+$("#sdio").innerHTML=`<option value="all">Todas las diócesis</option>`+D.map(d=>`<option value="${d.id}">${d.n}</option>`).join("");
+const comb=$("#comb"),sdet=$("#sdet");
+const ini=n=>n.replace(/^PJ /,"").split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const list=()=>S.map((s,i)=>({...s,i})).filter(s=>(fN==="all"||s[fN])&&(fL==="todo"||s.l===fL)&&(fD==="all"||s.d===fD));
+const drawComb=()=>{
+  const L=list(),W=comb.clientWidth||600,cols=W<520?3:Math.max(3,Math.floor((W-64)/128)),w=Math.min(128,W/(cols+.5)),h=w*1.1547;comb.classList.toggle("sm",w<118);
+  $("#scount").textContent=L.length===1?"1 perfil":`${L.length} perfiles`;
+  if(!L.length){comb.style.height="auto";comb.innerHTML=`<p class="empty">Ningún perfil con estos filtros todavía.</p>`;return}
+  const rows=Math.ceil(L.length/cols);comb.style.height=(h+(rows-1)*h*.75+8)+"px";
+  comb.innerHTML=L.map((s,k)=>{const r=Math.floor(k/cols),c=k%cols,x=c*w+(r%2?w/2:0),y=r*h*.75,d=byId(s.d);
+    return `<button type="button" class="hxt" data-i="${s.i}" aria-pressed="${s.i===selS}" style="--w:${w}px;--c:${s.l==="zona"?"#ffbf2e":d.c};left:${x}px;top:${y}px" aria-label="${s.n}${s.c?", "+s.c:""}"><span class="f"><span class="av">${ini(s.n)}</span><b>${s.n}</b>${s.c?`<small>${s.c}</small>`:`<small>${LV1[s.l]}</small>`}<span class="ic">${Object.keys(NET).filter(k=>s[k]).map(k=>NET[k][1]).join("")}</span></span></button>`}).join("");
+};
+const showDet=i=>{
+  selS=i;const s=S[i],d=byId(s.d);
+  sdet.hidden=false;
+  sdet.innerHTML=`<h3>${s.n}${s.c?` <small style="font:600 17px Figtree,sans-serif;color:var(--soft)">· ${s.c}</small>`:""}</h3><div class="seg">${Object.keys(NET).filter(k=>s[k]).map(k=>`<button type="button" disabled title="Perfil de ejemplo">${NET[k][1]}${NET[k][0]}</button>`).join("")}</div>${s.l!=="zona"?`<a class="btn ghost" href="#${d.id}">Diócesis de ${d.n}</a>`:""}<p class="note" style="flex-basis:100%;margin:0">Perfil de ejemplo: el botón abrirá su cuenta cuando ${s.l==="parroquia"?"la parroquia":"la diócesis"} registre el enlace.</p>`;
+  drawComb();
+};
+$("#snet").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fN=b.dataset.n;$("#snet").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawComb()});
+$("#slvl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fL=b.dataset.l;$("#slvl").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawComb()});
+$("#sdio").addEventListener("change",e=>{fD=e.target.value;drawComb()});
+comb.addEventListener("click",e=>{const b=e.target.closest(".hxt");if(b)showDet(+b.dataset.i)});
+let lastW=0;const roC=new ResizeObserver(()=>{const w=comb.clientWidth;if(w!==lastW){lastW=w;requestAnimationFrame(drawComb)}});roC.observe(comb);
+
 }
 </script>
 </body>
