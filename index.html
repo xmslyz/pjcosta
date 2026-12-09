@@ -245,6 +245,8 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 .reads li{padding:6px 14px;border-radius:999px;border:2px solid var(--edge);font-weight:700;font-size:15px;background:var(--bg)}
 .reto{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:18px;background:var(--mango);color:#14110f;font-weight:700;border:2px solid var(--edge)}
 .reto b{flex:none;font:400 18px Shrikhand,serif}
+.retos{display:grid;gap:10px}
+.rby{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:4px}
 .week{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:8px;margin-top:26px}
 .week .nav{font:800 24px Figtree,sans-serif;border-width:0;background:none;color:var(--ink);min-height:44px}
 .week button{min-height:64px;border:2px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;font:700 13px Figtree,sans-serif;display:grid;place-items:center;gap:2px;padding:6px 2px}
@@ -325,7 +327,7 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
       <div class="mtxt" id="mtxt"></div>
     </div>
     <div class="week" id="mweek" aria-label="Esta semana"></div>
-    <p class="note" style="margin-top:14px">Calendario litúrgico de la Diócesis de Daule (motor LitCal), de noviembre de 2026 a 2030. Las fiestas propias de Daule van marcadas. Los retos son sugerencias de la Pastoral Juvenil.</p>
+    <p class="note" style="margin-top:14px">Calendario litúrgico de la Diócesis de Daule (motor LitCal), de noviembre de 2026 a 2030. Las fiestas propias de Daule van marcadas. Los retos los proponen los equipos de cada nivel y llevan su firma.</p>
   </div>
 </section>
 
@@ -491,6 +493,7 @@ const pickD=id=>{
   const m=mapSVG(d.id,false,true);map.setAttribute("viewBox",m.vb);map.innerHTML=m.html;
   pn.innerHTML=`<span class="kind" style="background:${d.c};color:#14110f">${d.k}</span><h3>${d.n}</h3><p>${d.t}</p><div class="facts"><div><small>Territorio</small><b>${d.p}</b></div><div><small>Extensión aprox.</small><b>${MAP.area[d.id].toLocaleString("es-EC")} km²</b></div><div><small>Sede</small><b>${d.id==="galapagos"?"Puerto Baquerizo Moreno":d.id==="san-jacinto"?"Yaguachi":d.n}</b></div></div><a class="btn" href="#${d.id}">Entrar a la página de ${d.n}</a>`;
   try{localStorage.setItem("pjc-dioc",d.id)}catch(e){}
+  if(window.__dm)window.__dm();
 };
 map.addEventListener("click",e=>{const p=e.target.closest("[data-id]");if(p)pickD(p.dataset.id)});
 map.addEventListener("keydown",e=>{const p=e.target.closest("[data-id]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickD(p.dataset.id);map.querySelector(`[data-id="${p.dataset.id}"]`)?.focus()}});
@@ -646,6 +649,27 @@ const loadYear=y=>loaded[y]||(loaded[y]=new Promise(res=>{if(window.CALENDARIO&&
 const dato=d=>(window.CALENDARIO||{})[String(d.getFullYear())]?.[ymd(d)];
 let mSel=new Date();mSel.setHours(0,0,0,0);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* retos por nivel: vendrán del panel (A2 general, zona, B diócesis, parroquia); ahora de ejemplo */
+const NIV={general:"Reto general",zona:"Reto de la Zona Costa",diocesis:"Reto de la Diócesis",parroquia:"Reto de tu parroquia"};
+const RETOS=[
+{n:"zona",x:"Este fin de semana, sube una foto de tu grupo con #PJCosta y etiqueta a otra parroquia.",a:"Coordinación zonal de Pastoral Juvenil"},
+{n:"diocesis",d:"daule",x:"Visita el santuario de Santa Narcisa en Nobol con tu grupo antes de fin de año.",a:"Equipo diocesano de PJ de Daule"},
+{n:"diocesis",d:"guayaquil",x:"Únete a la misión urbana del sábado en tu vicaría.",a:"Equipo arquidiocesano de PJ de Guayaquil"},
+{n:"diocesis",d:"esmeraldas",x:"Aprende una canción de marimba para la misa juvenil.",a:"Equipo de PJ del Vicariato de Esmeraldas"},
+{n:"diocesis",d:"santa-elena",x:"Limpieza de playa el domingo temprano: lleva una funda y un amigo.",a:"Equipo diocesano de PJ de Santa Elena"},
+{n:"diocesis",d:"babahoyo",x:"Reza cada día de esta semana por la JNJ Babahoyo y por quienes la preparan.",a:"Equipo diocesano de PJ de Babahoyo"},
+{n:"diocesis",d:"galapagos",x:"Recoge diez plásticos en tu playa y súbelo a las redes del grupo.",a:"Equipo de PJ del Vicariato de Galápagos"},
+{n:"parroquia",d:"santa-elena",x:"Trae a un amigo nuevo al grupo del viernes.",a:"Grupo juvenil Santa Teresita, Salinas",up:1}];
+const retoCard=(lvl,x,a,up,c)=>`<div class="reto"${c?` style="background:${c}"`:""}><b>Reto</b><span>${x}<small class="rby">${NIV[lvl]}${up?" · aprobado para toda la zona":""} · propone: ${a}</small></span></div>`;
+const retosHTML=(e,doy,R)=>{
+  let dio="guayaquil";try{dio=localStorage.getItem("pjc-dioc")||dio}catch(_){}
+  const d=byId(dio)||byId("guayaquil");
+  const zona=RETOS.filter(r=>r.n==="zona"||r.up),dl=RETOS.filter(r=>r.n==="diocesis"&&r.d===d.id);
+  let o=retoCard("general",R[doy%R.length],"Pastoral Juvenil");
+  if(zona.length){const r=zona[doy%zona.length];o+=retoCard(r.up?"parroquia":"zona",r.x,r.a,r.up,"#ffd98a")}
+  if(dl.length){const r=dl[doy%dl.length];o+=retoCard("diocesis",r.x,r.a,0,d.c).replace("Reto de la Diócesis",`Reto de la Diócesis de ${d.n}`)}
+  return `<div class="retos">${o}</div><p class="note" style="margin-top:8px">Retos de ejemplo. Tu diócesis: <a href="#${d.id}">${d.n}</a> (cámbiala en el mapa).</p>`;
+};
 const drawMana=async()=>{
   const ws=addD(mSel,-((mSel.getDay()+6)%7));
   await Promise.all([...new Set([mSel.getFullYear(),ws.getFullYear(),addD(ws,6).getFullYear()])].map(loadYear));
@@ -655,11 +679,12 @@ const drawMana=async()=>{
     const c=LCOL[e.c]||LCOL.green;pg.style.setProperty("--lc",c[0]);pg.style.setProperty("--lt",c[1]);
     pg.innerHTML=`<div class="top">${DIA[mSel.getDay()]}</div><div class="day">${mSel.getDate()}</div><div class="mon">${MES[mSel.getMonth()]} ${mSel.getFullYear()}</div><span class="lit">${TIEMPO[e.s]||""}${e.w?` · semana ${e.w}`:""}${e.p?` · salterio ${["","I","II","III","IV"][e.p]||e.p}`:""}</span>`;
     const R=RETO[e.s]||RETO.ordinary,doy=Math.round((mSel-new Date(mSel.getFullYear(),0,1))/864e5);
-    $("#mtxt").innerHTML=`<blockquote>${esc(e.n)}</blockquote><cite>${e.sub?esc(e.sub)+(e.src==="ec-dau"?" de Daule":"")+" · ":""}${e.src==="ec-dau"&&!e.sub?"Propio de la Diócesis de Daule · ":""}${GRADO[e.t]||""}</cite><ul class="reads"><li style="background:${c[0]};color:${c[1]}">Color ${c[2].toLowerCase()}</li><li>${TIEMPO[e.s]||""}</li>${(e.op||[]).map(o=>`<li>También: ${esc(o)}</li>`).join("")}</ul><div class="reto"><b>Reto</b><span>${R[doy%R.length]}</span></div>`;
+    $("#mtxt").innerHTML=`<blockquote>${esc(e.n)}</blockquote><cite>${e.sub?esc(e.sub)+(e.src==="ec-dau"?" de Daule":"")+" · ":""}${e.src==="ec-dau"&&!e.sub?"Propio de la Diócesis de Daule · ":""}${GRADO[e.t]||""}</cite><ul class="reads"><li style="background:${c[0]};color:${c[1]}">Color ${c[2].toLowerCase()}</li><li>${TIEMPO[e.s]||""}</li>${(e.op||[]).map(o=>`<li>También: ${esc(o)}</li>`).join("")}</ul>${retosHTML(e,doy,R)}`;
   }
   $("#mweek").innerHTML=`<button type="button" class="nav" data-m="-7" aria-label="Semana anterior">‹</button>`+Array.from({length:7},(_,i)=>{const d=addD(ws,i),x=dato(d),k=ymd(d);return `<button type="button" data-k="${k}" style="--lc:${x?(LCOL[x.c]||LCOL.green)[0]:"transparent"}" aria-pressed="${k===ymd(mSel)}" aria-label="${d.getDate()} de ${MES[d.getMonth()]}">${DIA[d.getDay()].slice(0,3)}<b>${d.getDate()}</b><i></i></button>`}).join("")+`<button type="button" class="nav" data-m="7" aria-label="Semana siguiente">›</button>`;
 };
 $("#mweek").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m)mSel=addD(mSel,+b.dataset.m);else{const [y,m,d]=b.dataset.k.split("-").map(Number);mSel=new Date(y,m-1,d)}drawMana()});
+window.__dm=drawMana;
 $("#mhoy").addEventListener("click",()=>{mSel=new Date();mSel.setHours(0,0,0,0);drawMana()});
 drawMana();
 
