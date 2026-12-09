@@ -113,6 +113,12 @@ textarea{min-height:140px;resize:vertical}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:8px 16px;border:2px dashed var(--edge);border-radius:12px;font-weight:800;cursor:pointer;position:relative}
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px}
 .filebtn:focus-within{outline:3px solid var(--sea);outline-offset:2px}
+.msg.oculto{border-style:dashed;opacity:.7}
+.mbar{display:flex;gap:12px;align-items:center;margin-top:4px}
+.down{background:none;border:1.5px solid var(--edge);border-radius:99px;padding:2px 10px;font:inherit;font-size:14px;cursor:pointer;min-height:32px;color:var(--ink)}
+.down[aria-pressed="true"]{background:color-mix(in srgb,var(--coral) 20%,var(--card))}
+.hilo.chat .msg{max-width:92%}
+.envio{position:sticky;bottom:0;background:var(--bg);padding:8px 0}
 .insig{display:inline-block;background:var(--edge);color:var(--bg);border-radius:6px;padding:0 5px;font-size:11px;font-weight:800;letter-spacing:.02em;vertical-align:1px}
 .acepta{color:var(--ink)!important;margin:8px 0 0}
 .linkbtn{background:none;border:0;padding:6px 0;font:inherit;font-weight:700;text-decoration:underline;color:var(--ink);cursor:pointer;min-height:32px}
@@ -217,10 +223,14 @@ function seed(){return{
   {id:'f1',nombre:'Luis',contacto:'0991112233',parroquia:'p5',texto:'Hola, me acabo de mudar a El Empalme. ¿A qué hora se reúne el grupo de jóvenes?',fecha:addDays(-1),hecho:false},
   {id:'f2',nombre:'Daniela',contacto:'dani@ejemplo.org',parroquia:'',texto:'¿Cómo puede mi parroquia participar en la Pascua Juvenil?',fecha:addDays(-4),hecho:true}],
  chat:[
-  {id:'h1',par:'p3',firma:'Mateo R. – San Pedro – Daule',texto:'Pásame tu whatsapp y hablamos mejor por privado',fecha:addDays(0),estado:'rev',motivo:'Palabra a revisar: whatsapp',rep:0},
-  {id:'h2',par:'p5',firma:'Kevin Alvarado – San José – Daule',texto:'Los de Balzar siempre llegan tarde, son unos vagos',fecha:addDays(-1),estado:'rep',motivo:'Reportado por 3 personas',rep:3},
-  {id:'h3',par:'p3',firma:'Dani M. – San Pedro – Daule',texto:'¿Alguien sabe a qué hora es el ensayo del coro?',fecha:addDays(0),estado:'ok',motivo:'',rep:1}],
- salas:[{id:'gen',nombre:'Moderadores de la Costa',abierta:true},{id:'dio',nombre:'Equipo de la Diócesis de Daule',abierta:true},{id:'z1',nombre:'Equipo de la Zona Norte',abierta:true}],
+  {id:'h4',par:'p1',firma:'Sofía Rivas – San Francisco de Asís – Daule',texto:'¡Buenos días! ¿Quién va a la Pascua Juvenil? 🙌',hora:'08:12',estado:'ok',rep:0},
+  {id:'h5',par:'px',firma:'Josué Cedeño – Catedral – Portoviejo',texto:'¡Saludos desde Manabí! 🌊 Nosotros vamos con dos buses.',hora:'08:20',estado:'ok',rep:0},
+  {id:'h1',hora:'08:31',par:'p3',firma:'Mateo R. – San Pedro – Daule',texto:'Pásame tu whatsapp y hablamos mejor por privado',fecha:addDays(0),estado:'rev',motivo:'Palabra a revisar: whatsapp',rep:0},
+  {id:'h2',hora:'08:40',par:'p5',firma:'Kevin Alvarado – San José – Daule',texto:'Los de Balzar siempre llegan tarde, son unos vagos',fecha:addDays(-1),estado:'rep',motivo:'Reportado por 3 personas',rep:3},
+  {id:'h3',hora:'09:02',par:'p3',firma:'Dani M. – San Pedro – Daule',texto:'¿Alguien sabe a qué hora es el ensayo del coro?',fecha:addDays(0),estado:'ok',motivo:'',rep:1},
+  {id:'h6',hora:'09:05',par:'p3',firma:'Andrés Villacís – Parroquia San Pedro',ins:'MP',texto:'El sábado a las 16:00 en el templo, ¡los esperamos!',estado:'ok',rep:0},
+  {id:'h7',hora:'09:09',par:'p2',firma:'Valeria Mora – Santa Lucía – Daule',texto:'Yo voy con todo el grupo de Santa Lucía 🙋‍♀️',estado:'ok',rep:0}],
+ salas:[{id:'gen',nombre:'Moderadores de la Costa',abierta:true,msgs:[{firma:'Administración – Zona Costa',ins:'A',texto:'Bienvenidos. Aquí coordinamos lo que vale para las nueve diócesis.',hora:'07:50'}]},{id:'dio',nombre:'Equipo de la Diócesis de Daule',abierta:true},{id:'z1',nombre:'Equipo de la Zona Norte',abierta:true}],
  palabras:[
   {id:'w1',palabra:'idiota',accion:'bloquear',activa:true,costa:true},{id:'w2',palabra:'estúpido',accion:'bloquear',activa:true,costa:true},{id:'w3',palabra:'imbécil',accion:'bloquear',activa:true,costa:true},
   {id:'w4',palabra:'whatsapp',accion:'revisar',activa:true},{id:'w5',palabra:'por privado',accion:'revisar',activa:true},{id:'w6',palabra:'mi número',accion:'revisar',activa:true},{id:'w7',palabra:'vago',accion:'revisar',activa:false}],
@@ -255,7 +265,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.dio)S=seed();
 if(!S.retos)S.retos=seed().retos;
 if(!S.conv)S.conv=seed().conv;
-if(!S.chat||S.chat[0].sala){const z=seed();S.chat=z.chat;S.salas=z.salas;S.palabras=z.palabras}
+if(!S.chat||!S.chat.some(h=>h.id==='h7')){const z=seed();S.chat=z.chat;S.salas=z.salas;S.palabras=z.palabras}
 if(S.retos[0]&&S.retos[0].acc===undefined)S.retos=seed().retos;
 if(!S.materiales.some(m=>m.coms))S.materiales=seed().materiales;
 if(!S.materiales||!S.materiales.some(m=>m.id==='x6'))S.materiales=seed().materiales;
@@ -540,14 +550,23 @@ R.mensajes=()=>{
 
 // --- ¡Spontana!: moderación del chat (sin mensajes privados) ---
 // salas solo para moderadores: la de la Costa y las de los equipos de mi territorio y superiores
+const segSp=f=>{const np=chatPend().length+comPend().length;return '<div class="seg">'+[['rev','Por revisar'+(np?' ('+np+')':'')],['pal','Palabras'],['sal','Salas del equipo']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'};
 const misSalas=()=>(S.salas||[]).filter(x=>x.id==='gen'||x.id==='dio'||(S.as==='B1'?true:S.as==='B2'?x.id===ME.B2.zona||misPar().some(p=>p.id===x.id):x.id===ME.B3.par||x.id===par(ME.B3.par).zona));
 // el chat de los jóvenes es uno: cada moderador revisa lo de las personas de su territorio
 const chatPend=()=>(S.chat||[]).filter(h=>(h.estado==='rev'||h.estado==='rep')&&misPar().some(p=>p.id===h.par));
 const comPend=()=>S.materiales.filter(m=>miNivel(m.nivel)).flatMap(m=>(m.coms||[]).filter(c=>c.oculto&&!c.visto).map(c=>({m,c})));
+// vista del chat (el mismo que verán los jóvenes en la página; aquí con herramientas de moderador)
+const burbuja=(h,mod)=>{const oc=!!h.estado&&h.estado!=='ok';const mio=h.firma.startsWith(ME[S.as].nombre);
+ return '<div class="msg'+(mio?' yo':'')+(oc?' oculto':'')+'"><small><b>'+esc(h.firma)+'</b> '+insig(h.ins)+' · '+esc(h.hora||'')+'</small><p>'+esc(h.texto)+'</p>'+
+ (oc?'<small>Oculto para los jóvenes · '+esc(h.motivo||'')+'</small>':'')+
+ '<div class="mbar">'+(h.id?'<button class="down" data-hdown="'+h.id+'" aria-pressed="'+!!h.yo+'" aria-label="No me gusta ('+(h.rep||0)+')">👎 '+(h.rep||0)+'</button>':'')+(mod&&h.id?'<button class="linkbtn" data-'+(oc?'hok':'hocu')+'="'+h.id+'">'+(oc?'Mostrar':'Ocultar')+'</button>':'')+'</div></div>'};
+const enviarBox=(id,txt)=>'<div class="form envio"><label for="'+id+'">'+txt+'<textarea id="'+id+'" maxlength="1000" style="min-height:70px"></textarea><small id="'+id+'-n">0 / 1000</small></label><div class="acts"><button class="btn main" data-henviar="'+id+'">Enviar</button></div></div>';
 R.spontana=()=>{
- const f=V.f||'rev';const np=chatPend().length+comPend().length;
- const seg='<div class="seg">'+[['rev','Por revisar'+(np?' ('+np+')':'')],['pal','Palabras'],['sal','Salas del equipo']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
- const head=back()+'<h1>¡Spontana!</h1><p class="lead">Un solo chat para todos los jóvenes de la Costa, más los comentarios bajo los materiales. Nunca mensajes privados. Todos escriben con su nombre de cuenta.</p>'+seg;
+ if(V.sala){const x=S.salas.find(y=>y.id===V.sala);x.msgs=x.msgs||[];
+  return back('spontana','Volver a ¡Spontana!')+'<h1>'+esc(x.nombre)+'</h1><p class="lead">Solo moderadores. Los jóvenes no ven esta sala.</p><div class="hilo">'+(x.msgs.length?x.msgs.map(h=>burbuja(h,false)).join(''):'<div class="empty">Aún no hay mensajes. Escribe el primero.</div>')+'</div>'+(x.abierta?enviarBox('h-sala','Escribir en la sala'):'<div class="empty">La sala está cerrada.</div>')}
+ const f=V.f||'rev';
+ const seg=segSp(f);
+ const head=back()+'<h1>¡Spontana!</h1><p class="lead">Un solo chat para todos los jóvenes de la Costa, más los comentarios bajo los materiales. Nunca mensajes privados. Todos escriben con su nombre de cuenta.</p><div class="acts" style="margin:0 0 14px"><a class="btn main big" href="./#spontana">Ver el chat en la página</a></div>'+seg;
  if(f==='pal'){const edit=S.as==='B1';const pal=S.palabras||[];
   const fila=w=>'<button class="opt palabra" '+(w.costa||!edit?'disabled ':'')+'data-wtog="'+w.id+'" aria-pressed="'+w.activa+'"><span class="dot" style="border-radius:6px"></span><span>'+esc(w.palabra)+'<small>'+(w.accion==='bloquear'?'No se envía':'Se oculta hasta que lo revises')+'</small></span></button>';
   return head+'<p class="lead">'+(edit?'Marca las palabras que el chat debe vigilar y añade las que faltan. El cambio vale al momento en toda la diócesis.':'Las palabras de la diócesis las decide el moderador diocesano. Si falta alguna, escríbele desde Mensajes.')+'</p>'+
@@ -556,7 +575,7 @@ R.spontana=()=>{
  if(f==='sal'){const l=misSalas();const nombreMio=S.as==='B1'?'la diócesis':S.as==='B2'?zona(ME.B2.zona).nombre:par(ME.B3.par).nombre;
   return head+'<p class="lead">Salas solo para moderadores, para coordinarse. Los jóvenes no las ven. Una sala cerrada se puede leer, pero no se escribe.</p>'+
   (!l.some(x=>x.id===miAmbito())?'<div class="acts" style="margin:0 0 14px"><button class="btn main big" data-snueva>＋ Abrir la sala del equipo de '+esc(nombreMio)+'</button></div>':'')+
-  (l.length?'<div class="list">'+l.map(x=>'<div class="item noicon"><div><h3>'+esc(x.nombre)+'</h3><div class="chips">'+(x.abierta?'<span class="chip pub">Abierta</span>':'<span class="chip ocu">Cerrada</span>')+'</div>'+((S.as==='B1'?x.id!=='gen':x.id===miAmbito()||misPar().some(p=>p.id===x.id))?'<div class="acts"><button class="btn" data-stog="'+x.id+'">'+(x.abierta?'Cerrar sala':'Abrir sala')+'</button></div>':'')+'</div></div>').join('')+'</div>':'<div class="empty">Tu lugar aún no tiene sala.</div>')}
+  (l.length?'<div class="list">'+l.map(x=>'<div class="item noicon"><div><h3><button class="linkbtn" style="font-size:inherit;text-align:left" data-sver="'+x.id+'">'+esc(x.nombre)+'</button></h3><p>'+((x.msgs||[]).length)+' mensajes</p><div class="chips">'+(x.abierta?'<span class="chip pub">Abierta</span>':'<span class="chip ocu">Cerrada</span>')+'</div>'+((S.as==='B1'?x.id!=='gen':x.id===miAmbito()||misPar().some(p=>p.id===x.id))?'<div class="acts"><button class="btn" data-stog="'+x.id+'">'+(x.abierta?'Cerrar sala':'Abrir sala')+'</button></div>':'')+'</div></div>').join('')+'</div>':'<div class="empty">Tu lugar aún no tiene sala.</div>')}
  const l=chatPend(),k=comPend();
  return head+'<p class="lead">Mensajes ocultos por una palabra o porque tres personas los reportaron. Nada se borra: decide si se ve o sigue oculto.</p>'+
  (l.length+k.length?'<div class="list">'+l.map(h=>'<div class="item noicon"><div><h3 style="font-size:17px">«'+esc(h.texto)+'»</h3><p>'+esc(h.firma)+' · En ¡Spontana!</p><div class="chips"><span class="chip bor">'+esc(h.motivo)+'</span></div><div class="acts"><button class="btn main" data-hok="'+h.id+'">Mostrar en el chat</button><button class="btn warn" data-hocu="'+h.id+'">Mantener oculto</button></div></div></div>').join('')+
@@ -667,6 +686,15 @@ document.addEventListener('click',ev=>{
  if(d.mdel){const m=S.equipo.find(x=>x.id===d.mdel);ask('¿Quitar el rango a '+m.nombre+'? Ya no podrá publicar. Lo que publicó se queda.','Quitar rango',()=>{S.equipo=S.equipo.filter(x=>x!==m);log('quitaste el rango a '+m.nombre);save();render();toast('Rango quitado.')});return}
  if(d.jver){const j=S.jovenes.find(x=>x.id===d.jver);ask('¿Viste la cédula de '+j.nombre+' en persona'+(j.edad<15?' y la autorización firmada por su representante':'')+'?','Sí, verificar',()=>{j.verif=true;log('verificaste a '+j.nombre);save();render();toast(j.nombre+' ya está verificado.')});return}
  if('equita' in d){const keep={t:val('ev-t'),f:val('ev-f'),h:val('ev-h'),l:val('ev-l'),d:val('ev-d'),u:val('ev-u')};V.afiche=null;render();['t','f','h','l','d','u'].forEach(k=>{const el=document.getElementById('ev-'+k);if(el)el.value=keep[k]});document.getElementById('ev-u')?.dispatchEvent(new Event('input',{bubbles:true}));return}
+ if(d.sver){V={s:'spontana',sala:d.sver};render();window.scrollTo(0,0);return}
+ if(d.hdown){const h=S.chat.find(x=>x.id===d.hdown);h.yo=!h.yo;h.rep=(h.rep||0)+(h.yo?1:-1);if(h.rep>=3&&h.estado==='ok'){h.estado='rep';h.motivo='Reportado por 3 personas';toast('Con 3 👎 se oculta y pasa a «Por revisar».')}save();render();return}
+ if(d.henviar){const t=val(d.henviar);if(!t){toast('Escribe el mensaje.');return}
+  if(/(\d[\s.-]?){7,}/.test(t)){toast('Por seguridad no se comparten números de teléfono aquí.');return}
+  const yo=ME[S.as].nombre,racha=(()=>{let n=0;const l=d.henviar==='h-chat'?S.chat:S.salas.find(x=>x.id===V.sala).msgs;for(let i=l.length-1;i>=0&&l[i].firma.startsWith(yo);i--)n++;return n})();
+  if(racha>=5){toast('Espera un momento: ya enviaste 5 mensajes seguidos. Cuando alguien responda podrás seguir.');return}
+  const now=new Date(),m={firma:yo+' – '+ME[S.as].scope,ins:INSIG[S.as],texto:t,hora:pad(now.getHours())+':'+pad(now.getMinutes())};
+  if(d.henviar==='h-chat')S.chat.push(Object.assign({id:uid(),par:'yo',estado:'ok',rep:0},m));else S.salas.find(x=>x.id===V.sala).msgs.push(m);
+  save();render();window.scrollTo(0,document.body.scrollHeight);return}
  if(d.wtog){const w=S.palabras.find(x=>x.id===d.wtog);w.activa=!w.activa;log((w.activa?'activaste':'desactivaste')+' la palabra «'+w.palabra+'»');save();render();return}
  if(d.wacc){V.wacc=d.wacc;const k=val('w-n');render();document.getElementById('w-n').value=k;return}
  if('wadd' in d){const n=val('w-n').toLowerCase();if(n.length<2){toast('Escribe la palabra.');return}if(S.palabras.some(w=>w.palabra===n)){toast('Esa palabra ya está en la lista.');return}S.palabras.unshift({id:uid(),palabra:n,accion:V.wacc||'bloquear',activa:true});log('añadiste la palabra «'+n+'»');save();render();toast('Añadida. El chat ya la vigila.');return}
@@ -690,7 +718,8 @@ document.addEventListener('click',ev=>{
  if(b.id==='s-send'){let t=val('s-t');if(V.nuevo==='nueva_parroquia'){const n=val('s-n');if(!n){toast('Escribe el nombre de la parroquia.');return}t='Añadir la parroquia '+n+(val('s-c')?' ('+val('s-c')+')':'')+'.'+(t?' '+t:'')}else if(t.length<3){toast('Cuéntanos qué necesitas.');return}S.solicitudes.unshift({id:uid(),tipo:V.nuevo,texto:t,estado:'pendiente',respuesta:'',fecha:ymd(new Date())});save();V={s:'solicitudes'};render();toast('Enviado. Verás la respuesta aquí.');return}
 });
 const verAuto=a=>{V.auto=a;const p=document.getElementById('x-auto');if(p)p.innerHTML=a?'Lo reconocimos como <span class="chip tipo">'+AUTO[a][0]+'</span>':''};
-document.addEventListener('input',ev=>{if(ev.target.id==='ev-u'){const r=redDe(ev.target.value.trim());document.getElementById('ev-red').innerHTML=r?'Lo reconocimos como <span class="chip tipo">'+REDES[r]+'</span>':''}
+document.addEventListener('input',ev=>{if(ev.target.id==='h-chat'||ev.target.id==='h-sala'){document.getElementById(ev.target.id+'-n').textContent=ev.target.value.length+' / 1000'}
+if(ev.target.id==='ev-u'){const r=redDe(ev.target.value.trim());document.getElementById('ev-red').innerHTML=r?'Lo reconocimos como <span class="chip tipo">'+REDES[r]+'</span>':''}
  if(ev.target.id==='x-u'){const u=ev.target.value.trim();verAuto(/^https:\/\/./.test(u)?detectar(u,''):'')}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='x-tag'){ev.preventDefault();document.querySelector('[data-xtagadd]')?.click()}});
 document.addEventListener('change',ev=>{
