@@ -1224,12 +1224,12 @@ const drawLogin=()=>{const f=$("#loginf"),b=(n,x)=>x?`<span class="bd">${n}</spa
 lb.addEventListener("click",()=>{drawLogin();const l=$("#login");try{l.showModal()}catch(e){l.setAttribute("open","")}});
 document.body.insertAdjacentHTML("beforeend",'<dialog class="skin afdlg" id="afdlg" aria-label="Afiche"><form method="dialog"><img id="afimg" alt=""><button class="btn ghost" value="ok">Cerrar</button></form></dialog>');
 document.addEventListener("click",e=>{const b=e.target.closest("[data-afi]");if(!b)return;const f=AFI[+b.dataset.afi];$("#afimg").src=f.url;$("#afimg").alt="Afiche: "+(f.nombre||"");const d=$("#afdlg");try{d.showModal()}catch(_){d.setAttribute("open","")}});
-/* ¡Spontana!: chat común de la Costa (demo). En la base: pj.chat sin sala_id = sala común; 👎 = pj.reportes; palabras = pj.palabras */
+/* ¡Spontana!: chat común de la Costa (demo). En la base: pj.chat sin sala_id = sala común; 👎 = pj.reportes (el número solo lo ven los moderadores); palabras = pj.palabras */
 {
 const SPK="pjc-spontana";
 let SP=null;try{SP=JSON.parse(localStorage.getItem(SPK))}catch(e){}
 const hoy=new Date(),hm=m=>{const d=new Date(hoy-m*6e4);return d.toTimeString().slice(0,5)};
-if(!SP)SP={mine:[],dn:{},n:{s1:0,s2:1,s3:2,s4:0,s5:0,s6:0}};SP.up=SP.up||{};SP.u0={s1:7,s2:4,s3:0,s4:12,s5:2,s6:5};
+if(!SP)SP={mine:[],dn:{},n:{s1:0,s2:1,s3:2,s4:0,s5:0,s6:0}};
 const SEED=[
 {id:"s1",f:"Valeria M.",d:"Santa Teresita – Santa Elena",t:"¡Buenos días, Costa! ¿Quién se apunta a la limpieza de playa del domingo? 🌊",m:95},
 {id:"s2",f:"Josué Cedeño",d:"Cristo Rey – Portoviejo",t:"Nosotros vamos desde Manta con 12 chicos del grupo 🙌",m:80},
@@ -1249,8 +1249,8 @@ const draw=()=>{const box=$("#sp");
   if(as==="D"){box.innerHTML=`<div class="sphd"><span class="dot"></span>¡Spontana! · Costa<small>${SEED.length+SP.mine.length} mensajes hoy</small>${s2()}</div><div class="spgate"><b style="font-size:20px">Entra a la conversación</b><p>¡Spontana! es solo para jóvenes con cuenta verificada por su parroquia. Así cuidamos que sea un lugar seguro para todos, sobre todo para los más chicos.</p><a class="btn" href="#unete">Quiero registrarme</a></div>`;return}
   const me=ME[as],all=SEED.concat(SP.mine);
   const col=d=>{const n=(d.split("–").pop()||"").trim().toLowerCase();const x=ORD.map(byId).find(o=>n.includes(o.n.toLowerCase()));return x?x.c:"var(--line)"};
-  const li=x=>{const mine=x.f===me.f,dn=(SP.n[x.id]||0)+(SP.dn[x.id]?1:0),up=(SP.u0[x.id]||0)+(SP.up[x.id]?1:0),hid=dn>=3;
-    const rx=mine?"":`<span class="rx"><button type="button" data-up="${x.id}" aria-pressed="${!!SP.up[x.id]}" title="Me gusta">👍${up?" "+up:""}</button><button type="button" data-dn="${x.id}" aria-pressed="${!!SP.dn[x.id]}" title="No me parece bien: 3 👎 lo ocultan y avisan a un moderador">👎${dn?" "+dn:""}</button></span>`;
+  const li=x=>{const mine=x.f===me.f,dn=(SP.n[x.id]||0)+(SP.dn[x.id]?1:0),hid=dn>=3;
+    const rx=mine?"":`<span class="rx"><button type="button" data-dn="${x.id}" aria-pressed="${!!SP.dn[x.id]}" title="Reportar: 3 👎 lo ocultan y avisan a un moderador" aria-label="Reportar mensaje">👎${dn&&as==="B1"?" "+dn:""}</button></span>`;
     const mh=`<div class="mh"><b>${E(x.f)}</b>${x.b?badge(x.b):""}<span class="pl">${E(x.d)}</span><span class="tm">· hoy ${x.h||hm(x.m)}</span>${rx}</div>`;
     if(hid&&!mine)return `<li class="hid" style="--dc:${col(x.d)}">${mh}<div class="tx">Mensaje oculto: tres personas lo marcaron. Lo revisa un moderador.${as==="B1"?` <a href="#" data-spmod>Revisar</a>`:""}</div></li>`;
     return `<li class="${mine?"me":""}${x.rev?" rev":""}" style="--dc:${col(x.d)}">${mh}<div class="tx">${E(x.t)}</div>${x.rev?`<div class="note2">Solo tú lo ves: lo revisa un moderador antes de publicarlo.</div>`:""}</li>`};
@@ -1264,8 +1264,7 @@ $("#sp").addEventListener("submit",ev=>{ev.preventDefault();const t=$("#spin").v
   if(b)return bad("Ese mensaje tiene palabras que no van en ¡Spontana!. Prueba a decirlo de otra forma.");
   const r=W.find(w=>w.accion==="revisar"&&low.includes(w.palabra.toLowerCase()));
   SP.mine.push({id:"u"+Date.now(),f:me.f,d:me.d,b:me.b,t,h:new Date().toTimeString().slice(0,5),rev:!!r});save();draw();$("#spin").focus()});
-$("#sp").addEventListener("click",ev=>{const u=ev.target.closest("[data-up]");if(u){const k=u.dataset.up;if(SP.up[k])delete SP.up[k];else SP.up[k]=1;save();const y=$("#spl").scrollTop;draw();$("#spl").scrollTop=y;return}
-  const b=ev.target.closest("[data-dn]");if(b){const k=b.dataset.dn;if(SP.dn[k])delete SP.dn[k];else SP.dn[k]=1;save();const y=$("#spl").scrollTop;draw();$("#spl").scrollTop=y;return}
+$("#sp").addEventListener("click",ev=>{  const b=ev.target.closest("[data-dn]");if(b){const k=b.dataset.dn;if(SP.dn[k])delete SP.dn[k];else SP.dn[k]=1;save();const y=$("#spl").scrollTop;draw();$("#spl").scrollTop=y;return}
   if(ev.target.closest("[data-spmod]")){ev.preventDefault();$("#loginbtn").click();const a=document.querySelector('#login a[href="admin.html#spontana"]');if(a)a.click()}});
 $("#sp").addEventListener("pointerdown",ev=>{if(ev.target.closest("#spf .btn"))ev.preventDefault()});
 $("#sp").addEventListener("change",ev=>{if(ev.target.classList.contains("spas2")){sel.value=ev.target.value;sel.dispatchEvent(new Event("change"))}});
