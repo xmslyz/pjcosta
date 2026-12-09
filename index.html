@@ -478,6 +478,33 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .ftags:focus-within{outline:3px solid var(--coral);outline-offset:2px}
 #ffchips{display:contents}
 .fdet{margin:0;font-size:14px;color:var(--soft);font-weight:600}
+.fdgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:8px}
+.fdt{font-size:clamp(34px,5vw,58px);margin:10px 0 12px}
+.fdd{font-size:18px;max-width:38em;color:var(--soft)}
+.fview{margin:18px 0;border-radius:18px;overflow:hidden;border:2px solid var(--edge)}
+.fview iframe{display:block;width:100%;border:0}
+.fview.vid iframe{aspect-ratio:16/9;height:auto}
+.fview.ph{background:color-mix(in srgb,var(--fc) 45%,var(--bg));color:#14110f;display:flex;gap:16px;align-items:center;padding:18px 20px}
+.fview.ph small{display:block;font-weight:600;opacity:.75}
+.fview.vid.ph{aspect-ratio:16/9;flex-direction:column;justify-content:center;text-align:center}
+.fview .pl{width:64px;height:64px;border-radius:50%;background:#14110f;color:#fff;display:grid;place-items:center;flex:none}
+.fview .pl svg{width:28px;height:28px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.fview.lnk .pl svg{fill:none;stroke-width:2}
+.fview .bars{margin-left:auto;width:90px;height:36px;background:repeating-linear-gradient(90deg,#14110f 0 4px,transparent 4px 9px);-webkit-mask:linear-gradient(0deg,#000 30%,transparent 30%,transparent 45%,#000 45%) ;opacity:.5;flex:none}
+.fview .sheet{width:72px;height:92px;background:#fff;border:2px solid #14110f;border-radius:6px;display:grid;align-content:start;gap:7px;padding:12px 10px;flex:none}
+.fview .sheet i{height:5px;border-radius:3px;background:#14110f;opacity:.3}
+.fview .sheet i:nth-child(1){opacity:.7;width:70%}
+.fside{padding:20px 22px}
+.fside dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0 0 12px}
+.fside dt{color:var(--soft);font-weight:600;font-size:14px}
+.fside dd{margin:0;font-weight:700}
+.fmod{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-bottom:8px}
+.fmod small{flex-basis:100%;color:var(--soft);font-weight:600}
+.fmod .btn{min-height:38px;padding:6px 14px;font-size:14px}
+.frel{margin-top:36px;font-size:clamp(26px,3vw,34px)}
+a.open{text-decoration:underline}
+@media(max-width:860px){.fdgrid{grid-template-columns:minmax(0,1fr)}}
+:root[data-flat] .fview{border-width:1px;border-radius:var(--rad)}
 .fprev{background:var(--tint);border-radius:12px;padding:10px 14px;margin:0;font-weight:600}
 @media(max-width:480px){.fform,.franges{grid-template-columns:minmax(0,1fr)}.frol select{min-width:0;width:100%}.frol{width:100%}}
 :root[data-bands] #formacion{background:var(--A)!important;--ink:var(--Ai);--soft:color-mix(in srgb,var(--Ai) 75%,var(--A));--line:color-mix(in srgb,var(--Ai) 25%,var(--A));--edge:var(--Ai);--tint:color-mix(in srgb,var(--Ai) 8%,var(--A));--on:var(--A);color:var(--Ai);border-top:0}
@@ -631,6 +658,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 
 <section class="band home" id="formacion">
   <div class="wrap">
+    <div id="flist">
     <div class="fhead"><div><h2>Formación</h2><p class="lead2">Guías, videos, música y enlaces para crecer en la fe y acompañar a otros. Cada material lo sube un equipo y está pensado para ciertos niveles.</p></div>
     <label class="frol">Ver como <select id="frol"></select></label></div>
     <div class="soc-f"><div class="seg" id="ftipo" aria-label="Tipo de material"></div><span id="ftagon"></span></div>
@@ -639,6 +667,8 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
     <ul class="fgrid" id="fgrid"></ul>
     <div class="fup" id="fupbox"></div>
     <p class="note" style="margin-top:14px">Materiales de ejemplo. Al iniciar sesión verás lo que corresponde a tu rango y a tu diócesis, zona y parroquia.</p>
+    </div>
+    <div id="fdet" hidden></div>
   </div>
 </section>
 
@@ -807,7 +837,7 @@ const route=()=>{
   if(byId(h)){showSub(h);document.body.classList.add("sub-on");tab="ruta";ALL.forEach(id=>{document.getElementById(id).hidden=true});scrollTo(0,0)}
   else{
     document.body.classList.remove("sub-on");
-    tab=Object.keys(TABS).find(t=>TABS[t].includes(h))||"inicio";
+    tab=h.startsWith("mat-")?"formacion":Object.keys(TABS).find(t=>TABS[t].includes(h))||"inicio";
     ALL.forEach(id=>{document.getElementById(id).hidden=!TABS[tab].includes(id)});
     const el=document.getElementById(h);
     if(el&&h!==TABS[tab][0])el.scrollIntoView();else scrollTo(0,0);
@@ -1067,7 +1097,7 @@ const sel=$("#frol");sel.innerHTML=R.map(r=>`<option value="${r[0]}">${r[1]}</op
 const ve=(m,r)=>vis(m).includes(r);
 const quien=(v,au)=>lista(v.map(r=>grupo(r,au||rol).replace(/^./,c=>c.toLowerCase())));
 $("#ftipo").innerHTML=[["todo","Todo"]].concat(Object.entries(TIPO).map(([k,v])=>[k,v[1].replace('aria-hidden="true"','aria-hidden="true" width="18" height="18"')+v[0]])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===tipo}">${l}</button>`).join("");
-const card=(m,isnew)=>`<li class="stk${isnew?" new":""}"><span class="fic" style="--fc:${TIPO[m.y][2]}">${TIPO[m.y][1]}</span><h3>${m.t}</h3><span class="fby ftg"><span class="tag auto">${m.src||TIPO[m.y][0]}</span>${(m.tg||[]).map(t=>`<button type="button" class="htag" data-tag="${t}">#${t}</button>`).join("")}</span><span class="fby">Sube: ${m.by} (${AMB[m.n]||m.n})</span><span class="fmeta"><span class="tag" title="Visible para ${quien(vis(m),m.n)}">${para(m)}</span>${ve(m,rol)?"":`<span class="tag">Lo ves por ser autor</span>`}<span class="tag">Ejemplo</span><button type="button" class="open" disabled>Abrir</button></span></li>`;
+const card=(m,isnew)=>`<li class="stk${isnew?" new":""}"><span class="fic" style="--fc:${TIPO[m.y][2]}">${TIPO[m.y][1]}</span><h3>${m.t}</h3><span class="fby ftg"><span class="tag auto">${m.src||TIPO[m.y][0]}</span>${(m.tg||[]).map(t=>`<button type="button" class="htag" data-tag="${t}">#${t}</button>`).join("")}</span><span class="fby">Sube: ${m.by} (${AMB[m.n]||m.n})</span><span class="fmeta"><span class="tag" title="Visible para ${quien(vis(m),m.n)}">${para(m)}</span>${ve(m,rol)?"":`<span class="tag">Lo ves por ser autor</span>`}<span class="tag">Ejemplo</span><a class="open" href="#mat-${m.id}">Abrir</a></span></li>`;
 let last=null;
 const draw=()=>{
   const L=M.filter(m=>(ve(m,rol)||m.n===rol)&&(tipo==="todo"||m.y===tipo)&&(!ftag||(m.tg||[]).includes(ftag)));
@@ -1083,7 +1113,7 @@ $("#fgrid").addEventListener("click",e=>{const b=e.target.closest("[data-tag]");
 $("#ftagon").addEventListener("click",e=>{if(e.target.closest("#ftagx")){ftag=null;draw()}});
 sel.addEventListener("change",()=>{rol=sel.value;last=null;try{localStorage.setItem("pjc-rol",rol)}catch(e){}draw()});
 $("#ftipo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tipo=b.dataset.k;$("#ftipo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
-$("#fprop").addEventListener("click",e=>{const a=e.target.closest("[data-ap],[data-rj]");if(!a)return;const p=P[+(a.dataset.ap??a.dataset.rj)];P=P.filter(x=>x!==p);if(a.dataset.ap!==undefined){const m={...p};delete m.para;m.by=p.by;M.unshift(m);last=m}draw()});
+$("#fprop").addEventListener("click",e=>{const a=e.target.closest("[data-ap],[data-rj]");if(!a)return;const p=P[+(a.dataset.ap??a.dataset.rj)];P=P.filter(x=>x!==p);if(a.dataset.ap!==undefined){const m={...p,id:"m"+(++mid)};delete m.para;m.by=p.by;M.unshift(m);last=m}draw()});
 /* diálogo */
 const fd2=$("#fdlg"),W=$("#ffwho");
 let TAGS=[];const chips=()=>{$("#ffchips").innerHTML=TAGS.map((t,i)=>`<button type="button" class="htag on" data-rm="${i}" aria-label="Quitar ${t}">#${t} ×</button>`).join("")};
@@ -1107,9 +1137,53 @@ $("#fupbox").addEventListener("click",e=>{if(!e.target.closest("#fup"))return;co
   prev();try{fd2.showModal()}catch(_){fd2.setAttribute("open","")}});
 fd2.addEventListener("close",()=>{if(fd2.returnValue!=="ok")return;const t=$("#fftit").value.trim(),v=sel2();if(!t||!v.length)return;
   const d=det($("#ffurl").value)||{y:"enlace",src:"Enlace"};if($("#fftag").value)addTag($("#fftag").value);
-  const m={t,y:d.y,src:d.src,tg:[...TAGS],by:"Tú",n:rol,v};
+  const m={t,y:d.y,src:d.src,url:$("#ffurl").value.trim(),tg:[...TAGS],by:"Tú",n:rol,v,id:"m"+(++mid)};
   const ap=aprueba(v);if(ap){m.para=ap;P.push(m);$("#fn").textContent=`Propuesta enviada a los ${RN[ap]}. Cambia «Ver como» a ${R[ri(ap)][1].toLowerCase()} para aprobarla.`;$("#fgrid").scrollIntoView({block:"nearest"});const k=$("#fn").textContent;draw();$("#fn").textContent=k}
   else{M.unshift(m);last=m;draw()}});
+/* página de un material */
+const DS={"Adviento joven: cuatro semanas para esperar":"Una guía breve para vivir el Adviento en grupo: una idea, una pregunta y un gesto para cada semana, de la primera vela a Nochebuena.",
+"Preparar la Navidad con tu grupo":"Ideas para que los moderadores organicen la Navidad con los jóvenes de sus parroquias: novena, visita a familias y celebración final.",
+"Escuela de animadores, módulo 1":"Primer módulo de la escuela de animadores: quién es un animador, cómo acompañar a un grupo y cómo preparar una reunión.",
+"Protocolo de cuidado y protección de menores":"Normas que todo moderador debe conocer antes de trabajar con adolescentes: entornos seguros, comunicación y qué hacer ante un caso.",
+"Lista para orar: canciones de adoración":"Canciones para la adoración y la oración personal. Útil para vigilias y para rezar en casa.",
+"¿Qué es la JMJ? Seúl 2027 en 5 minutos":"Un video corto para contar a tu grupo qué es la Jornada Mundial de la Juventud y cómo prepararse para Seúl 2027.",
+"Lectio divina en cinco pasos":"Leer, meditar, orar, contemplar y actuar: una forma sencilla de rezar con la Palabra, solo o en grupo.",
+"Dinámicas para romper el hielo":"Juegos y dinámicas para el primer encuentro del grupo o para recibir a nuevos jóvenes.",
+"Guía para coordinar una zona pastoral":"Cómo acompañar a las parroquias de tu zona: reuniones, calendario común y comunicación con la diócesis."};
+let mid=0;M.forEach(m=>m.id=m.id||"m"+(++mid));
+const ytId=u=>{const x=(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{6,})/);return x&&x[1]};
+const spId=u=>{const x=(u||"").match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/(\w+)/);return x&&x.slice(1)};
+const host=u=>{try{return new URL(/^https?:/.test(u)?u:"https://"+u).host.replace(/^www\./,"")}catch(e){return ""}};
+const PLAY=SV('<path d="M8 5l11 7-11 7z"/>');
+const viewer=m=>{const u=m.url||"";
+  if(m.y==="video"){const id=ytId(u);return id?`<div class="fview vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${m.t}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`:`<div class="fview vid ph" style="--fc:${TIPO.video[2]}"><span class="pl">${PLAY}</span><b>${m.src||"Video"}</b><small>Aquí se verá el video sin salir de la página.</small></div>`}
+  if(m.y==="musica"){const id=spId(u);return id?`<div class="fview aud"><iframe src="https://open.spotify.com/embed/${id[0]}/${id[1]}" title="${m.t}" height="152" loading="lazy" allow="encrypted-media"></iframe></div>`:`<div class="fview aud ph" style="--fc:${TIPO.musica[2]}"><span class="pl">${PLAY}</span><span><b>${m.t}</b><small>${m.src==="MP3"?"Reproductor de audio":"Se abre el reproductor de "+(m.src||"Spotify")}</small></span><i class="bars"></i></div>`}
+  if(m.y==="pdf")return `<div class="fview doc ph" style="--fc:${TIPO.pdf[2]}"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span><b>${m.t}</b><small>Documento PDF. Se puede leer aquí o descargar.</small></span></div>`;
+  return `<div class="fview lnk ph" style="--fc:${TIPO.enlace[2]}"><span class="pl">${TIPO.enlace[1]}</span><span><b>${host(u)||"Página web"}</b><small>Se abre en una pestaña nueva.</small></span></div>`};
+const ACT={pdf:"Descargar PDF",video:"Ver en "+"YouTube",musica:"Escuchar",enlace:"Abrir el enlace"};
+const showMat=id=>{const m=M.find(x=>x.id===id);const box=$("#fdet");
+  if(!m||!(ve(m,rol)||m.n===rol)){box.innerHTML=`<a class="back" href="#formacion">← Formación</a><p class="empty">Este material no está disponible para tu nivel.</p>`;return}
+  const rel=M.filter(x=>x!==m&&(ve(x,rol)||x.n===rol)&&(x.tg||[]).some(t=>(m.tg||[]).includes(t))).slice(0,3);
+  const act=m.y==="video"?`Ver en ${m.src||"YouTube"}`:m.y==="musica"?`Escuchar en ${m.src||"Spotify"}`:ACT[m.y];
+  box.innerHTML=`<a class="back" href="#formacion">← Formación</a>
+  <div class="fdgrid"><div>
+    <div class="ftg"><span class="tag auto">${m.src||TIPO[m.y][0]}</span>${(m.tg||[]).map(t=>`<a class="htag" href="#formacion" data-tag="${t}">#${t}</a>`).join("")}</div>
+    <h1 class="fdt">${m.t}</h1>
+    <p class="fdd">${m.ds||DS[m.t]||"El autor todavía no ha escrito una descripción."}</p>
+    ${viewer(m)}
+    <div class="ctas"><button type="button" class="btn" disabled title="Material de ejemplo">${act}</button><button type="button" class="btn ghost" id="fshare">Copiar enlace</button></div>
+  </div>
+  <aside class="stk fside">
+    <dl><dt>Sube</dt><dd>${m.by}</dd><dt>Nivel</dt><dd>${AMB[m.n]||m.n}</dd><dt>Lo ven</dt><dd>${para(m).replace(/^Para /,"").replace(/^./,c=>c.toUpperCase())}</dd><dt>Tipo</dt><dd>${TIPO[m.y][0]}${m.src&&m.src!==TIPO[m.y][0]?" · "+m.src:""}</dd></dl>
+    ${m.n===rol||ri(rol)<ri(m.n)?`<div class="fmod"><small>${m.n===rol?"Eres el autor":"Puedes moderarlo"}</small><button type="button" class="btn ghost" disabled>Editar</button><button type="button" class="btn ghost" disabled>Retirar</button></div>`:""}
+    <p class="note">Material de ejemplo.</p>
+  </aside></div>
+  ${rel.length?`<h2 class="frel">También te puede servir</h2><ul class="fgrid">${rel.map(x=>card(x)).join("")}</ul>`:""}`;
+  $("#fshare").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(location.href);e.target.textContent="Enlace copiado"}catch(_){e.target.textContent="Copia la dirección de la barra"}});
+};
+const froute=()=>{const h=location.hash.slice(1),on=h.startsWith("mat-");$("#flist").hidden=on;$("#fdet").hidden=!on;if(on)showMat(h.slice(4));};
+$("#fdet").addEventListener("click",e=>{const b=e.target.closest("[data-tag]");if(b){ftag=b.dataset.tag;draw()}});
+addEventListener("hashchange",froute);froute();
 draw();
 })();
 
