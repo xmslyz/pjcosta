@@ -7,13 +7,13 @@
 <meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se consulta el calendario litúrgico del día con su color y un reto, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo joven o sobrio y unos colores, se navega con una barra de pestañas, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&family=Inter+Tight:wght@800;900&family=Bebas+Neue&family=Bree+Serif&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,900,100,0..1&family=Figtree:wght@400;600;800&family=Inter+Tight:wght@800;900&family=Bebas+Neue&family=Bree+Serif&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: alegre, juvenil, cálido, con fe y sin solemnidad excesiva
    IDEA un afiche pintado a mano de encuentro juvenil en la playa, como los rótulos de chivas costeñas
    PICTURE atardecer sobre el Pacífico: olas, islas lejanas, cerro con cruz, jóvenes alrededor de una fogata
    COLOUR mar turquesa profundo dominante, coral de atardecer de apoyo, mango como acento; blanco abajo
-   TYPE Shrikhand para títulos, Figtree para texto
+   TYPE Fraunces Black Italic (suave) para títulos, Figtree para texto
    LAYOUT título y próximo encuentro sobre el cielo, escena a todo el ancho debajo; en móvil apilado */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#061a1f);--ink:light-dark(#0c2427,#e8f5f4);--soft:light-dark(#4b6266,#a9c3c2);
@@ -28,8 +28,8 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--stars:1}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+body{font-variation-settings:"SOFT" 100,"WONK" 0;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:900;font-style:italic;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
 h2{font-size:clamp(32px,4.6vw,48px)}
 h3{font-size:24px}
 p{margin:0 0 12px}
@@ -43,7 +43,7 @@ a{color:inherit}
 /* nav */
 nav{position:sticky;top:0;z-index:5;background:var(--sky1);border-bottom:1px solid color-mix(in srgb,var(--hink) 12%,transparent)}
 nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:10px max(5vw,16px)}
-.logo{font:400 22px Shrikhand,serif;color:var(--hink);text-decoration:none;margin-right:auto}
+.logo{font:italic 900 22px Fraunces,serif;color:var(--hink);text-decoration:none;margin-right:auto}
 nav .links{display:flex;flex-wrap:wrap;gap:4px 16px}
 nav .links a{color:var(--hink);text-decoration:none;font-weight:600;padding:8px 0}
 nav .links a:hover{text-decoration:underline;text-decoration-thickness:2px}
@@ -59,7 +59,7 @@ nav .links a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .nexts{display:grid;gap:12px}
 .pend{font-weight:600;color:var(--soft);margin:6px 0 0}
 .next small{display:block;color:var(--soft);font-weight:600}
-.next b{display:block;font:400 26px/1.1 Shrikhand,serif;margin:4px 0 6px}
+.next b{display:block;font:italic 900 26px/1.1 Fraunces,serif;margin:4px 0 6px}
 .count{display:flex;gap:14px;margin-top:10px}
 .count div{text-align:center}
 .count strong{display:block;font:800 30px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:var(--coral)}
@@ -136,8 +136,8 @@ body.sub-on #sub{display:block}
 .burst{width:104px;height:104px;display:grid;place-items:center;position:relative;text-align:center;font:800 13px/1.05 Figtree,sans-serif;color:#14110f}
 .burst svg{position:absolute;inset:0;width:100%;height:100%}
 .burst span{position:relative;padding:0 10px}
-.burst b{display:block;font:400 22px/1.05 Shrikhand,serif;white-space:nowrap}
-.pt h3{font:400 clamp(20px,2.4vw,26px)/1.1 Shrikhand,serif}
+.burst b{display:block;font:italic 900 22px/1.05 Fraunces,serif;white-space:nowrap}
+.pt h3{font:italic 900 clamp(20px,2.4vw,26px)/1.1 Fraunces,serif}
 .pt p{margin:4px 0 0;font-weight:600}
 .tag{font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;background:#fff;border:2px solid var(--edge);color:#14110f;white-space:nowrap}
 .tag.real{background:#14110f;color:#ffbf2e}
@@ -145,8 +145,8 @@ body.sub-on #sub{display:block}
 .steps{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:22px;position:relative}
 .steps li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;align-items:center;width:min(640px,100%);padding:18px 22px;border:3px solid var(--edge);border-radius:26px;box-shadow:6px 6px 0 var(--edge);color:#14110f}
 .steps li:nth-child(even){margin-left:auto}
-.steps .n{width:64px;height:64px;border-radius:50%;background:#14110f;color:#fff;display:grid;place-items:center;font:400 26px Shrikhand,serif}
-.steps h3{font:400 24px/1.1 Shrikhand,serif}
+.steps .n{width:64px;height:64px;border-radius:50%;background:#14110f;color:#fff;display:grid;place-items:center;font:italic 900 26px Fraunces,serif}
+.steps h3{font:italic 900 24px/1.1 Fraunces,serif}
 .steps p{margin:4px 0 0;font-weight:600}
 .feet{position:absolute;left:50%;top:0;bottom:0;width:60px;transform:translateX(-50%);opacity:.25;pointer-events:none;z-index:-1}
 
@@ -170,7 +170,7 @@ input,select{font:16px Figtree,sans-serif;min-height:46px;padding:8px 12px;borde
 .out pre{white-space:pre-wrap;font:15px/1.5 Figtree,sans-serif;margin:0 0 12px}
 footer{background:var(--sea2);color:#d7ecea}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
-footer b{font:400 24px Shrikhand,serif;color:#fff;display:block}
+footer b{font:italic 900 24px Fraunces,serif;color:#fff;display:block}
 footer .dioc{max-width:44em}
 @media(max-width:860px){.htop,.intro,.quiz,.join{grid-template-columns:minmax(0,1fr)}.pill{grid-template-columns:repeat(2,minmax(0,1fr))}.mapgrid,.sgrid,.shead .wrap{grid-template-columns:minmax(0,1fr)}.mini{justify-self:start;max-width:260px}.steps li:nth-child(even){margin-left:0}}
 @media(max-width:600px){nav .links{display:none}.poster li,.poster li:nth-child(even){grid-template-columns:72px minmax(0,1fr);border-radius:26px;padding:14px}.poster li:nth-child(even) .burst{order:0}.poster li:nth-child(even) .pt{order:0;text-align:left}.poster .tag,.poster li:nth-child(even) .tag{order:3;grid-column:2;justify-self:start}.burst{width:72px;height:72px;font-size:12px}.burst b{font-size:18px}form{grid-template-columns:minmax(0,1fr)}.pill{gap:20px}}
@@ -190,7 +190,7 @@ footer .dioc{max-width:44em}
 .hxt:hover span.f,.hxt:focus-visible span.f,.hxt[aria-pressed=true] span.f{transform:translateY(-4px)}
 .hxt:focus-visible{outline:none}
 .hxt[aria-pressed=true] span.f{background:color-mix(in srgb,var(--c) 80%,#fff)}
-.hxt .av{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #14110f;display:grid;place-items:center;font:400 15px Shrikhand,serif}
+.hxt .av{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #14110f;display:grid;place-items:center;font:italic 900 15px Fraunces,serif}
 .hxt b{font-size:13px;line-height:1.15;font-weight:800}
 .hxt small{font-size:12px;font-weight:600;opacity:.8}
 .hxt .ic{display:flex;gap:4px;justify-content:center}
@@ -244,22 +244,22 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 .page{position:relative;border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge);background:var(--bg);overflow:hidden;transform:rotate(-2deg)}
 .page .top{background:var(--lc);color:var(--lt);padding:14px 18px 22px;text-align:center;font-weight:800;font-size:17px}
 .page .top::after{content:"";position:absolute;left:0;right:0;top:48px;height:12px;background:radial-gradient(circle at 10px 0,var(--bg) 7px,transparent 7.5px) 0 0/22px 12px repeat-x}
-.page .day{font:400 clamp(84px,12vw,128px)/1 Shrikhand,serif;text-align:center;padding:18px 0 4px;color:var(--ink)}
+.page .day{font:italic 900 clamp(84px,12vw,128px)/1 Fraunces,serif;text-align:center;padding:18px 0 4px;color:var(--ink)}
 .page .mon{text-align:center;font-weight:800;padding-bottom:16px}
 .page .lit{display:block;text-align:center;font-weight:600;font-size:14px;color:var(--soft);padding:0 12px 18px}
-.mtxt blockquote{margin:0 0 10px;font:400 clamp(26px,3.4vw,40px)/1.12 Shrikhand,serif;text-wrap:balance}
+.mtxt blockquote{margin:0 0 10px;font:italic 900 clamp(26px,3.4vw,40px)/1.12 Fraunces,serif;text-wrap:balance}
 .mtxt cite{display:block;font:700 15px Figtree,sans-serif;font-style:normal;color:var(--soft);margin-bottom:16px}
 .reads{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 16px}
 .reads li{padding:6px 14px;border-radius:999px;border:2px solid var(--edge);font-weight:700;font-size:15px;background:var(--bg)}
 .reto{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:18px;background:var(--mango);color:#14110f;font-weight:700;border:2px solid var(--edge)}
-.reto b{flex:none;font:400 18px Shrikhand,serif}
+.reto b{flex:none;font:italic 900 18px Fraunces,serif}
 .retos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:24px}
 .retos .reto{flex-direction:column;gap:6px}
 .rby{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:4px}
 .week{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:8px;margin-top:26px}
 .week .nav{font:800 24px Figtree,sans-serif;border-width:0;background:none;color:var(--ink);min-height:44px}
 .week button{min-height:64px;border:2px solid var(--edge);border-radius:16px;background:var(--bg);color:var(--ink);cursor:pointer;font:700 13px Figtree,sans-serif;display:grid;place-items:center;gap:2px;padding:6px 2px}
-.week button b{font:400 22px/1 Shrikhand,serif}
+.week button b{font:italic 900 22px/1 Fraunces,serif}
 .week button i{width:12px;height:12px;border-radius:50%;background:var(--lc);border:1px solid rgba(0,0,0,.25)}
 .week button i{background:var(--lc)}
 .week button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
@@ -511,8 +511,8 @@ a.open{text-decoration:underline}
 :root[data-flat] .fgrid .fic{border-radius:var(--rad)}
 :root[data-flat] .frol select{border-width:1px;border-radius:var(--rad)}
 :root[data-style=viaje] .fgrid li.stk{background:var(--B)!important}
-:root:not([data-flat]) :is(h1,h2,h3,.logo,.next b,.burst b,.metodo b,.page .day,.week button b,.mtxt blockquote,.pt h3,.steps h3,.steps .n,.reto b,.prox .dt b,.hxt .av,footer b){letter-spacing:.02em;word-spacing:.06em}
-:root:not([data-flat]) :is(h1,h2){line-height:1.12}
+:root:not([data-flat]) :is(h1,h2,h3,.logo,.next b,.burst b,.metodo b,.page .day,.week button b,.mtxt blockquote,.pt h3,.steps h3,.steps .n,.reto b,.prox .dt b,.hxt .av,footer b){letter-spacing:-.005em;font-variation-settings:"SOFT" 100,"WONK" 0}
+:root:not([data-flat]) :is(h1,h2){line-height:1.04}
 .slist{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
 .slist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .slist i{width:12px;height:12px;border-radius:50%}
