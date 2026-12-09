@@ -18,4 +18,4 @@ Los datos del mapa (`const MAP=` en `index.html`) salen de estos scripts:
 2. `python3 tools/calendario_js.py <carpeta>`
 
 Formato igual que `daule-AAAA.js`; además `"propio": "ec"` (calendario de Ecuador) o `"propio": "ec-xxx"` (de la diócesis).
-Daule (`daule-AAAA.js`) viene del repo diocesisdedaule y no se regenera aquí.
+Daule (ec-dau) se escribe como `daule-AAAA.js`, el nombre que carga `index.html`.

@@ -18,12 +18,15 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DESTINO = RAIZ / "data" / "calendario"
 
 # código LitCal -> (nombre, ¿tiene calendario propio en LitCal?)
+# archivo = código, salvo Daule: daule-AAAA.js (nombre que ya carga index.html)
+ARCHIVO = {"ec-dau": "daule"}
 CALENDARIOS = {
     "ec": ("Ecuador (calendario general)", True),
     "ec-esm": ("Vicariato Apostólico de Esmeraldas", False),
     "ec-sdo": ("Diócesis de Santo Domingo en Ecuador", True),
     "ec-pvo": ("Arquidiócesis de Portoviejo", True),
     "ec-sel": ("Diócesis de Santa Elena", False),
+    "ec-dau": ("Diócesis de Daule", True),
     "ec-gye": ("Arquidiócesis de Guayaquil", True),
     "ec-sja": ("Diócesis de San Jacinto de Yaguachi", True),
     "ec-bab": ("Diócesis de Babahoyo", True),
@@ -59,24 +62,21 @@ def convertir(datos, codigo):
 def main(origen):
     indice = []
     for codigo, (nombre, propio) in CALENDARIOS.items():
+        archivo = ARCHIVO.get(codigo, codigo)
         anios = []
         for f in sorted((origen / codigo).glob(f"{codigo}-*.json")):
             anio = f.stem.rsplit("-", 1)[1]
             dias = convertir(json.loads(f.read_text(encoding="utf-8")), codigo)
-            (DESTINO / f"{codigo}-{anio}.js").write_text(
+            (DESTINO / f"{archivo}-{anio}.js").write_text(
                 "(window.CALENDARIO = window.CALENDARIO || {})[%s] = %s;\n"
                 % (json.dumps(anio), json.dumps(dias, ensure_ascii=False, separators=(",", ":"))),
                 encoding="utf-8")
             anios.append(int(anio))
-        e = {"codigo": codigo, "nombre": nombre, "archivo": codigo, "anios": anios}
+        e = {"codigo": codigo, "nombre": nombre, "archivo": archivo, "anios": anios}
         if not propio:
             e["sin_propio"] = True  # LitCal no tiene su calendario propio: se usa el general de Ecuador
         indice.append(e)
         print(codigo, anios[0] if anios else "-", "…", anios[-1] if anios else "-")
-    # Daule: archivos existentes (daule-AAAA.js), no se regeneran aquí
-    anios = sorted(int(p.stem.split("-")[1]) for p in DESTINO.glob("daule-*.js"))
-    indice.insert(1 + list(CALENDARIOS).index("ec-sel"),
-                  {"codigo": "ec-dau", "nombre": "Diócesis de Daule", "archivo": "daule", "anios": anios})
     lineas = ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in indice)
     (DESTINO / "index.json").write_text(
         '{"formato": 1, "fuente": "LitCal (Manna)", "calendarios": [\n' + lineas + "\n]}\n", encoding="utf-8")
