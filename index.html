@@ -576,18 +576,23 @@ dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog
 .sp .sphd{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:2px solid var(--line);font-weight:800}
 .sp .sphd .dot{width:10px;height:10px;border-radius:50%;background:#2bb673;box-shadow:0 0 0 4px color-mix(in srgb,#2bb673 25%,transparent)}
 .sp .sphd small{margin-left:auto;color:var(--soft);font-weight:600}
-.spl{list-style:none;margin:0;padding:14px 18px;display:grid;gap:12px;max-height:440px;overflow:auto}
-.spl li{max-width:min(560px,88%)}
-.spl li.me{justify-self:end}
-.spl .bub{padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--tint);border:2px solid var(--line)}
-.spl li.me .bub{border-radius:18px 18px 6px 18px;background:color-mix(in srgb,var(--coral) 18%,var(--bg))}
-.spl .sig{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--soft);margin-bottom:3px}
-.spl .tx{font-weight:600;overflow-wrap:anywhere}
-.spl .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--soft);margin-top:4px}
-.spl .dn{border:0;background:none;cursor:pointer;font:inherit;font-size:13px;color:var(--soft);padding:2px 6px;border-radius:8px}
-.spl .dn[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:800}
-.spl li.hid .bub{background:transparent;border-style:dashed;color:var(--soft);font-style:italic}
-.spl li.rev .bub{border-style:dashed}
+.spl{list-style:none;margin:0;padding:0;display:block;max-height:480px;overflow:auto;background:var(--bg)}
+.spl li{--dc:var(--line);position:relative;padding:7px 14px 8px 16px;border-bottom:1px solid var(--line)}
+.spl li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--dc)}
+.spl li.me{background:color-mix(in srgb,var(--coral) 9%,var(--bg))}
+.spl li.me::before{background:var(--coral)}
+.spl .mh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--soft);white-space:nowrap;min-width:0;line-height:1.5}
+.spl .mh b{color:color-mix(in srgb,var(--dc) 50%,var(--ink));font-size:13.5px;font-weight:800}
+.spl li.me .mh b{color:var(--coral)}
+.spl .mh b,.spl .mh .mbadge{flex:none}
+.spl .mh .pl{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.spl .mh .tm{flex:none;opacity:.85}
+.spl .rx{margin-left:auto;display:flex;gap:2px;flex:none}
+.spl .rx button{border:0;background:none;cursor:pointer;font:inherit;font-size:12px;color:var(--soft);padding:1px 5px;border-radius:7px;line-height:1.4}
+.spl .rx button[aria-pressed=true]{background:var(--line);color:var(--ink);font-weight:800}
+.spl .tx{font-weight:600;font-size:16px;line-height:1.38;overflow-wrap:anywhere;margin-top:1px}
+.spl li.hid .tx,.spl li.rev .tx{color:var(--soft);font-style:italic;font-weight:500}
+.spl .note2{font-size:11.5px;color:var(--soft);margin-top:2px}
 .spf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px 14px;border-top:2px solid var(--line);align-items:center}
 .spf input{min-width:0;width:100%;font-size:16px!important;padding:12px 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .spf .err{grid-column:1/-1;margin:0;color:#c0392b;font-weight:700;font-size:14px}
@@ -596,21 +601,19 @@ dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog
 .spgate{padding:26px 22px;text-align:center;display:grid;gap:10px;justify-items:center}
 .spgate p{max-width:460px;margin:0;color:var(--soft)}
 @media(max-width:760px){
-#spontana{padding:10px 0 0!important}
+#spontana{padding:0!important}
 #spontana .wrap{padding:0 8px}
 #spontana .fhead{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;margin:0 4px 8px}#spontana .fhead{display:none!important}#spontana .fhead>label{flex:0 1 auto;min-width:0}#spontana h2{white-space:nowrap}
 #spontana h2{font-size:24px!important;margin:0;flex:1}
 #spontana .lead,#spontana .note{display:none}
 #spontana .frol{font-size:0;margin:0}#spontana .frol select{font-size:13px;padding:5px 24px 5px 10px;max-width:40vw;min-height:0;height:34px;border-width:2px}
-.sp{display:flex;flex-direction:column;height:calc(100dvh - 150px - env(safe-area-inset-bottom,0px));border-width:2px!important;border-radius:16px!important;box-shadow:none!important}
-html.kb .sp{height:calc(100dvh - 90px)}
-.sp .sphd{padding:7px 12px;font-size:14px}.sp .sphd small{font-size:11px}
-.spl{flex:1;max-height:none;padding:8px 8px;gap:7px}
-.spl li{max-width:86%}
-.spl .bub{padding:6px 10px;border-width:1px;border-radius:14px 14px 14px 4px}.spl li.me .bub{border-radius:14px 14px 4px 14px}
-.spl .sig{font-size:11.5px;margin-bottom:1px}.spl .tx{font-size:15px;line-height:1.35}
-.spl .meta{margin-top:1px;font-size:11px}
-.spf{padding:6px 8px;gap:6px 8px}.spf input{padding:8px 14px}.spf .btn{padding:8px 14px;font-size:15px}
+.sp{display:flex;flex-direction:column;height:calc(100dvh - 66px - 64px - env(safe-area-inset-bottom,0px));border:0!important;border-radius:0!important;box-shadow:none!important;margin:0 -8px}
+html.kb .sp{height:calc(100dvh - 64px)}
+.sp .sphd{padding:5px 10px;font-size:13px;border-bottom-width:1px}
+.spl{flex:1;max-height:none}
+.spl li{padding:5px 10px 6px 12px}
+.spl .tx{font-size:15px}
+.spf{padding:5px 6px;gap:6px}.spf input{padding:7px 12px}.spf .btn{padding:8px 14px;font-size:15px}
 }
 html.kb .tabbar{display:none!important}
 html.kb body{padding-bottom:0!important}
@@ -1226,7 +1229,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-afi]");if(
 const SPK="pjc-spontana";
 let SP=null;try{SP=JSON.parse(localStorage.getItem(SPK))}catch(e){}
 const hoy=new Date(),hm=m=>{const d=new Date(hoy-m*6e4);return d.toTimeString().slice(0,5)};
-if(!SP)SP={mine:[],dn:{},n:{s1:0,s2:1,s3:2,s4:0,s5:0,s6:0}};
+if(!SP)SP={mine:[],dn:{},n:{s1:0,s2:1,s3:2,s4:0,s5:0,s6:0}};SP.up=SP.up||{};SP.u0={s1:7,s2:4,s3:0,s4:12,s5:2,s6:5};
 const SEED=[
 {id:"s1",f:"Valeria M.",d:"Santa Teresita – Santa Elena",t:"¡Buenos días, Costa! ¿Quién se apunta a la limpieza de playa del domingo? 🌊",m:95},
 {id:"s2",f:"Josué Cedeño",d:"Cristo Rey – Portoviejo",t:"Nosotros vamos desde Manta con 12 chicos del grupo 🙌",m:80},
@@ -1245,10 +1248,12 @@ const s2=()=>`<select class="spas2" aria-label="Ver como">${[...sel.options].map
 const draw=()=>{const box=$("#sp");
   if(as==="D"){box.innerHTML=`<div class="sphd"><span class="dot"></span>¡Spontana! · Costa<small>${SEED.length+SP.mine.length} mensajes hoy</small>${s2()}</div><div class="spgate"><b style="font-size:20px">Entra a la conversación</b><p>¡Spontana! es solo para jóvenes con cuenta verificada por su parroquia. Así cuidamos que sea un lugar seguro para todos, sobre todo para los más chicos.</p><a class="btn" href="#unete">Quiero registrarme</a></div>`;return}
   const me=ME[as],all=SEED.concat(SP.mine);
-  const li=x=>{const mine=x.f===me.f,dn=(SP.n[x.id]||0)+(SP.dn[x.id]?1:0),hid=dn>=3;
-    const sig=`<span class="sig">${E(x.f)} ${x.b?badge(x.b):""}<span style="font-weight:600">· ${E(x.d)}</span></span>`;
-    if(hid&&!mine)return `<li class="hid"><div class="bub">Mensaje oculto: tres personas lo marcaron. Lo revisa un moderador.</div><div class="meta">${as==="B1"?`<a href="#" data-spmod>Revisar en el panel</a>`:""}${SP.dn[x.id]?`<button type="button" class="dn" data-dn="${x.id}" aria-pressed="true">👎 deshacer</button>`:""}</div></li>`;
-    return `<li class="${mine?"me":""}${x.rev?" rev":""}"><div class="bub">${sig}<div class="tx">${E(x.t)}</div></div><div class="meta"><span>${x.h||hm(x.m)}</span>${x.rev?"<span>Solo tú lo ves: lo revisa un moderador antes de publicarlo</span>":""}${mine?"":`<button type="button" class="dn" data-dn="${x.id}" aria-pressed="${!!SP.dn[x.id]}" title="No me parece bien: 3 👎 lo ocultan y avisan a un moderador">👎${dn?" "+dn:""}</button>`}</div></li>`};
+  const col=d=>{const n=(d.split("–").pop()||"").trim().toLowerCase();const x=ORD.map(byId).find(o=>n.includes(o.n.toLowerCase()));return x?x.c:"var(--line)"};
+  const li=x=>{const mine=x.f===me.f,dn=(SP.n[x.id]||0)+(SP.dn[x.id]?1:0),up=(SP.u0[x.id]||0)+(SP.up[x.id]?1:0),hid=dn>=3;
+    const rx=mine?"":`<span class="rx"><button type="button" data-up="${x.id}" aria-pressed="${!!SP.up[x.id]}" title="Me gusta">👍${up?" "+up:""}</button><button type="button" data-dn="${x.id}" aria-pressed="${!!SP.dn[x.id]}" title="No me parece bien: 3 👎 lo ocultan y avisan a un moderador">👎${dn?" "+dn:""}</button></span>`;
+    const mh=`<div class="mh"><b>${E(x.f)}</b>${x.b?badge(x.b):""}<span class="pl">${E(x.d)}</span><span class="tm">· hoy ${x.h||hm(x.m)}</span>${rx}</div>`;
+    if(hid&&!mine)return `<li class="hid" style="--dc:${col(x.d)}">${mh}<div class="tx">Mensaje oculto: tres personas lo marcaron. Lo revisa un moderador.${as==="B1"?` <a href="#" data-spmod>Revisar</a>`:""}</div></li>`;
+    return `<li class="${mine?"me":""}${x.rev?" rev":""}" style="--dc:${col(x.d)}">${mh}<div class="tx">${E(x.t)}</div>${x.rev?`<div class="note2">Solo tú lo ves: lo revisa un moderador antes de publicarlo.</div>`:""}</li>`};
   box.innerHTML=`<div class="sphd"><span class="dot"></span>¡Spontana! · Costa<small>Escribes como ${E(me.f)}${me.b?" "+badge(me.b):""}${me.menor?" (menor de edad)":""}</small>${s2()}</div><ul class="spl" id="spl">${all.map(li).join("")}</ul><form class="spf" id="spf"><input id="spin" maxlength="400" autocomplete="off" placeholder="Escribe a la Costa…" aria-label="Mensaje"><button class="btn">Enviar</button><p class="err" id="sperr" hidden></p></form>`;
   const l=$("#spl");l.scrollTop=l.scrollHeight};
 $("#sp").addEventListener("submit",ev=>{ev.preventDefault();const t=$("#spin").value.trim(),me=ME[as],er=$("#sperr");if(!t)return;
@@ -1259,7 +1264,8 @@ $("#sp").addEventListener("submit",ev=>{ev.preventDefault();const t=$("#spin").v
   if(b)return bad("Ese mensaje tiene palabras que no van en ¡Spontana!. Prueba a decirlo de otra forma.");
   const r=W.find(w=>w.accion==="revisar"&&low.includes(w.palabra.toLowerCase()));
   SP.mine.push({id:"u"+Date.now(),f:me.f,d:me.d,b:me.b,t,h:new Date().toTimeString().slice(0,5),rev:!!r});save();draw();$("#spin").focus()});
-$("#sp").addEventListener("click",ev=>{const b=ev.target.closest("[data-dn]");if(b){const k=b.dataset.dn;if(SP.dn[k])delete SP.dn[k];else SP.dn[k]=1;save();const y=$("#spl").scrollTop;draw();$("#spl").scrollTop=y;return}
+$("#sp").addEventListener("click",ev=>{const u=ev.target.closest("[data-up]");if(u){const k=u.dataset.up;if(SP.up[k])delete SP.up[k];else SP.up[k]=1;save();const y=$("#spl").scrollTop;draw();$("#spl").scrollTop=y;return}
+  const b=ev.target.closest("[data-dn]");if(b){const k=b.dataset.dn;if(SP.dn[k])delete SP.dn[k];else SP.dn[k]=1;save();const y=$("#spl").scrollTop;draw();$("#spl").scrollTop=y;return}
   if(ev.target.closest("[data-spmod]")){ev.preventDefault();$("#loginbtn").click();const a=document.querySelector('#login a[href="admin.html#spontana"]');if(a)a.click()}});
 $("#sp").addEventListener("pointerdown",ev=>{if(ev.target.closest("#spf .btn"))ev.preventDefault()});
 $("#sp").addEventListener("change",ev=>{if(ev.target.classList.contains("spas2")){sel.value=ev.target.value;sel.dispatchEvent(new Event("change"))}});
