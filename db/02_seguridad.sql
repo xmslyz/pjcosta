@@ -3,7 +3,8 @@
 -- La base misma decide quién puede leer y escribir cada fila, venga la consulta de donde venga.
 --
 -- Quién es el usuario actual:
---   * servidor propio: el backend hace  SET LOCAL app.persona_id = '<uuid>'  en cada transacción
+--   * servidor propio: el backend hace  SET LOCAL app.cuenta_id = '<id de la cuenta>'  (y app.email
+--     para registrarse) o directamente  SET LOCAL app.persona_id = '<uuid>'  en cada transacción
 --   * Supabase / PostgREST: se lee el "sub" del JWT (request.jwt.claims)
 -- Sin usuario (visitante anónimo) solo se ve el contenido publicado.
 
@@ -24,7 +25,8 @@ language sql stable security definer set search_path = pj, public as $$
   select p.id from pj.personas p
   where not p.bloqueada
     and (p.id = nullif(current_setting('app.persona_id', true), '')::uuid
-         or p.cuenta_id = (nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub')::uuid)
+         or p.cuenta_id = coalesce(nullif(current_setting('app.cuenta_id', true), ''),
+                                   nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub')::uuid)
   limit 1
 $$;
 
@@ -34,9 +36,9 @@ language sql stable security definer set search_path = pj, public as $$
     select 1 from pj.permisos x
     where x.persona_id = pj.yo() and x.rol = r
       and (ambito is null
-           or (r = 'admin_diocesis'      and x.diocesis_id = ambito)
-           or (r = 'moderador_vicaria'   and x.vicaria_id::text = ambito)
-           or (r = 'moderador_parroquia' and x.parroquia_id::text = ambito))
+           or (r = 'moderador_diocesano'      and x.diocesis_id = ambito)
+           or (r = 'moderador_zonal'   and x.zona_id::text = ambito)
+           or (r = 'moderador_parroquial' and x.parroquia_id::text = ambito))
   )
 $$;
 
@@ -45,45 +47,99 @@ language sql stable security definer set search_path = pj, public as $$
   select pj.tiene_rol('superadmin')
 $$;
 
--- superadmin o admin de esa diócesis
+-- A1 o A2: poder general sobre el contenido de toda la Costa
+create or replace function pj.es_admin() returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select pj.tiene_rol('superadmin') or pj.tiene_rol('admin')
+$$;
+
+-- A1, A2 o moderador diocesano (B1) de esa diócesis
 create or replace function pj.puede_diocesis(d text) returns boolean
 language sql stable security definer set search_path = pj, public as $$
-  select d is not null and (pj.es_superadmin() or pj.tiene_rol('admin_diocesis', d))
+  select d is not null and (pj.es_admin() or pj.tiene_rol('moderador_diocesano', d))
 $$;
 
--- lo anterior, o moderador de esa vicaría
-create or replace function pj.puede_vicaria(v uuid) returns boolean
+-- lo anterior, o moderador de esa zona
+create or replace function pj.puede_zona(v uuid) returns boolean
 language sql stable security definer set search_path = pj, public as $$
   select v is not null and (
-    pj.tiene_rol('moderador_vicaria', v::text)
-    or pj.puede_diocesis((select diocesis_id from pj.vicarias where id = v)))
+    pj.tiene_rol('moderador_zonal', v::text)
+    or pj.puede_diocesis((select diocesis_id from pj.zonas where id = v)))
 $$;
 
--- lo anterior (incluido el moderador de la vicaría de la parroquia), o moderador de esa parroquia
+-- lo anterior (incluido el moderador de la zona de la parroquia), o moderador de esa parroquia
 create or replace function pj.puede_parroquia(p uuid) returns boolean
 language sql stable security definer set search_path = pj, public as $$
   select p is not null and (
-    pj.tiene_rol('moderador_parroquia', p::text)
+    pj.tiene_rol('moderador_parroquial', p::text)
     or exists (select 1 from pj.parroquias x where x.id = p
-               and (pj.puede_diocesis(x.diocesis_id) or pj.puede_vicaria(x.vicaria_id))))
+               and (pj.puede_diocesis(x.diocesis_id) or pj.puede_zona(x.zona_id))))
 $$;
 
 -- ámbito de un evento: el nivel más bajo que esté lleno
 create or replace function pj.puede_ambito(d text, v uuid, p uuid) returns boolean
 language sql stable security definer set search_path = pj, public as $$
   select case when p is not null then pj.puede_parroquia(p)
-              when v is not null then pj.puede_vicaria(v)
+              when v is not null then pj.puede_zona(v)
               when d is not null then pj.puede_diocesis(d)
-              else pj.es_superadmin() end
+              else pj.es_admin() end
 $$;
 
--- ¿puedo ver los datos de esta persona? (yo, superadmin, o admin de una diócesis donde tiene un rol)
+-- ¿Puedo nombrar (o quitar) este rango aquí?
+--   A1 nombra a todos; A2 nombra B1, B2, B3; B1 nombra B2 y B3 en su diócesis; B2 nombra B3 en su zona.
+create or replace function pj.puede_otorgar(r pj.rol, d text, z uuid, p uuid) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select case r
+    when 'superadmin'           then pj.es_superadmin()
+    when 'admin'                then pj.es_superadmin()
+    when 'moderador_diocesano'  then pj.es_admin()
+    when 'moderador_zonal'      then pj.es_admin() or pj.tiene_rol('moderador_diocesano', d)
+    when 'moderador_parroquial' then pj.es_admin() or pj.tiene_rol('moderador_diocesano', d)
+                                     or pj.tiene_rol('moderador_zonal', (select zona_id::text from pj.parroquias where id = p))
+  end
+$$;
+
+-- ¿Soy del equipo con derecho a invitar personas? (A1, A2, B1, B2)
+create or replace function pj.puede_invitar() returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select pj.es_admin() or pj.tiene_rol('moderador_diocesano') or pj.tiene_rol('moderador_zonal')
+$$;
+
+-- ¿Puedo ver la ficha (email) de esta persona? Yo, A1/A2, quien la invitó, o quien manda en el ámbito
+-- de su rango. Los usuarios (C) NO aparecen aquí para los moderadores: ellos usan la vista pj.usuarios.
 create or replace function pj.veo_persona(persona uuid) returns boolean
 language sql stable security definer set search_path = pj, public as $$
-  select persona = pj.yo() or pj.es_superadmin()
+  select persona = pj.yo() or pj.es_admin()
       or exists (select 1 from pj.personas where id = persona and creada_por = pj.yo())
-      or exists (select 1 from pj.permisos x where x.persona_id = persona and pj.puede_diocesis(x.diocesis_id))
+      or exists (select 1 from pj.permisos x where x.persona_id = persona
+                 and pj.puede_ambito(x.diocesis_id, x.zona_id, x.parroquia_id))
 $$;
+
+-- ¿Este usuario (C) está en mi ámbito? (A1/A2, o moderador de su diócesis, zona o parroquia)
+create or replace function pj.usuario_en_mi_ambito(persona uuid) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select pj.es_admin() or exists (
+    select 1 from pj.personas u where u.id = persona
+      and (pj.puede_diocesis(u.diocesis_id) or pj.puede_parroquia(u.parroquia_id)))
+$$;
+
+-- Cédula ecuatoriana: 10 dígitos, provincia 01-24 o 30, tercer dígito < 6, dígito verificador módulo 10
+create or replace function pj.cedula_valida(c text) returns boolean
+language plpgsql immutable as $$
+declare suma int := 0; d int;
+begin
+  if c !~ '^[0-9]{10}$' then return false; end if;
+  if not (substr(c, 1, 2)::int between 1 and 24 or substr(c, 1, 2) = '30') then return false; end if;
+  if substr(c, 3, 1)::int >= 6 then return false; end if;
+  for i in 1..9 loop
+    d := substr(c, i, 1)::int * case when i % 2 = 1 then 2 else 1 end;
+    suma := suma + case when d > 9 then d - 9 else d end;
+  end loop;
+  return (10 - suma % 10) % 10 = substr(c, 10, 1)::int;
+end $$;
+
+create or replace function pj.edad(nacimiento date) returns int
+language sql stable as $$ select extract(year from age(current_date, nacimiento))::int $$;
 
 -- ¿Se ejecuta como dueño de la base (mantenimiento o funciones internas)? Sin security definer a propósito.
 create or replace function pj.es_sistema() returns boolean
@@ -94,17 +150,17 @@ $$;
 
 -- Disparadores -------------------------------------------------------------
 
--- Completa diócesis/vicaría a partir de la parroquia o vicaría, para que el ámbito sea coherente
+-- Completa diócesis/zona a partir de la parroquia o zona, para que el ámbito sea coherente
 create or replace function pj.completar_ambito() returns trigger
 language plpgsql security definer set search_path = pj, public as $$
 begin
   if new.parroquia_id is not null then
     select diocesis_id into strict new.diocesis_id from pj.parroquias where id = new.parroquia_id;
     if tg_table_name = 'eventos' then
-      select vicaria_id into new.vicaria_id from pj.parroquias where id = new.parroquia_id;
+      select zona_id into new.zona_id from pj.parroquias where id = new.parroquia_id;
     end if;
-  elsif new.vicaria_id is not null then
-    select diocesis_id into strict new.diocesis_id from pj.vicarias where id = new.vicaria_id;
+  elsif new.zona_id is not null then
+    select diocesis_id into strict new.diocesis_id from pj.zonas where id = new.zona_id;
   end if;
   return new;
 end $$;
@@ -114,19 +170,19 @@ create or replace trigger completar_ambito before insert or update on pj.eventos
 create or replace trigger completar_ambito before insert or update on pj.permisos
   for each row execute function pj.completar_ambito();
 
--- Parroquias y vicarías: la vicaría debe ser de la misma diócesis, y solo el admin
+-- Parroquias y zonas: la zona debe ser de la misma diócesis, y solo el admin
 -- de la diócesis (o superadmin) cambia la estructura o el nombre.
 create or replace function pj.proteger_estructura() returns trigger
 language plpgsql security definer set search_path = pj, public as $$
 begin
-  if tg_table_name = 'parroquias' and new.vicaria_id is not null
-     and (select diocesis_id from pj.vicarias where id = new.vicaria_id) <> new.diocesis_id then
-    raise exception 'La vicaría no pertenece a la diócesis %', new.diocesis_id;
+  if tg_table_name = 'parroquias' and new.zona_id is not null
+     and (select diocesis_id from pj.zonas where id = new.zona_id) <> new.diocesis_id then
+    raise exception 'La zona no pertenece a la diócesis %', new.diocesis_id;
   end if;
   if tg_op = 'UPDATE' and not (pj.puede_diocesis(old.diocesis_id) and pj.puede_diocesis(new.diocesis_id)) then
     if new.diocesis_id is distinct from old.diocesis_id
        or new.nombre is distinct from old.nombre
-       or (tg_table_name = 'parroquias' and (to_jsonb(new) ->> 'vicaria_id') is distinct from (to_jsonb(old) ->> 'vicaria_id')) then
+       or (tg_table_name = 'parroquias' and (to_jsonb(new) ->> 'zona_id') is distinct from (to_jsonb(old) ->> 'zona_id')) then
       raise exception 'Solo el administrador de la diócesis puede cambiar nombre o estructura';
     end if;
   end if;
@@ -135,31 +191,37 @@ end $$;
 
 create or replace trigger proteger_estructura before insert or update on pj.parroquias
   for each row execute function pj.proteger_estructura();
-create or replace trigger proteger_estructura before update on pj.vicarias
+create or replace trigger proteger_estructura before update on pj.zonas
   for each row execute function pj.proteger_estructura();
 
--- Diócesis: el admin edita descripción y contacto; nombre, tipo y color solo el superadmin
+-- Diócesis: B1 edita descripción y contacto; nombre, tipo y color solo A1/A2
 create or replace function pj.proteger_diocesis() returns trigger
 language plpgsql set search_path = pj, public as $$
 begin
-  if not pj.es_sistema() and not pj.es_superadmin() and (new.id, new.nombre, new.tipo, new.color)
+  if not pj.es_sistema() and not pj.es_admin() and (new.id, new.nombre, new.tipo, new.color)
        is distinct from (old.id, old.nombre, old.tipo, old.color) then
-    raise exception 'Solo un superadmin cambia nombre, tipo o color de la diócesis';
+    raise exception 'Solo A1/A2 cambian nombre, tipo o color de la diócesis';
   end if;
   return new;
 end $$;
 create or replace trigger proteger_diocesis before update on pj.diocesis
   for each row execute function pj.proteger_diocesis();
 
--- Personas: solo el superadmin bloquea o cambia el email
+-- Personas: solo A1/A2 bloquean o cambian el email; a un A1 solo lo toca otro A1
 create or replace function pj.proteger_persona() returns trigger
 language plpgsql set search_path = pj, public as $$
 begin
   if tg_op = 'INSERT' then
     new.creada_por := pj.yo();
-  elsif not pj.es_sistema() and not pj.es_superadmin() and (new.email, new.bloqueada, new.creada_por, new.cuenta_id)
+  elsif not pj.es_sistema() then
+    if not pj.es_admin() and (new.email, new.bloqueada, new.creada_por, new.cuenta_id)
           is distinct from (old.email, old.bloqueada, old.creada_por, old.cuenta_id) then
-    raise exception 'Solo un superadmin bloquea personas o cambia su email';
+      raise exception 'Solo A1/A2 bloquean personas o cambian su email';
+    end if;
+    if old.id <> pj.yo() and not pj.es_superadmin()
+       and exists (select 1 from pj.permisos where persona_id = old.id and rol = 'superadmin') then
+      raise exception 'A un superadmin solo lo modifica otro superadmin';
+    end if;
   end if;
   return new;
 end $$;
@@ -185,7 +247,7 @@ create or replace trigger poner_autor before insert on pj.permisos
 create or replace function pj.tocar_actualizado() returns trigger
 language plpgsql as $$ begin new.actualizado := now(); return new; end $$;
 create or replace trigger tocar before update on pj.diocesis   for each row execute function pj.tocar_actualizado();
-create or replace trigger tocar before update on pj.vicarias   for each row execute function pj.tocar_actualizado();
+create or replace trigger tocar before update on pj.zonas   for each row execute function pj.tocar_actualizado();
 create or replace trigger tocar before update on pj.parroquias for each row execute function pj.tocar_actualizado();
 create or replace trigger tocar before update on pj.eventos    for each row execute function pj.tocar_actualizado();
 
@@ -196,28 +258,32 @@ declare
   fila jsonb := to_jsonb(coalesce(new, old));
 begin
   insert into pj.bitacora (persona_id, tabla, registro_id, accion, diocesis_id, antes, despues)
-  values (pj.yo(), tg_table_name, fila ->> 'id', tg_op,
-          case when tg_table_name = 'diocesis' then fila ->> 'id' else fila ->> 'diocesis_id' end,
+  values (pj.yo(), tg_table_name, coalesce(fila ->> 'id', fila ->> 'persona_id'), tg_op,
+          case when tg_table_name = 'diocesis' then fila ->> 'id'
+               when tg_table_name in ('personas', 'identidades') then null  -- datos personales: solo A1/A2
+               else fila ->> 'diocesis_id' end,
           case when tg_op <> 'INSERT' then to_jsonb(old) end,
           case when tg_op <> 'DELETE' then to_jsonb(new) end);
   return coalesce(new, old);
 end $$;
 create or replace trigger anotar after insert or update or delete on pj.diocesis   for each row execute function pj.anotar();
-create or replace trigger anotar after insert or update or delete on pj.vicarias   for each row execute function pj.anotar();
+create or replace trigger anotar after insert or update or delete on pj.zonas   for each row execute function pj.anotar();
 create or replace trigger anotar after insert or update or delete on pj.parroquias for each row execute function pj.anotar();
 create or replace trigger anotar after insert or update or delete on pj.eventos    for each row execute function pj.anotar();
 create or replace trigger anotar after insert or update or delete on pj.personas   for each row execute function pj.anotar();
 create or replace trigger anotar after insert or update or delete on pj.permisos   for each row execute function pj.anotar();
+create or replace trigger anotar after insert or update or delete on pj.identidades for each row execute function pj.anotar();
 
 -- Políticas RLS ------------------------------------------------------------
 
 alter table pj.diocesis   enable row level security;
-alter table pj.vicarias   enable row level security;
+alter table pj.zonas   enable row level security;
 alter table pj.parroquias enable row level security;
 alter table pj.personas   enable row level security;
 alter table pj.permisos   enable row level security;
 alter table pj.eventos    enable row level security;
 alter table pj.bitacora   enable row level security;
+alter table pj.identidades enable row level security;
 
 -- Territorio: todos leen; cada uno edita lo suyo
 drop policy if exists leer on pj.diocesis;
@@ -225,16 +291,16 @@ create policy leer on pj.diocesis for select using (true);
 drop policy if exists editar on pj.diocesis;
 create policy editar on pj.diocesis for update using (pj.puede_diocesis(id)) with check (pj.puede_diocesis(id));
 
-drop policy if exists leer on pj.vicarias;
-create policy leer on pj.vicarias for select using (true);
-drop policy if exists crear on pj.vicarias;
-create policy crear on pj.vicarias for insert with check (pj.puede_diocesis(diocesis_id));
-drop policy if exists editar on pj.vicarias;
-create policy editar on pj.vicarias for update
-  using (pj.puede_diocesis(diocesis_id) or pj.tiene_rol('moderador_vicaria', id::text))
-  with check (pj.puede_diocesis(diocesis_id) or pj.tiene_rol('moderador_vicaria', id::text));
-drop policy if exists borrar on pj.vicarias;
-create policy borrar on pj.vicarias for delete using (pj.puede_diocesis(diocesis_id));
+drop policy if exists leer on pj.zonas;
+create policy leer on pj.zonas for select using (true);
+drop policy if exists crear on pj.zonas;
+create policy crear on pj.zonas for insert with check (pj.puede_diocesis(diocesis_id));
+drop policy if exists editar on pj.zonas;
+create policy editar on pj.zonas for update
+  using (pj.puede_diocesis(diocesis_id) or pj.tiene_rol('moderador_zonal', id::text))
+  with check (pj.puede_diocesis(diocesis_id) or pj.tiene_rol('moderador_zonal', id::text));
+drop policy if exists borrar on pj.zonas;
+create policy borrar on pj.zonas for delete using (pj.puede_diocesis(diocesis_id));
 
 drop policy if exists leer on pj.parroquias;
 create policy leer on pj.parroquias for select using (true);
@@ -242,60 +308,159 @@ drop policy if exists crear on pj.parroquias;
 create policy crear on pj.parroquias for insert with check (pj.puede_diocesis(diocesis_id));
 drop policy if exists editar on pj.parroquias;
 create policy editar on pj.parroquias for update
-  using (pj.puede_diocesis(diocesis_id) or pj.puede_vicaria(vicaria_id) or pj.tiene_rol('moderador_parroquia', id::text))
-  with check (pj.puede_diocesis(diocesis_id) or pj.puede_vicaria(vicaria_id) or pj.tiene_rol('moderador_parroquia', id::text));
+  using (pj.puede_diocesis(diocesis_id) or pj.puede_zona(zona_id) or pj.tiene_rol('moderador_parroquial', id::text))
+  with check (pj.puede_diocesis(diocesis_id) or pj.puede_zona(zona_id) or pj.tiene_rol('moderador_parroquial', id::text));
 drop policy if exists borrar on pj.parroquias;
 create policy borrar on pj.parroquias for delete using (pj.puede_diocesis(diocesis_id));
 
--- Personas: se invita a alguien (superadmin o admin de diócesis), cada uno ve a "los suyos"
+-- Personas del equipo: invitan A1, A2, B1 y B2; los usuarios (C) se registran con pj.registrarme()
 drop policy if exists leer on pj.personas;
 create policy leer on pj.personas for select using (pj.veo_persona(id));
 drop policy if exists invitar on pj.personas;
-create policy invitar on pj.personas for insert
-  with check (pj.es_superadmin() or pj.tiene_rol('admin_diocesis'));
+create policy invitar on pj.personas for insert with check (pj.puede_invitar());
 drop policy if exists editar on pj.personas;
 create policy editar on pj.personas for update
-  using (id = pj.yo() or pj.es_superadmin()) with check (id = pj.yo() or pj.es_superadmin());
+  using (id = pj.yo() or pj.es_admin()) with check (id = pj.yo() or pj.es_admin());
 drop policy if exists borrar on pj.personas;
 create policy borrar on pj.personas for delete using (pj.es_superadmin());
 
--- Permisos: el superadmin nombra a cualquiera; el admin de diócesis solo moderadores de su diócesis
+-- Permisos: cada rango nombra solo al de abajo (ver pj.puede_otorgar)
 drop policy if exists leer on pj.permisos;
 create policy leer on pj.permisos for select
-  using (persona_id = pj.yo() or pj.es_superadmin() or pj.puede_diocesis(diocesis_id));
+  using (persona_id = pj.yo() or pj.es_admin() or pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
 drop policy if exists otorgar on pj.permisos;
-create policy otorgar on pj.permisos for insert with check (
-  pj.es_superadmin()
-  or (rol in ('moderador_vicaria', 'moderador_parroquia') and pj.tiene_rol('admin_diocesis', diocesis_id)));
+create policy otorgar on pj.permisos for insert
+  with check (pj.puede_otorgar(rol, diocesis_id, zona_id, parroquia_id));
 drop policy if exists quitar on pj.permisos;
-create policy quitar on pj.permisos for delete using (
-  pj.es_superadmin()
-  or (rol in ('moderador_vicaria', 'moderador_parroquia') and pj.tiene_rol('admin_diocesis', diocesis_id)));
+create policy quitar on pj.permisos for delete
+  using (pj.puede_otorgar(rol, diocesis_id, zona_id, parroquia_id));
+
+-- Identidades (cédula, fecha de nacimiento): solo la propia persona y A1/A2.
+-- Se crean con pj.registrarme() y se verifican con pj.verificar_usuario().
+drop policy if exists leer on pj.identidades;
+create policy leer on pj.identidades for select using (persona_id = pj.yo() or pj.es_admin());
+drop policy if exists corregir on pj.identidades;
+create policy corregir on pj.identidades for update using (pj.es_admin()) with check (pj.es_admin());
 
 -- Eventos: el público ve lo publicado; cada uno gestiona su ámbito y los ámbitos de abajo.
--- Borrar de verdad solo el superadmin; los demás marcan "eliminado" u "oculto".
+-- Borrar de verdad solo A1; los demás (también A2) marcan "eliminado" u "oculto".
 drop policy if exists leer on pj.eventos;
 create policy leer on pj.eventos for select using (
   (estado = 'publicado' and eliminado is null)
-  or pj.puede_ambito(diocesis_id, vicaria_id, parroquia_id));
+  or pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
 drop policy if exists crear on pj.eventos;
 create policy crear on pj.eventos for insert
-  with check (pj.puede_ambito(diocesis_id, vicaria_id, parroquia_id));
+  with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
 drop policy if exists editar on pj.eventos;
 create policy editar on pj.eventos for update
-  using (pj.puede_ambito(diocesis_id, vicaria_id, parroquia_id))
-  with check (pj.puede_ambito(diocesis_id, vicaria_id, parroquia_id));
+  using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id))
+  with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
 drop policy if exists borrar on pj.eventos;
 create policy borrar on pj.eventos for delete using (pj.es_superadmin());
 
--- Bitácora: superadmin todo, admin de diócesis lo de su diócesis
+-- Bitácora: A1/A2 todo, B1 lo de su diócesis (sin datos personales)
 drop policy if exists leer on pj.bitacora;
-create policy leer on pj.bitacora for select using (pj.es_superadmin() or pj.puede_diocesis(diocesis_id));
+create policy leer on pj.bitacora for select using (pj.es_admin() or pj.puede_diocesis(diocesis_id));
+
+-- Usuarios (C) -----------------------------------------------------------------
+-- Registro con cédula. Desde 15 años consiente el propio joven; con menos de 15 hace falta
+-- su representante legal (LOPDP art. 21). La cuenta queda "sin verificar" hasta que un
+-- moderador de su parroquia o diócesis confirme identidad (y autorización) en persona.
+
+create or replace function pj.registrarme(
+  p_nombres text, p_apellidos text, p_cedula text, p_fecha_nacimiento date,
+  p_diocesis text, p_parroquia uuid, p_acepto_version text, p_representante jsonb default null
+) returns uuid
+language plpgsql security definer set search_path = pj, public as $$
+declare
+  claims  json := nullif(current_setting('request.jwt.claims', true), '')::json;
+  cuenta  uuid := coalesce(nullif(current_setting('app.cuenta_id', true), ''), claims ->> 'sub')::uuid;
+  correo  text := lower(coalesce(nullif(current_setting('app.email', true), ''), claims ->> 'email'));
+  existente pj.personas;
+  nueva   uuid;
+begin
+  if cuenta is null or correo is null then
+    raise exception 'Primero hay que iniciar sesión';
+  end if;
+  if not pj.cedula_valida(p_cedula) then
+    raise exception 'La cédula no es válida';
+  end if;
+  if p_fecha_nacimiento > current_date then
+    raise exception 'Fecha de nacimiento no válida';
+  end if;
+  if coalesce(trim(p_nombres), '') = '' or coalesce(trim(p_apellidos), '') = '' then
+    raise exception 'Faltan nombres o apellidos';
+  end if;
+  if coalesce(p_acepto_version, '') = '' then
+    raise exception 'Hay que aceptar el aviso de privacidad';
+  end if;
+  if pj.edad(p_fecha_nacimiento) < 15 and (
+       p_representante is null
+       or coalesce(trim(p_representante ->> 'nombres'), '') = ''
+       or not pj.cedula_valida(p_representante ->> 'cedula')
+       or p_representante ->> 'cedula' = p_cedula) then
+    raise exception 'Menores de 15 años necesitan la autorización de su representante legal (nombres y cédula)';
+  end if;
+  if p_parroquia is not null and (select diocesis_id from pj.parroquias where id = p_parroquia) is distinct from p_diocesis then
+    raise exception 'La parroquia no pertenece a esa diócesis';
+  end if;
+
+  select * into existente from pj.personas where cuenta_id = cuenta or lower(email) = correo limit 1;
+  if existente.id is not null then
+    if existente.cuenta_id is not null and existente.cuenta_id <> cuenta then
+      raise exception 'Este correo ya está asociado a otra cuenta';
+    end if;
+    if exists (select 1 from pj.identidades where persona_id = existente.id) then
+      raise exception 'Ya estás registrado';
+    end if;
+    update pj.personas set cuenta_id = cuenta, diocesis_id = p_diocesis, parroquia_id = p_parroquia
+     where id = existente.id;
+    nueva := existente.id;
+  else
+    insert into pj.personas (cuenta_id, email, diocesis_id, parroquia_id)
+    values (cuenta, correo, p_diocesis, p_parroquia) returning id into nueva;
+  end if;
+
+  insert into pj.identidades (persona_id, cedula, nombres, apellidos, fecha_nacimiento, acepto_version, representante)
+  values (nueva, p_cedula, trim(p_nombres), trim(p_apellidos), p_fecha_nacimiento, p_acepto_version,
+          case when pj.edad(p_fecha_nacimiento) < 15 then p_representante end);
+  return nueva;
+exception when unique_violation then
+  raise exception 'Esta cédula ya tiene una cuenta. Si es un error, contacta a tu parroquia.';
+end $$;
+
+-- Un moderador confirma en persona la identidad del joven (y la firma del representante si < 15)
+create or replace function pj.verificar_usuario(persona uuid) returns void
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  if pj.yo() is null or persona = pj.yo() or not pj.usuario_en_mi_ambito(persona) then
+    raise exception 'No puedes verificar a esta persona';
+  end if;
+  update pj.identidades set verificada_por = pj.yo(), verificada_en = now() where persona_id = persona;
+  if not found then raise exception 'Esta persona no tiene identidad registrada'; end if;
+end $$;
+
+-- ¿Puede esta persona participar en espacios con otros jóvenes (p. ej. el futuro chat)?
+create or replace function pj.puede_participar(persona uuid) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select exists (select 1 from pj.personas p join pj.identidades i on i.persona_id = p.id
+                 where p.id = persona and not p.bloqueada and i.verificada_en is not null)
+$$;
+
+-- Lo que un moderador ve de los usuarios de su ámbito: nombre, edad y parroquia.
+-- Nunca la cédula, la fecha de nacimiento, el email ni los datos del representante.
+create or replace view pj.usuarios with (security_barrier) as
+  select p.id as persona_id, i.nombres, i.apellidos, pj.edad(i.fecha_nacimiento) as edad,
+         pj.edad(i.fecha_nacimiento) < 18 as menor_de_edad,
+         p.diocesis_id, p.parroquia_id, i.verificada_en is not null as verificada, p.bloqueada
+    from pj.personas p join pj.identidades i on i.persona_id = p.id
+   where p.id = pj.yo() or pj.usuario_en_mi_ambito(p.id);
 
 -- Privilegios del rol web ------------------------------------------------------
 grant usage on schema pj to pj_web;
 grant select on all tables in schema pj to pj_web;
 grant update on pj.diocesis to pj_web;
-grant insert, update, delete on pj.vicarias, pj.parroquias, pj.personas, pj.eventos to pj_web;
+grant insert, update, delete on pj.zonas, pj.parroquias, pj.personas, pj.eventos to pj_web;
 grant insert, delete on pj.permisos to pj_web;
+grant update on pj.identidades to pj_web;
 grant execute on all functions in schema pj to pj_web;

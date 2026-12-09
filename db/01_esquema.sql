@@ -6,11 +6,13 @@ create schema if not exists pj;
 set search_path = pj, public;
 
 -- Roles de la aplicación ----------------------------------------------------
+-- Rangos del equipo. Los usuarios (C) no tienen fila en permisos: solo persona + identidad.
 create type pj.rol as enum (
-  'superadmin',          -- toda la zona Costa
-  'admin_diocesis',      -- una diócesis
-  'moderador_vicaria',   -- una vicaría / zona pastoral
-  'moderador_parroquia'  -- una parroquia
+  'superadmin',           -- A1: todo
+  'admin',                -- A2: poder general (2-3 cuentas), sin borrados definitivos
+  'moderador_diocesano',  -- B1: una diócesis; lo nombra A1 o A2
+  'moderador_zonal',      -- B2: una zona / vicaría; lo nombra B1
+  'moderador_parroquial'  -- B3: una parroquia; lo nombra B2 (o B1)
 );
 
 create type pj.estado as enum ('borrador', 'publicado', 'oculto');
@@ -26,7 +28,7 @@ create table pj.diocesis (
   actualizado  timestamptz not null default now()
 );
 
-create table pj.vicarias (
+create table pj.zonas (
   id           uuid primary key default gen_random_uuid(),
   diocesis_id  text not null references pj.diocesis(id),
   nombre       text not null,
@@ -39,7 +41,7 @@ create table pj.vicarias (
 create table pj.parroquias (
   id           uuid primary key default gen_random_uuid(),
   diocesis_id  text not null references pj.diocesis(id),
-  vicaria_id   uuid references pj.vicarias(id),
+  zona_id   uuid references pj.zonas(id),
   nombre       text not null,
   ciudad       text,
   descripcion  text,                          -- grupo juvenil, horarios, etc.
@@ -51,16 +53,37 @@ create table pj.parroquias (
 );
 
 -- Personas y permisos -------------------------------------------------------
+-- Toda persona con cuenta: equipo (A1-B3) y usuarios (C).
 -- cuenta_id = id de la cuenta de inicio de sesión (auth.users.id en Supabase).
 -- En un servidor propio el backend puede usar directamente personas.id.
 create table pj.personas (
   id           uuid primary key default gen_random_uuid(),
   cuenta_id    uuid unique,
   email        text not null unique,
-  nombre       text,
+  nombre       text,                          -- nombre visible (equipo)
+  diocesis_id  text references pj.diocesis(id),      -- usuarios: su diócesis
+  parroquia_id uuid references pj.parroquias(id),     -- usuarios: su parroquia (opcional)
   bloqueada    boolean not null default false,
   creada       timestamptz not null default now(),
   creada_por   uuid references pj.personas(id)
+);
+
+-- Identidad de cada usuario (cédula). Datos sensibles: solo los ven la propia persona, A1 y A2.
+-- Los moderadores ven solo nombre, edad y parroquia (vista pj.usuarios).
+create table pj.identidades (
+  persona_id        uuid primary key references pj.personas(id) on delete cascade,
+  cedula            text not null unique,
+  nombres           text not null,
+  apellidos         text not null,
+  fecha_nacimiento  date not null,
+  -- consentimiento (LOPDP art. 21): desde 15 años lo da el titular; antes, su representante legal
+  acepto_version    text not null,                     -- versión del texto de privacidad aceptado
+  acepto_en         timestamptz not null default now(),
+  representante     jsonb,                             -- {"nombres","cedula","parentesco","telefono"} si < 15
+  -- un moderador confirma la identidad (y la autorización del representante) en persona
+  verificada_por    uuid references pj.personas(id),
+  verificada_en     timestamptz,
+  constraint fecha_razonable check (fecha_nacimiento > date '1900-01-01')
 );
 
 create table pj.permisos (
@@ -68,33 +91,33 @@ create table pj.permisos (
   persona_id   uuid not null references pj.personas(id) on delete cascade,
   rol          pj.rol not null,
   diocesis_id  text references pj.diocesis(id),
-  vicaria_id   uuid references pj.vicarias(id) on delete cascade,
+  zona_id   uuid references pj.zonas(id) on delete cascade,
   parroquia_id uuid references pj.parroquias(id) on delete cascade,
   otorgado_por uuid references pj.personas(id),
   otorgado     timestamptz not null default now(),
   -- cada rol lleva exactamente su ámbito
   constraint ambito_correcto check (
-       (rol = 'superadmin'          and diocesis_id is null     and vicaria_id is null     and parroquia_id is null)
-    or (rol = 'admin_diocesis'      and diocesis_id is not null and vicaria_id is null     and parroquia_id is null)
-    or (rol = 'moderador_vicaria'   and diocesis_id is not null and vicaria_id is not null and parroquia_id is null)
-    or (rol = 'moderador_parroquia' and diocesis_id is not null and parroquia_id is not null)
+       (rol in ('superadmin', 'admin') and diocesis_id is null     and zona_id is null     and parroquia_id is null)
+    or (rol = 'moderador_diocesano'      and diocesis_id is not null and zona_id is null     and parroquia_id is null)
+    or (rol = 'moderador_zonal'   and diocesis_id is not null and zona_id is not null and parroquia_id is null)
+    or (rol = 'moderador_parroquial' and diocesis_id is not null and parroquia_id is not null)
   )
 );
 create unique index permisos_unicos on pj.permisos
-  (persona_id, rol, coalesce(diocesis_id, ''), coalesce(vicaria_id::text, ''), coalesce(parroquia_id::text, ''));
+  (persona_id, rol, coalesce(diocesis_id, ''), coalesce(zona_id::text, ''), coalesce(parroquia_id::text, ''));
 
 -- Eventos -------------------------------------------------------------------
--- El nivel sale de qué campos están llenos: zona (ninguno), diócesis, vicaría o parroquia.
+-- El nivel sale de qué campos están llenos: toda la Costa (ninguno), diócesis, zona o parroquia.
 create table pj.eventos (
   id           uuid primary key default gen_random_uuid(),
   diocesis_id  text references pj.diocesis(id),
-  vicaria_id   uuid references pj.vicarias(id),
+  zona_id   uuid references pj.zonas(id),
   parroquia_id uuid references pj.parroquias(id),
   nivel        text generated always as (
                  case when parroquia_id is not null then 'parroquia'
-                      when vicaria_id   is not null then 'vicaria'
+                      when zona_id   is not null then 'zona'
                       when diocesis_id  is not null then 'diocesis'
-                      else 'zona' end) stored,
+                      else 'costa' end) stored,
   titulo       text not null,
   descripcion  text,
   inicio       timestamptz not null,

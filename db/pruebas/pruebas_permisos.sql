@@ -35,23 +35,25 @@ grant execute on all functions in schema prueba to pj_web;
 
 -- Datos de prueba (como dueño) ------------------------------------------------
 insert into pj.personas (email) values
-  ('super@x'), ('admin.daule@x'), ('admin.gye@x'), ('mod.vicaria@x'), ('mod.parroquia@x'), ('bloqueado@x');
+  ('super@x'), ('admin@x'), ('admin2@x'), ('mod.daule@x'), ('mod.gye@x'), ('mod.zonal@x'), ('mod.parroquial@x'), ('bloqueado@x');
 update pj.personas set bloqueada = true where email = 'bloqueado@x';
-insert into pj.vicarias (id, diocesis_id, nombre) values
-  ('00000000-0000-0000-0000-0000000000a1', 'daule', 'Vicaría Norte'),
-  ('00000000-0000-0000-0000-0000000000a2', 'guayaquil', 'Vicaría Centro');
-insert into pj.parroquias (id, diocesis_id, vicaria_id, nombre) values
+insert into pj.zonas (id, diocesis_id, nombre) values
+  ('00000000-0000-0000-0000-0000000000a1', 'daule', 'Zona Norte'),
+  ('00000000-0000-0000-0000-0000000000a2', 'guayaquil', 'Zona Centro');
+insert into pj.parroquias (id, diocesis_id, zona_id, nombre) values
   ('00000000-0000-0000-0000-0000000000b1', 'daule', '00000000-0000-0000-0000-0000000000a1', 'San José'),
   ('00000000-0000-0000-0000-0000000000b2', 'daule', null, 'Santa Lucía'),
   ('00000000-0000-0000-0000-0000000000b3', 'guayaquil', '00000000-0000-0000-0000-0000000000a2', 'Catedral');
-insert into pj.permisos (persona_id, rol, diocesis_id, vicaria_id, parroquia_id)
+insert into pj.permisos (persona_id, rol, diocesis_id, zona_id, parroquia_id)
 select p.id, r.rol::pj.rol, r.d, r.v::uuid, r.par::uuid from pj.personas p join (values
   ('super@x', 'superadmin', null, null, null),
-  ('admin.daule@x', 'admin_diocesis', 'daule', null, null),
-  ('admin.gye@x', 'admin_diocesis', 'guayaquil', null, null),
-  ('mod.vicaria@x', 'moderador_vicaria', 'daule', '00000000-0000-0000-0000-0000000000a1', null),
-  ('mod.parroquia@x', 'moderador_parroquia', 'daule', null, '00000000-0000-0000-0000-0000000000b1'),
-  ('bloqueado@x', 'admin_diocesis', 'daule', null, null)
+  ('admin@x', 'admin', null, null, null),
+  ('admin2@x', 'admin', null, null, null),
+  ('mod.daule@x', 'moderador_diocesano', 'daule', null, null),
+  ('mod.gye@x', 'moderador_diocesano', 'guayaquil', null, null),
+  ('mod.zonal@x', 'moderador_zonal', 'daule', '00000000-0000-0000-0000-0000000000a1', null),
+  ('mod.parroquial@x', 'moderador_parroquial', 'daule', null, '00000000-0000-0000-0000-0000000000b1'),
+  ('bloqueado@x', 'moderador_diocesano', 'daule', null, null)
 ) r(email, rol, d, v, par) on r.email = p.email;
 
 -- 1. Visitante anónimo -------------------------------------------------------
@@ -63,93 +65,104 @@ select prueba.filas('anónimo no edita diócesis', $$update pj.diocesis set desc
 reset role;
 
 -- 2. Admin de Daule ----------------------------------------------------------
-select prueba.como('admin.daule@x');
-select prueba.filas('admin Daule edita su descripción',
+select prueba.como('mod.daule@x');
+select prueba.filas('moderador Daule edita su descripción',
   $$update pj.diocesis set descripcion = 'Somos la PJ de Daule' where id = 'daule'$$, 1);
-select prueba.filas('admin Daule NO edita Guayaquil',
+select prueba.filas('moderador Daule NO edita Guayaquil',
   $$update pj.diocesis set descripcion = 'hack' where id = 'guayaquil'$$, 0);
-select prueba.error('admin Daule no cambia el color',
+select prueba.error('moderador Daule no cambia el color',
   $$update pj.diocesis set color = '#000' where id = 'daule'$$);
-select prueba.ok('admin Daule crea evento diocesano',
+select prueba.ok('moderador Daule crea evento diocesano',
   $$insert into pj.eventos (diocesis_id, titulo, inicio) values ('daule', 'Encuentro diocesano', now())$$);
-select prueba.ok('admin Daule crea borrador',
+select prueba.ok('moderador Daule crea borrador',
   $$insert into pj.eventos (diocesis_id, titulo, inicio, estado) values ('daule', 'Borrador Daule', now(), 'borrador')$$);
-select prueba.error('admin Daule NO crea evento en Guayaquil',
+select prueba.error('moderador Daule NO crea evento en Guayaquil',
   $$insert into pj.eventos (diocesis_id, titulo, inicio) values ('guayaquil', 'x', now())$$);
-select prueba.error('admin Daule NO crea evento de toda la zona',
+select prueba.error('moderador Daule NO crea evento de toda la Costa',
   $$insert into pj.eventos (titulo, inicio) values ('x', now())$$);
-select prueba.error('admin Daule NO crea evento en parroquia de Guayaquil',
+select prueba.error('moderador Daule NO crea evento en parroquia de Guayaquil',
   $$insert into pj.eventos (parroquia_id, titulo, inicio) values ('00000000-0000-0000-0000-0000000000b3', 'x', now())$$);
-select prueba.ok('admin Daule crea una vicaría',
-  $$insert into pj.vicarias (diocesis_id, nombre) values ('daule', 'Vicaría Sur')$$);
-select prueba.error('admin Daule NO crea vicaría en Guayaquil',
-  $$insert into pj.vicarias (diocesis_id, nombre) values ('guayaquil', 'x')$$);
-select prueba.ok('admin Daule invita a una persona',
+select prueba.ok('moderador Daule crea una zona',
+  $$insert into pj.zonas (diocesis_id, nombre) values ('daule', 'Zona Sur')$$);
+select prueba.error('moderador Daule NO crea zona en Guayaquil',
+  $$insert into pj.zonas (diocesis_id, nombre) values ('guayaquil', 'x')$$);
+select prueba.ok('moderador Daule invita a una persona',
   $$insert into pj.personas (email) values ('nuevo@x')$$);
-select prueba.ok('admin Daule nombra moderador de parroquia',
+select prueba.ok('moderador Daule nombra moderador de parroquia',
   $$insert into pj.permisos (persona_id, rol, parroquia_id)
-    select id, 'moderador_parroquia', '00000000-0000-0000-0000-0000000000b2' from pj.personas where email = 'nuevo@x'$$);
-select prueba.error('admin Daule NO nombra otro admin de diócesis',
+    select id, 'moderador_parroquial', '00000000-0000-0000-0000-0000000000b2' from pj.personas where email = 'nuevo@x'$$);
+select prueba.error('moderador Daule NO nombra otro admin de diócesis',
   $$insert into pj.permisos (persona_id, rol, diocesis_id)
-    select id, 'admin_diocesis', 'daule' from pj.personas where email = 'nuevo@x'$$);
-select prueba.error('admin Daule NO nombra superadmin',
+    select id, 'moderador_diocesano', 'daule' from pj.personas where email = 'nuevo@x'$$);
+select prueba.error('moderador Daule NO nombra superadmin',
   $$insert into pj.permisos (persona_id, rol) select id, 'superadmin' from pj.personas where email = 'nuevo@x'$$);
-select prueba.error('admin Daule NO nombra moderador en Guayaquil',
+select prueba.error('moderador Daule NO nombra moderador en Guayaquil',
   $$insert into pj.permisos (persona_id, rol, parroquia_id)
-    select id, 'moderador_parroquia', '00000000-0000-0000-0000-0000000000b3' from pj.personas where email = 'nuevo@x'$$);
-select prueba.filas('admin Daule NO bloquea personas',
-  $$update pj.personas set bloqueada = true where email = 'mod.parroquia@x'$$, 0);
-select prueba.error('admin Daule NO se desbloquea ni cambia su email',
-  $$update pj.personas set email = 'otro@x' where email = 'admin.daule@x'$$);
-select prueba.filas('admin Daule NO borra eventos de verdad', $$delete from pj.eventos$$, 0);
-select prueba.cuenta('admin Daule ve la bitácora de Daule', $$select * from pj.bitacora where diocesis_id = 'daule' and tabla = 'diocesis'$$, 2);
+    select id, 'moderador_parroquial', '00000000-0000-0000-0000-0000000000b3' from pj.personas where email = 'nuevo@x'$$);
+select prueba.filas('moderador Daule NO bloquea personas',
+  $$update pj.personas set bloqueada = true where email = 'mod.parroquial@x'$$, 0);
+select prueba.error('moderador Daule NO se desbloquea ni cambia su email',
+  $$update pj.personas set email = 'otro@x' where email = 'mod.daule@x'$$);
+select prueba.filas('moderador Daule NO borra eventos de verdad', $$delete from pj.eventos$$, 0);
+select prueba.cuenta('moderador Daule ve la bitácora de Daule', $$select * from pj.bitacora where diocesis_id = 'daule' and tabla = 'diocesis'$$, 2);
 reset role;
 
 -- 3. Moderador de parroquia (San José, Daule) --------------------------------
-select prueba.como('mod.parroquia@x');
-select prueba.ok('moderador parroquia crea evento parroquial',
+select prueba.como('mod.parroquial@x');
+select prueba.ok('moderador parroquial crea evento parroquial',
   $$insert into pj.eventos (parroquia_id, titulo, inicio) values ('00000000-0000-0000-0000-0000000000b1', 'Grupo juvenil San José', now())$$);
-select prueba.cuenta('el evento se completa con vicaría y diócesis',
+select prueba.cuenta('el evento se completa con zona y diócesis',
   $$select * from pj.eventos where titulo = 'Grupo juvenil San José' and diocesis_id = 'daule'
-      and vicaria_id = '00000000-0000-0000-0000-0000000000a1' and nivel = 'parroquia'$$, 1);
-select prueba.error('moderador parroquia NO publica en otra parroquia',
+      and zona_id = '00000000-0000-0000-0000-0000000000a1' and nivel = 'parroquia'$$, 1);
+select prueba.error('moderador parroquial NO publica en otra parroquia',
   $$insert into pj.eventos (parroquia_id, titulo, inicio) values ('00000000-0000-0000-0000-0000000000b2', 'x', now())$$);
-select prueba.error('moderador parroquia NO crea evento diocesano',
+select prueba.error('moderador parroquial NO crea evento diocesano',
   $$insert into pj.eventos (diocesis_id, titulo, inicio) values ('daule', 'x', now())$$);
-select prueba.filas('moderador parroquia NO edita eventos diocesanos',
+select prueba.filas('moderador parroquial NO edita eventos diocesanos',
   $$update pj.eventos set titulo = 'hack' where nivel = 'diocesis'$$, 0);
-select prueba.filas('moderador parroquia edita la descripción de su parroquia',
+select prueba.filas('moderador parroquial edita la descripción de su parroquia',
   $$update pj.parroquias set descripcion = 'Nos reunimos los sábados' where id = '00000000-0000-0000-0000-0000000000b1'$$, 1);
-select prueba.error('moderador parroquia NO renombra su parroquia',
+select prueba.error('moderador parroquial NO renombra su parroquia',
   $$update pj.parroquias set nombre = 'otra' where id = '00000000-0000-0000-0000-0000000000b1'$$);
-select prueba.error('moderador parroquia NO mueve su parroquia a otra vicaría',
-  $$update pj.parroquias set vicaria_id = null where id = '00000000-0000-0000-0000-0000000000b1'$$);
-select prueba.filas('moderador parroquia NO edita otra parroquia',
+select prueba.error('moderador parroquial NO mueve su parroquia a otra zona',
+  $$update pj.parroquias set zona_id = null where id = '00000000-0000-0000-0000-0000000000b1'$$);
+select prueba.filas('moderador parroquial NO edita otra parroquia',
   $$update pj.parroquias set descripcion = 'x' where id = '00000000-0000-0000-0000-0000000000b2'$$, 0);
-select prueba.error('moderador parroquia NO pasa su evento a Guayaquil',
+select prueba.error('moderador parroquial NO pasa su evento a Guayaquil',
   $$update pj.eventos set parroquia_id = '00000000-0000-0000-0000-0000000000b3' where titulo = 'Grupo juvenil San José'$$);
-select prueba.cuenta('moderador parroquia NO ve borradores diocesanos',
+select prueba.cuenta('moderador parroquial NO ve borradores diocesanos',
   $$select * from pj.eventos where titulo = 'Borrador Daule'$$, 0);
-select prueba.cuenta('moderador parroquia NO ve la bitácora', $$select * from pj.bitacora$$, 0);
+select prueba.cuenta('moderador parroquial NO ve la bitácora', $$select * from pj.bitacora$$, 0);
 reset role;
 
--- 4. Moderador de vicaría (Vicaría Norte, Daule) ------------------------------
+-- 4. Moderador de zona (Zona Norte, Daule) ------------------------------
 select set_config('prueba.nuevo', (select id::text from pj.personas where email = 'nuevo@x'), true);
-select prueba.como('mod.vicaria@x');
-select prueba.ok('moderador vicaría crea evento de vicaría',
-  $$insert into pj.eventos (vicaria_id, titulo, inicio) values ('00000000-0000-0000-0000-0000000000a1', 'Vigilia vicarial', now())$$);
-select prueba.filas('moderador vicaría edita evento de parroquia de su vicaría',
+select prueba.como('mod.zonal@x');
+select prueba.ok('moderador zonal crea evento de zona',
+  $$insert into pj.eventos (zona_id, titulo, inicio) values ('00000000-0000-0000-0000-0000000000a1', 'Vigilia zonal', now())$$);
+select prueba.filas('moderador zonal edita evento de parroquia de su zona',
   $$update pj.eventos set lugar = 'Templo' where titulo = 'Grupo juvenil San José'$$, 1);
-select prueba.error('moderador vicaría NO publica en parroquia fuera de su vicaría',
+select prueba.error('moderador zonal NO publica en parroquia fuera de su zona',
   $$insert into pj.eventos (parroquia_id, titulo, inicio) values ('00000000-0000-0000-0000-0000000000b2', 'x', now())$$);
-select prueba.error('moderador vicaría NO nombra moderadores',
+select prueba.ok('moderador zonal (B2) nombra B3 en una parroquia de su zona',
   $$insert into pj.permisos (persona_id, rol, parroquia_id)
-    values (current_setting('prueba.nuevo')::uuid, 'moderador_parroquia', '00000000-0000-0000-0000-0000000000b1')$$);
+    values (current_setting('prueba.nuevo')::uuid, 'moderador_parroquial', '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.error('moderador zonal NO nombra B3 fuera de su zona',
+  $$insert into pj.permisos (persona_id, rol, parroquia_id)
+    values (current_setting('prueba.nuevo')::uuid, 'moderador_parroquial', '00000000-0000-0000-0000-0000000000b3')$$);
+select prueba.error('moderador zonal NO nombra otro B2',
+  $$insert into pj.permisos (persona_id, rol, zona_id)
+    values (current_setting('prueba.nuevo')::uuid, 'moderador_zonal', '00000000-0000-0000-0000-0000000000a1')$$);
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.error('moderador parroquial (B3) NO nombra a nadie',
+  $$insert into pj.permisos (persona_id, rol, parroquia_id)
+    values (current_setting('prueba.nuevo')::uuid, 'moderador_parroquial', '00000000-0000-0000-0000-0000000000b1')$$);
 reset role;
 
 -- 5. El admin de la diócesis oculta contenido de un moderador -----------------
-select prueba.como('admin.daule@x');
-select prueba.filas('admin Daule oculta un evento parroquial',
+select prueba.como('mod.daule@x');
+select prueba.filas('moderador Daule oculta un evento parroquial',
   $$update pj.eventos set estado = 'oculto' where titulo = 'Grupo juvenil San José'$$, 1);
 reset role;
 select prueba.como('');
@@ -159,10 +172,10 @@ select prueba.cuenta('el borrador no es público', $$select * from pj.eventos wh
 reset role;
 
 -- 6. Otra diócesis y persona bloqueada ----------------------------------------
-select prueba.como('admin.gye@x');
-select prueba.filas('admin Guayaquil NO edita eventos de Daule',
+select prueba.como('mod.gye@x');
+select prueba.filas('moderador Guayaquil NO edita eventos de Daule',
   $$update pj.eventos set titulo = 'hack' where diocesis_id = 'daule'$$, 0);
-select prueba.cuenta('admin Guayaquil NO ve la bitácora de Daule',
+select prueba.cuenta('moderador Guayaquil NO ve la bitácora de Daule',
   $$select * from pj.bitacora where diocesis_id = 'daule'$$, 0);
 reset role;
 select prueba.como('bloqueado@x');
@@ -170,15 +183,99 @@ select prueba.error('persona bloqueada NO publica',
   $$insert into pj.eventos (diocesis_id, titulo, inicio) values ('daule', 'x', now())$$);
 reset role;
 
--- 7. Superadmin ---------------------------------------------------------------
+-- 7. Admin general (A2) -------------------------------------------------------
+select prueba.como('admin@x');
+select prueba.filas('A2 edita Guayaquil', $$update pj.diocesis set descripcion = 'PJ Guayaquil' where id = 'guayaquil'$$, 1);
+select prueba.ok('A2 crea evento de toda la Costa', $$insert into pj.eventos (titulo, inicio) values ('Encuentro Costa', now())$$);
+select prueba.ok('A2 cambia el color de una diócesis', $$update pj.diocesis set color = '#123456' where id = 'galapagos'$$);
+select prueba.ok('A2 nombra moderador diocesano (B1)',
+  $$insert into pj.permisos (persona_id, rol, diocesis_id) values (current_setting('prueba.nuevo')::uuid, 'moderador_diocesano', 'esmeraldas')$$);
+select prueba.error('A2 NO nombra otro A2',
+  $$insert into pj.permisos (persona_id, rol) values (current_setting('prueba.nuevo')::uuid, 'admin')$$);
+select prueba.error('A2 NO nombra A1',
+  $$insert into pj.permisos (persona_id, rol) values (current_setting('prueba.nuevo')::uuid, 'superadmin')$$);
+select prueba.filas('A2 bloquea a un moderador', $$update pj.personas set bloqueada = true where email = 'mod.gye@x'$$, 1);
+select prueba.error('A2 NO bloquea a A1', $$update pj.personas set bloqueada = true where email = 'super@x'$$);
+select prueba.filas('A2 NO borra eventos de verdad', $$delete from pj.eventos$$, 0);
+select prueba.filas('A2 NO borra personas', $$delete from pj.personas where email = 'nuevo@x'$$, 0);
+select prueba.filas('A2 NO quita el rango a otro A2', $$delete from pj.permisos where rol = 'admin'$$, 0);
+reset role;
+
+-- 8. Usuarios (C): registro con cédula y protección de sus datos ----------------
+create function prueba.cuenta_nueva(correo text) returns void language plpgsql as $$
+begin
+  perform set_config('app.persona_id', '', true);
+  perform set_config('app.cuenta_id', gen_random_uuid()::text, true);
+  perform set_config('app.email', correo, true);
+  perform set_config('role', 'pj_web', true);
+end $$;
+grant execute on function prueba.cuenta_nueva(text) to pj_web;
+
+select prueba.cuenta_nueva('ana@x');
+select prueba.error('cédula inválida no se acepta',
+  $$select pj.registrarme('Ana', 'Pérez', '0912345670', date '2009-05-01', 'daule', '00000000-0000-0000-0000-0000000000b1', 'v1')$$);
+select prueba.error('sin aceptar el aviso de privacidad no hay registro',
+  $$select pj.registrarme('Ana', 'Pérez', '0912345675', date '2009-05-01', 'daule', '00000000-0000-0000-0000-0000000000b1', '')$$);
+select prueba.error('parroquia de otra diócesis no se acepta',
+  $$select pj.registrarme('Ana', 'Pérez', '0912345675', date '2009-05-01', 'daule', '00000000-0000-0000-0000-0000000000b3', 'v1')$$);
+select prueba.ok('joven de 17 años se registra solo',
+  $$select pj.registrarme('Ana', 'Pérez', '0912345675', (current_date - interval '17 years')::date, 'daule', '00000000-0000-0000-0000-0000000000b1', 'v1')$$);
+select prueba.cuenta('Ana ve su propia identidad', $$select * from pj.identidades$$, 1);
+select prueba.filas('Ana NO cambia su fecha de nacimiento', $$update pj.identidades set fecha_nacimiento = date '2000-01-01'$$, 0);
+select prueba.error('Ana NO se registra dos veces',
+  $$select pj.registrarme('Ana', 'Pérez', '0923456784', (current_date - interval '17 years')::date, 'daule', null, 'v1')$$);
+reset role;
+
+select prueba.cuenta_nueva('beto@x');
+select prueba.error('menor de 15 sin representante NO se registra',
+  $$select pj.registrarme('Beto', 'Ruiz', '0923456784', (current_date - interval '13 years')::date, 'guayaquil', null, 'v1')$$);
+select prueba.error('la misma cédula NO abre otra cuenta',
+  $$select pj.registrarme('Beto', 'Ruiz', '0912345675', (current_date - interval '16 years')::date, 'guayaquil', null, 'v1')$$);
+select prueba.ok('menor de 15 con representante se registra',
+  $$select pj.registrarme('Beto', 'Ruiz', '0923456784', (current_date - interval '13 years')::date, 'guayaquil', null, 'v1',
+      '{"nombres": "Rosa Ruiz", "cedula": "1304567892", "parentesco": "madre"}')$$);
+select prueba.cuenta('Beto NO ve datos de otros usuarios', $$select * from pj.usuarios where nombres = 'Ana'$$, 0);
+reset role;
+
+select prueba.como('mod.daule@x');
+select prueba.cuenta('B1 Daule ve a Ana (nombre y edad)', $$select * from pj.usuarios where nombres = 'Ana' and edad = 17$$, 1);
+select prueba.cuenta('B1 Daule NO ve a Beto (Guayaquil)', $$select * from pj.usuarios where nombres = 'Beto'$$, 0);
+select prueba.cuenta('B1 Daule NO ve cédulas ni fechas de nacimiento', $$select * from pj.identidades$$, 0);
+select prueba.cuenta('B1 Daule NO ve el email de Ana', $$select * from pj.personas where email = 'ana@x'$$, 0);
+select prueba.cuenta('la bitácora de B1 no tiene datos personales',
+  $$select * from pj.bitacora where tabla in ('personas', 'identidades')$$, 0);
+reset role;
+
+select set_config('prueba.ana', (select id::text from pj.personas where email = 'ana@x'), true);
+select prueba.como('mod.parroquial@x');
+select prueba.cuenta('B3 de San José ve a Ana', $$select * from pj.usuarios where nombres = 'Ana' and not verificada$$, 1);
+select prueba.cuenta('Ana aún no puede participar (sin verificar)',
+  $$select 1 where pj.puede_participar(current_setting('prueba.ana')::uuid)$$, 0);
+select prueba.ok('B3 de San José verifica a Ana en persona',
+  $$select pj.verificar_usuario(current_setting('prueba.ana')::uuid)$$);
+select prueba.cuenta('Ana ya puede participar',
+  $$select 1 where pj.puede_participar(current_setting('prueba.ana')::uuid)$$, 1);
+reset role;
+select prueba.como('mod.gye@x');
+select prueba.error('B1 de otra diócesis NO verifica a Ana',
+  $$select pj.verificar_usuario(current_setting('prueba.ana')::uuid)$$);
+reset role;
+select prueba.como('admin@x');
+select prueba.cuenta('A2 ve la identidad completa de los usuarios', $$select * from pj.identidades$$, 2);
+select prueba.filas('A2 bloquea a un usuario', $$update pj.personas set bloqueada = true where email = 'ana@x'$$, 1);
+reset role;
+select prueba.cuenta('un usuario bloqueado ya no puede participar',
+  $$select 1 where pj.puede_participar(current_setting('prueba.ana')::uuid)$$, 0);
+
+-- 9. Superadmin (A1) -------------------------------------------------------------
 select prueba.como('super@x');
-select prueba.ok('superadmin crea evento de toda la zona',
+select prueba.ok('superadmin crea evento de toda la Costa',
   $$insert into pj.eventos (titulo, inicio) values ('JNJ Babahoyo', now())$$);
 select prueba.filas('superadmin edita Guayaquil', $$update pj.diocesis set descripcion = 'x' where id = 'guayaquil'$$, 1);
 select prueba.filas('superadmin bloquea a una persona', $$update pj.personas set bloqueada = true where email = 'nuevo@x'$$, 1);
-select prueba.filas('superadmin borra de verdad', $$delete from pj.eventos where titulo = 'Vigilia vicarial'$$, 1);
+select prueba.filas('superadmin borra de verdad', $$delete from pj.eventos where titulo = 'Vigilia zonal'$$, 1);
 select prueba.ok('superadmin nombra admin de diócesis',
-  $$insert into pj.permisos (persona_id, rol, diocesis_id) select id, 'admin_diocesis', 'babahoyo' from pj.personas where email = 'nuevo@x'$$);
+  $$insert into pj.permisos (persona_id, rol, diocesis_id) select id, 'moderador_diocesano', 'babahoyo' from pj.personas where email = 'nuevo@x'$$);
 reset role;
 
 select 'TODAS LAS PRUEBAS PASARON' as resultado;

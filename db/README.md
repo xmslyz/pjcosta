@@ -1,34 +1,56 @@
 # Baza danych panelu administratorów (PostgreSQL)
 
-Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam kod działa na Supabase (testy, ok. miesiąc) i na własnym serwerze PJ później. Obecna strona (`index.html`) jeszcze z tej bazy nie korzysta.
+Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam kod działa na Supabase (testy) i na własnym serwerze PJ później. Obecna strona (`index.html`) jeszcze z tej bazy nie korzysta.
 
 ## Pliki
 
 | Plik | Co robi |
 |---|---|
-| `01_esquema.sql` | tabele: `diocesis`, `vicarias`, `parroquias`, `personas`, `permisos`, `eventos`, `bitacora` |
-| `02_seguridad.sql` | uprawnienia w samej bazie (Row Level Security), wyzwalacze, dziennik zmian; można uruchomić ponownie |
+| `01_esquema.sql` | tabele: `diocesis`, `zonas`, `parroquias`, `personas`, `identidades`, `permisos`, `eventos`, `bitacora` |
+| `02_seguridad.sql` | uprawnienia w samej bazie (Row Level Security), rejestracja użytkowników, dziennik zmian; można uruchomić ponownie |
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
-| `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą zaproszoną przez admina |
-| `pruebas/pruebas_permisos.sql` | 49 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
+| `pruebas/pruebas_permisos.sql` | 87 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
-## Role
+## Rangi
 
-| Rola | Zakres | Może |
-|---|---|---|
-| `superadmin` | cała Zona Costa | wszystko; jedyny, który blokuje osoby, usuwa na stałe i mianuje adminów diecezji |
-| `admin_diocesis` | 1 diecezja | opis i kontakt diecezji, wydarzenia diecezjalne, wikariaty i parafie, zaprasza osoby i mianuje moderatorów w swojej diecezji, poprawia i ukrywa ich treści |
-| `moderador_vicaria` | 1 wikariat | opis wikariatu, wydarzenia wikariatu i parafii z tego wikariatu |
-| `moderador_parroquia` | 1 parafia | opis parafii, wydarzenia parafialne |
+| Ranga | Rola w bazie | Zakres | Może | Kto nadaje |
+|---|---|---|---|---|
+| A1 | `superadmin` | wszystko | wszystko, także usuwać na stałe i nadawać A1/A2 | A1 |
+| A2 | `admin` | cała Costa | to co A1 w treściach, blokuje osoby (poza A1), nadaje B1; nie usuwa na stałe | A1 |
+| B1 | `moderador_diocesano` | 1 diecezja | opis diecezji, wydarzenia, strefy i parafie; nadaje B2 i B3 w swojej diecezji | A1, A2 |
+| B2 | `moderador_zonal` | 1 strefa (wikariat) | opis strefy, wydarzenia strefy i jej parafii; nadaje B3 w swojej strefie | B1 (i wyżej) |
+| B3 | `moderador_parroquial` | 1 parafia | opis parafii, wydarzenia parafialne | B2 (i wyżej) |
+| C | (bez rangi) | — | ogląda; przyszły czat „Spontana!” | rejestracja z cédulą |
 
-Domyślne ustalenia (do zmiany): wydarzenia pojawiają się od razu jako `publicado`, a admin diecezji może je ukryć (`oculto`); moderator wikariatu może poprawiać treści parafii swojego wikariatu. Nikt poza superadminem nie usuwa na stałe: pozostali ustawiają `eliminado` lub `oculto`, a każda zmiana trafia do `bitacora`.
+Wydarzenia pojawiają się od razu; każdy wyżej w hierarchii może je ukryć (`oculto`). Na stałe usuwa tylko A1, pozostali ustawiają `eliminado`. Każda zmiana trafia do `bitacora`.
+
+## Użytkownicy C i ochrona nieletnich
+
+Ustawa o ochronie danych (LOPDP, art. 21) pozwala młodym od 15 lat samodzielnie zgodzić się na przetwarzanie danych; poniżej 15 lat potrzebna jest zgoda przedstawiciela ustawowego. Przynależność do duszpasterstwa ujawnia wyznanie, a to dana wrażliwa (art. 4 i 26), więc potrzebna jest wyraźna zgoda z opisanym celem.
+
+- Rejestracja przez `pj.registrarme(...)`: imiona, nazwiska, cédula (sprawdzana cyfra kontrolna), data urodzenia, diecezja, parafia, wersja zaakceptowanej informacji o prywatności.
+- Poniżej 15 lat: bez imienia i cédula przedstawiciela rejestracja nie przechodzi.
+- Jedna cédula = jedno konto.
+- Konto jest „niezweryfikowane”, dopóki moderator jego parafii, strefy lub diecezji nie potwierdzi tożsamości osobiście (`pj.verificar_usuario`). Cédula nie jest sprawdzana w Registro Civil, więc ta weryfikacja na miejscu jest jedyną pewnością, że ktoś nie wpisał cudzego numeru.
+- Cédula, data urodzenia i dane przedstawiciela widzą tylko sam użytkownik oraz A1/A2. Moderatorzy w widoku `pj.usuarios` widzą wyłącznie imię, nazwisko, wiek, parafię i to, czy konto jest zweryfikowane. Nie widzą e-maila.
+- `pj.puede_participar(osoba)` zwraca prawdę tylko dla konta zweryfikowanego i niezablokowanego. Przyszły czat ma wpuszczać wyłącznie takie osoby.
+
+### Zasady dla przyszłego czatu „Spontana!” (propozycja, jeszcze nie zbudowane)
+
+1. Tylko pokoje grupowe moderowane przez B1–B3; żadnych prywatnych wiadomości między dorosłym a niepełnoletnim.
+2. Osobne pokoje według wieku (np. poniżej 15, 15–17, 18+); dorośli z zespołu są w pokoju widoczni jako moderatorzy.
+3. Przycisk „zgłoś” przy każdej wiadomości, szybkie wyciszenie i blokada przez moderatora, zgłoszenia trafiają do B1 i A1/A2.
+4. Wiadomości przechowywane przez określony czas i widoczne dla moderatorów; bez znikających wiadomości.
+5. Dla niepełnoletnich bez wysyłania zdjęć, numerów telefonu i linków (filtr po stronie bazy).
+6. Moderatorzy podpisują kodeks postępowania diecezji w sprawie ochrony małoletnich, zanim dostaną rangę.
 
 ## Kto jest zalogowany
 
 Baza sama sprawdza, kim jest użytkownik:
 
-- **własny serwer**: backend łączy się jako rola `pj_web` i w każdej transakcji robi `SET LOCAL app.persona_id = '<uuid osoby>'`;
-- **Supabase**: czyta `sub` z tokenu logowania (JWT), więc wystarczy biblioteka `supabase-js` w przeglądarce.
+- **własny serwer**: backend łączy się rolą należącą do `pj_web` i w każdej transakcji robi `SET LOCAL app.cuenta_id = '<id konta>'` (przy rejestracji także `app.email`);
+- **Supabase**: czyta `sub` i `email` z tokenu logowania (JWT), więc wystarczy biblioteka `supabase-js` w przeglądarce.
 
 Bez zalogowania widać tylko opublikowane treści.
 
@@ -37,9 +59,11 @@ Bez zalogowania widać tylko opublikowane treści.
 1. Załóż projekt na supabase.com.
 2. W SQL Editor wklej i uruchom po kolei `01`, `02`, `03`, `04`.
 3. Settings → API → Exposed schemas: dodaj `pj`.
-4. Authentication → Providers: włącz Email (link na e-mail). Przypadkowe konta nie dostają żadnych uprawnień, dopóki admin nie doda osoby z tym e-mailem.
+4. Authentication → Providers: włącz Email (link na e-mail).
 5. Dodaj pierwszego superadmina (instrukcja na dole `03_datos_iniciales.sql`).
-6. Darmowy projekt zasypia po tygodniu bez ruchu, więc w czasie testów trzeba go używać albo ustawić automatyczne odpytywanie.
+6. Darmowy projekt zasypia po tygodniu bez ruchu.
+
+Na czas testów używaj zmyślonych danych, nie prawdziwych cédul młodzieży.
 
 ## Uruchomienie na własnym serwerze
 
@@ -47,7 +71,6 @@ Bez zalogowania widać tylko opublikowane treści.
 createdb pastoral
 psql -d pastoral -c "create role pj_web nologin;"
 psql -d pastoral -f 01_esquema.sql -f 02_seguridad.sql -f 03_datos_iniciales.sql
-# backend loguje się rolą członkowską pj_web, np.:
 psql -d pastoral -c "create role pj_api login password '...' in role pj_web;"
 ```
 
