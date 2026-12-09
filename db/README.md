@@ -6,12 +6,12 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 
 | Plik | Co robi |
 |---|---|
-| `01_esquema.sql` | tabele: `diocesis`, `zonas`, `parroquias`, `personas`, `identidades`, `documentos`, `permisos`, `eventos`, `grupos`, `retos`, `solicitudes`, `formularios`, `bitacora` |
+| `01_esquema.sql` | tabele: `diocesis`, `zonas`, `parroquias`, `personas`, `identidades`, `documentos`, `permisos`, `eventos`, `grupos`, `retos`, `materiales`, `solicitudes`, `formularios`, `bitacora` |
 | `02_seguridad.sql` | uprawnienia w samej bazie (Row Level Security), rejestracja użytkowników, dziennik zmian; można uruchomić ponownie |
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 150 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 177 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -67,6 +67,17 @@ Tabela `pj.retos`. Pola potrzebne stronie:
 | `propuesto_a`, `propuesta` | wysłany wyżej: do `zona`, `diocesis` lub `general`; stan `pendiente`, `aprobada`, `rechazada` (+ `motivo`) |
 
 Każdy pisze retos swojego poziomu (A2: ogólne, B1: diecezjalne, B2: strefowe, B3: parafialne). `pj.proponer_reto(id, 'zona'|'diocesis'|'general')` wysyła wyżej; `pj.decidir_reto(id, true|false, motivo)` zatwierdza ten, kto zarządza poziomem docelowym (ogólne: A1/A2). Po zatwierdzeniu reto przechodzi na wyższy poziom, a podpis zostaje. Strona pobiera np. `select texto, firma, nivel from pj.retos where estado = 'publicado' and (fecha = current_date or fecha is null)` dla diecezji/parafii, którą ogląda.
+
+## Formación (materiały)
+
+Tabela `pj.materiales`: PDF lub inny plik (do 15 MB, w bazie) albo link `https://` (YouTube, Spotify, strona).
+
+- **Gdzie** (`diocesis_id`, `zona_id`, `parroquia_id`, wszystkie puste = ogólne) i **dla kogo** (`audiencia`: tablica z `B1`, `B2`, `B3`, `C`, `D`).
+- Odbiorców można wybrać tylko na swoim poziomie i niżej: przy diecezji B1–D, przy strefie B2–D, przy parafii B3–D. A1/A2 widzą wszystko.
+- B2 Zony Norte wysyła materiał z `audiencia = {B2,B3}`: widzą go B3 parafii tej strefy, a jej młodzież (C) już nie.
+- C widzi tylko po weryfikacji i tylko w swoim terenie; D to wszyscy bez logowania.
+- `pj.proponer_material(id)` proponuje zawsze o jeden poziom wyżej (parafia → strefa, a bez strefy → diecezja; strefa → diecezja; diecezja → ogólne). `pj.decidir_material(id, true|false, motivo)` zatwierdza ten, kto zarządza wyższym poziomem; podpis (`firma`) zostaje, a zatwierdzający może poszerzyć odbiorców.
+- Strona dla odbiorców: `select titulo, descripcion, tipo, url, firma, tiempo from pj.materiales` zwraca już tylko to, co zalogowana osoba może zobaczyć.
 
 ## Gość D i formularze
 

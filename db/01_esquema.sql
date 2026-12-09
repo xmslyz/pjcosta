@@ -241,3 +241,43 @@ create table pj.retos (
   actualizado  timestamptz not null default now()
 );
 create index retos_fecha on pj.retos (fecha);
+
+-- Formación: materiales por rangos ---------------------------------------------------
+-- Ámbito (dónde): general, diócesis, zona o parroquia, como en eventos.
+-- Audiencia (quién lo ve): rangos al nivel del ámbito o por debajo.
+--   general/diócesis: B1, B2, B3, C, D · zona: B2, B3, C, D · parroquia: B3, C, D
+--   (A1/A2 ven todo; C = jóvenes verificados; D = público sin cuenta)
+create table pj.materiales (
+  id           uuid primary key default gen_random_uuid(),
+  titulo       text not null check (length(titulo) between 3 and 140),
+  descripcion  text check (length(descripcion) <= 2000),
+  tipo         text not null check (tipo in ('pdf', 'documento', 'video', 'audio', 'enlace', 'imagen')),
+  url          text check (url ~ '^https://'),           -- YouTube, Spotify, página web...
+  archivo      bytea,                                    -- o un archivo subido
+  formato      text,
+  nombre_archivo text,
+  tiempo       text check (tiempo in ('adviento', 'navidad', 'cuaresma', 'pascua', 'ordinario')),
+  audiencia    text[] not null check (cardinality(audiencia) > 0 and audiencia <@ array['B1', 'B2', 'B3', 'C', 'D']),
+  diocesis_id  text references pj.diocesis(id),
+  zona_id      uuid references pj.zonas(id),
+  parroquia_id uuid references pj.parroquias(id),
+  nivel        text generated always as (
+                 case when parroquia_id is not null then 'parroquia'
+                      when zona_id      is not null then 'zona'
+                      when diocesis_id  is not null then 'diocesis'
+                      else 'general' end) stored,
+  firma        text,                                     -- quién lo comparte; no cambia al subir de nivel
+  estado       pj.estado not null default 'publicado',
+  propuesta    text check (propuesta in ('pendiente', 'aprobada', 'rechazada')),
+  motivo       text,
+  decidido_por uuid references pj.personas(id),
+  autor_id     uuid references pj.personas(id),
+  creado       timestamptz not null default now(),
+  actualizado  timestamptz not null default now(),
+  constraint url_o_archivo check ((url is not null) <> (archivo is not null)),
+  constraint archivo_tamano check (archivo is null or octet_length(archivo) <= 15 * 1024 * 1024),
+  constraint audiencia_segun_ambito check (
+       (parroquia_id is not null and audiencia <@ array['B3', 'C', 'D'])
+    or (parroquia_id is null and zona_id is not null and audiencia <@ array['B2', 'B3', 'C', 'D'])
+    or (parroquia_id is null and zona_id is null))
+);

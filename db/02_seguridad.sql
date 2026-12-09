@@ -22,12 +22,13 @@ end $$;
 
 create or replace function pj.yo() returns uuid
 language sql stable security definer set search_path = pj, public as $$
+  -- app.persona_id manda; si no está, la cuenta (app.cuenta_id o el "sub" del JWT)
   select p.id from pj.personas p
   where not p.bloqueada
-    and (p.id = nullif(current_setting('app.persona_id', true), '')::uuid
-         or p.cuenta_id = coalesce(nullif(current_setting('app.cuenta_id', true), ''),
-                                   nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub')::uuid)
-  limit 1
+    and case when nullif(current_setting('app.persona_id', true), '') is not null
+             then p.id = current_setting('app.persona_id', true)::uuid
+             else p.cuenta_id = coalesce(nullif(current_setting('app.cuenta_id', true), ''),
+                                         nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub')::uuid end
 $$;
 
 -- Los rangos B solo cuentan cuando la persona está verificada (identidad confirmada).
@@ -679,6 +680,113 @@ create or replace view pj.usuarios with (security_barrier) as
     from pj.personas p join pj.identidades i on i.persona_id = p.id
    where p.id = pj.yo() or pj.usuario_en_mi_ambito(p.id);
 
+-- Formación (materiales) ---------------------------------------------------------------
+-- ¿El punto (d, z, p) está dentro del ámbito (md, mz, mp)?
+create or replace function pj.dentro(md text, mz uuid, mp uuid, d text, z uuid, p uuid) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select case when mp is not null then p = mp
+              when mz is not null then z = mz or (select zona_id from pj.parroquias where id = p) = mz
+              when md is not null then d = md
+              else true end
+$$;
+
+-- ¿Puedo ver este material como destinatario?
+create or replace function pj.veo_material(m pj.materiales) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select m.estado = 'publicado' and (
+       'D' = any(m.audiencia)
+    or ('C' = any(m.audiencia) and pj.puede_participar(pj.yo())
+        and exists (select 1 from pj.personas u where u.id = pj.yo()
+                    and pj.dentro(m.diocesis_id, m.zona_id, m.parroquia_id, u.diocesis_id, null, u.parroquia_id)))
+    or exists (select 1 from pj.permisos x
+               where x.persona_id = pj.yo()
+                 and pj.tiene_rol(x.rol, case x.rol when 'moderador_diocesano' then x.diocesis_id
+                                                    when 'moderador_zonal' then x.zona_id::text
+                                                    when 'moderador_parroquial' then x.parroquia_id::text end)
+                 and (case x.rol when 'moderador_diocesano' then 'B1' when 'moderador_zonal' then 'B2'
+                                 when 'moderador_parroquial' then 'B3' end) = any(m.audiencia)
+                 and pj.dentro(m.diocesis_id, m.zona_id, m.parroquia_id, x.diocesis_id, x.zona_id, x.parroquia_id)))
+$$;
+
+-- Siguiente nivel hacia arriba (siempre uno solo): parroquia → zona (o diócesis si no hay zona) → diócesis → general
+create or replace function pj.nivel_superior(m pj.materiales, out d text, out z uuid, out p uuid)
+language sql stable security definer set search_path = pj, public as $$
+  select case when m.parroquia_id is not null or m.zona_id is not null then m.diocesis_id end,
+         case when m.parroquia_id is not null then (select zona_id from pj.parroquias where id = m.parroquia_id) end,
+         null::uuid
+$$;
+
+create or replace function pj.preparar_material() returns trigger
+language plpgsql set search_path = pj, public as $$
+begin
+  if tg_op = 'INSERT' then
+    new.autor_id := pj.yo(); new.creado := now();
+    new.firma := pj.nombre_ambito(new.diocesis_id, new.zona_id, new.parroquia_id);
+    new.propuesta := null; new.motivo := null; new.decidido_por := null;
+  elsif not pj.es_sistema() then
+    new.autor_id := old.autor_id; new.creado := old.creado; new.firma := old.firma;
+    new.propuesta := old.propuesta; new.motivo := old.motivo; new.decidido_por := old.decidido_por;
+  end if;
+  return new;
+end $$;
+create or replace trigger completar_ambito before insert or update on pj.materiales
+  for each row execute function pj.completar_ambito();
+create or replace trigger preparar_material before insert or update on pj.materiales
+  for each row execute function pj.preparar_material();
+create or replace trigger tocar before update on pj.materiales for each row execute function pj.tocar_actualizado();
+create or replace trigger anotar after insert or update or delete on pj.materiales for each row execute function pj.anotar();
+
+-- Proponer al nivel inmediatamente superior (nunca saltando niveles)
+create or replace function pj.proponer_material(material uuid) returns void
+language plpgsql security definer set search_path = pj, public as $$
+declare m pj.materiales;
+begin
+  select * into m from pj.materiales where id = material;
+  if m.id is null or not pj.puede_ambito(m.diocesis_id, m.zona_id, m.parroquia_id) then
+    raise exception 'No puedes proponer este material';
+  end if;
+  if m.nivel = 'general' then raise exception 'Este material ya es general'; end if;
+  if m.propuesta = 'pendiente' then raise exception 'Ya está propuesto'; end if;
+  update pj.materiales set propuesta = 'pendiente', motivo = null, decidido_por = null where id = material;
+end $$;
+
+create or replace function pj.puede_aprobar_material(m pj.materiales) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select m.propuesta = 'pendiente' and (select pj.puede_ambito(x.d, x.z, x.p) from pj.nivel_superior(m) x)
+$$;
+
+-- Aprobar: sube un nivel (la firma se conserva); quien aprueba puede luego ampliar la audiencia
+create or replace function pj.decidir_material(material uuid, aprobar boolean, razon text default null) returns void
+language plpgsql security definer set search_path = pj, public as $$
+declare m pj.materiales; dst record;
+begin
+  select * into m from pj.materiales where id = material;
+  if m.id is null or not pj.puede_aprobar_material(m) then
+    raise exception 'No puedes decidir sobre este material';
+  end if;
+  select * into dst from pj.nivel_superior(m);
+  if aprobar then
+    update pj.materiales set diocesis_id = dst.d, zona_id = dst.z, parroquia_id = dst.p,
+           propuesta = 'aprobada', decidido_por = pj.yo(), motivo = null where id = material;
+  else
+    update pj.materiales set propuesta = 'rechazada', decidido_por = pj.yo(), motivo = razon where id = material;
+  end if;
+end $$;
+
+alter table pj.materiales enable row level security;
+drop policy if exists leer on pj.materiales;
+create policy leer on pj.materiales for select using (
+  pj.es_admin() or pj.veo_material(materiales)
+  or pj.puede_ambito(diocesis_id, zona_id, parroquia_id) or pj.puede_aprobar_material(materiales));
+drop policy if exists crear on pj.materiales;
+create policy crear on pj.materiales for insert with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+drop policy if exists editar on pj.materiales;
+create policy editar on pj.materiales for update
+  using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id))
+  with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+drop policy if exists borrar on pj.materiales;
+create policy borrar on pj.materiales for delete using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+
 -- Privilegios del rol web ------------------------------------------------------
 grant usage on schema pj to pj_web;
 grant select on all tables in schema pj to pj_web;
@@ -691,4 +799,5 @@ grant insert, update, delete on pj.formularios to pj_web;
 grant insert, update, delete on pj.grupos to pj_web;
 grant insert, update on pj.solicitudes to pj_web;
 grant insert, update, delete on pj.retos to pj_web;
+grant insert, update, delete on pj.materiales to pj_web;
 grant execute on all functions in schema pj to pj_web;

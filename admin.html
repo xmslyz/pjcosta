@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel PJ Costa</title>
-<meta name="claude:search" content="Panel de moderadores de la Pastoral Juvenil Zona Costa en modo demostración. Un moderador diocesano edita la descripción de su diócesis, publica eventos y retos del día, aprueba retos propuestos, gestiona grupos juveniles de parroquias, nombra moderadores, verifica jóvenes y responde mensajes. Botones grandes tipo sticker con bordes negros, pensado para el teléfono.">
+<meta name="claude:search" content="Panel de moderadores de la Pastoral Juvenil Zona Costa en modo demostración. Un moderador diocesano edita la descripción de su diócesis, publica eventos y retos del día, comparte materiales de formación eligiendo quién los ve, aprueba retos propuestos, gestiona grupos juveniles de parroquias, nombra moderadores, verifica jóvenes y responde mensajes. Botones grandes tipo sticker con bordes negros, pensado para el teléfono.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -44,7 +44,7 @@ h2{font-size:20px;margin:28px 0 10px;font-weight:800}
 .tile strong{font-size:18px;line-height:1.2}
 .tile small{color:var(--soft);font-size:14px}
 .tile .count{position:absolute;top:10px;right:10px;background:var(--mango);color:#0c2427;border:2px solid #0c2427;border-radius:99px;font-weight:800;font-size:14px;padding:1px 9px}
-.tile.later{opacity:.75}
+.mico svg{display:block;box-sizing:content-box;width:26px;height:26px;padding:8px;border:2px solid #0c2427;border-radius:10px;background:var(--dio);color:#0c2427}
 .list{display:grid;gap:12px}
 .item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:14px}
 .item.noicon{grid-template-columns:minmax(0,1fr)}
@@ -137,6 +137,7 @@ const ICON={
  stat:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
  hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
  star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',
+ book:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>',
  eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
 const ico=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[k]+'</svg>';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -190,6 +191,12 @@ function seed(){return{
   {id:'r3',texto:'Reza por la persona que más te cuesta perdonar.',fecha:'',tiempo:'adviento',nivel:'z1',firma:'Zona Norte · Daule',estado:'pub',prop:'pendiente',propA:'diocesis',motivo:''},
   {id:'r4',texto:'Lleva a la misa del domingo a un amigo que hace tiempo no va.',fecha:addDays(9),tiempo:'',nivel:'dio',firma:'Diócesis de Daule',estado:'pub',prop:'pendiente',propA:'general',motivo:''},
   {id:'r5',texto:'Apaga el celular una hora y conversa con tu familia.',fecha:addDays(1),tiempo:'',nivel:'gen',firma:'Parroquia Santa Lucía (Santa Lucía)',estado:'pub',prop:'aprobada',propA:'general',motivo:''}],
+ materiales:[
+  {id:'x1',titulo:'Guía de Adviento 2026 para animadores',desc:'Cuatro encuentros para preparar la Navidad con tu grupo.',tipo:'pdf',url:'',archivo:'guia-adviento-2026.pdf',tiempo:'adviento',aud:['B1','B2','B3'],nivel:'gen',firma:'Pastoral Juvenil Zona Costa',estado:'pub',prop:null,motivo:''},
+  {id:'x2',titulo:'Cómo acompañar a un joven que se aleja',desc:'Charla de 25 minutos.',tipo:'video',url:'https://www.youtube.com/',archivo:'',tiempo:'',aud:['B2','B3'],nivel:'dio',firma:'Diócesis de Daule',estado:'pub',prop:null,motivo:''},
+  {id:'x3',titulo:'Navidad con tu grupo: dinámicas',desc:'',tipo:'video',url:'https://www.youtube.com/',archivo:'',tiempo:'adviento',aud:['B2','B3'],nivel:'z1',firma:'Zona Norte · Daule',estado:'pub',prop:null,motivo:''},
+  {id:'x4',titulo:'Canciones para la misa joven',desc:'Lista que usamos en San Pedro.',tipo:'audio',url:'https://open.spotify.com/',archivo:'',tiempo:'',aud:['B3','C'],nivel:'p3',firma:'Parroquia San Pedro (Pedro Carbo)',estado:'pub',prop:'pendiente',motivo:''},
+  {id:'x5',titulo:'Taller de liderazgo juvenil',desc:'Presentación del encuentro zonal.',tipo:'pdf',url:'',archivo:'liderazgo.pdf',tiempo:'',aud:['B2','B3'],nivel:'z2',firma:'Zona Centro · Daule',estado:'pub',prop:'pendiente',motivo:''}],
  historial:[
   {fecha:addDays(-1),quien:'Gabriela Torres',que:'publicó «Misa joven» en Santa Lucía'},
   {fecha:addDays(-3),quien:'Tú',que:'cambiaste la descripción de la diócesis'},
@@ -199,6 +206,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.dio)S=seed();
 if(!S.retos)S.retos=seed().retos;
+if(!S.materiales)S.materiales=seed().materiales;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const ROLES={B1:'Moderador diocesano',B2:'Moderador zonal',B3:'Moderador parroquial'};
@@ -229,6 +237,7 @@ function tiles(){
   ['perfil','dio',S.as==='B1'?'Mi diócesis':S.as==='B2'?'Mi zona':'Mi parroquia','Textos y contactos de tu página',0],
   ['eventos','cal','Eventos',prox+' próximos',0],
   ['retos','star','Retos',(S.retos||[]).filter(r=>miNivel(r.nivel)).length+' retos de tu nivel',retosEntrantes().length],
+  ['formacion','book','Formación','Materiales para ti y tu equipo',matEntrantes().length],
   ['grupos','grp','Grupos PJ',S.grupos.filter(g=>misPar().some(p=>p.id===g.parroquia)).length+' grupos en parroquias',0],
   S.as!=='B3'&&['equipo','team','Mi equipo',S.as==='B1'?'Moderadores zonales y parroquiales':'Moderadores parroquiales',eqPend],
   ['jovenes','ok','Jóvenes','Verificar cuentas',porVer],
@@ -246,6 +255,7 @@ R.inicio=()=>{
  const p=[];
  if(porVer)p.push(['jovenes',porVer,porVer===1?'joven espera verificación':'jóvenes esperan verificación']);
  if(msg)p.push(['mensajes',msg,msg===1?'mensaje nuevo de la página':'mensajes nuevos de la página']);
+ const me2=matEntrantes().length;if(me2)p.push(['formacion',me2,me2===1?'material propuesto espera tu aprobación':'materiales propuestos esperan tu aprobación']);
  const re=retosEntrantes().length;if(re)p.push(['retos',re,re===1?'reto propuesto espera tu aprobación':'retos propuestos esperan tu aprobación']);
  if(eqPend)p.push(['equipo',eqPend,eqPend===1?'moderador sin verificar':'moderadores sin verificar']);
  return '<h1>Hola, '+esc(ME[S.as].nombre.split(' ')[0])+'</h1><p class="lead">'+(p.length?'Esto te espera hoy:':'Todo al día. Elige qué quieres hacer.')+'</p>'+
@@ -325,6 +335,41 @@ R.retos=()=>{
  '<div class="seg">'+[['prog','Programados'],['apr','Para aprobar'+(ent.length?' ('+ent.length+')':'')],['pas','Pasados']].filter(x=>x[0]!=='apr'||S.as!=='B3').map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
  (l.length?'<div class="list">'+l.map(r=>{const mio=miNivel(r.nivel);return '<div class="item noicon"><div><h3 style="font-size:18px">'+esc(r.texto)+'</h3><p>Reta: '+esc(r.firma)+'</p><div class="chips"><span class="chip">'+esc(fechaTxt(r.fecha))+'</span>'+(r.tiempo?'<span class="chip">'+esc(TIEMPOS[r.tiempo])+'</span>':'')+'<span class="chip">'+esc(lugarNivel(r.nivel))+'</span>'+(r.estado==='bor'?'<span class="chip bor">Borrador</span>':r.estado==='ocu'?'<span class="chip ocu">Oculto</span>':'')+(f==='apr'?'':est(r))+'</div>'+(r.prop==='rechazada'&&r.motivo&&mio?'<p>Motivo: '+esc(r.motivo)+'</p>':'')+
  '<div class="acts">'+(f==='apr'?'<button class="btn main" data-rok="'+r.id+'">Aprobar</button><button class="btn warn" data-rno="'+r.id+'">No aprobar</button>':mio?'<button class="btn" data-edit="'+r.id+'">Editar</button>'+(r.prop!=='pendiente'&&destinosDe(r.nivel).length?'<button class="btn" data-rprop="'+r.id+'">Enviar más arriba</button>':'')+'<button class="btn" data-rocu="'+r.id+'">'+(r.estado==='ocu'?'Mostrar':'Ocultar')+'</button>':'')+'</div></div></div>'}).join('')+'</div>':'<div class="empty">'+(f==='apr'?'Nadie te ha enviado retos para aprobar.':'No hay retos aquí. Crea uno con «Nuevo reto».')+'</div>');
+};
+
+// --- Formación ---
+const RANGO={B1:'Moderadores diocesanos (B1)',B2:'Moderadores zonales (B2)',B3:'Moderadores parroquiales (B3)',C:'Jóvenes registrados (C)',D:'Todo el público (D)'};
+const TIPOM={pdf:['Archivo PDF','Una guía, un esquema, un libro'],video:['Video','YouTube u otra página de video'],audio:['Música o pódcast','Spotify u otra plataforma'],enlace:['Página web','Cualquier enlace'],documento:['Otro archivo','Presentación, documento, imagen']};
+const audPosible=()=>S.as==='B1'?['B1','B2','B3','C','D']:S.as==='B2'?['B2','B3','C','D']:['B3','C','D'];
+// niveles por encima del mío dentro de mi territorio (de donde me llegan materiales)
+const sobreMi=n=>n==='gen'||(S.as!=='B1'&&n==='dio')||(S.as==='B3'&&n===par(ME.B3.par).zona);
+const subir=n=>n.startsWith('p')?(par(n).zona||'dio'):n.startsWith('z')?'dio':'gen';
+const nombreNivel=n=>n==='gen'?'toda la Costa':n==='dio'?'la diócesis':n.startsWith('z')?zona(n).nombre:'la parroquia';
+function matEntrantes(){return (S.materiales||[]).filter(m=>m.prop==='pendiente'&&(
+  (S.as==='B1'&&subir(m.nivel)==='dio')||(S.as==='B2'&&subir(m.nivel)===ME.B2.zona)))}
+R.formacion=()=>{
+ if(V.paso){
+  const tot=3;const st='<div class="steps">'+[1,2,3].map(i=>'<i class="'+(i<=V.paso?'on':'')+'"></i>').join('')+'</div>';
+  if(V.paso===1)return back('formacion','Volver a formación')+st+'<h1>¿Qué quieres compartir?</h1><div class="opts form">'+Object.entries(TIPOM).map(([k,v])=>'<button class="opt" data-mtipo="'+k+'"><span class="dot"></span><span>'+v[0]+'<small>'+v[1]+'</small></span></button>').join('')+'</div>';
+  if(V.paso===2){const archivo=V.mtipo==='pdf'||V.mtipo==='documento';
+   return back('formacion','Volver a formación')+st+'<h1>'+esc(TIPOM[V.mtipo][0])+'</h1><div class="form"><label for="x-t">Título<input id="x-t" maxlength="140" placeholder="Por ejemplo: Guía para preparar la Navidad"></label>'+
+   (archivo?'<label for="x-f">Archivo <small>Hasta 15 MB.</small><input id="x-f" type="file" accept="'+(V.mtipo==='pdf'?'application/pdf':'.pdf,.doc,.docx,.ppt,.pptx,image/*')+'"></label>':'<label for="x-u">Enlace <small>Copia la dirección desde el navegador o la app.</small><input id="x-u" type="url" inputmode="url" placeholder="https://"></label>')+
+   '<label for="x-d">Para qué sirve <small>Opcional</small><textarea id="x-d" maxlength="600" style="min-height:90px"></textarea></label>'+
+   '<div><b>Tiempo litúrgico</b><div class="seg" style="margin-top:8px">'+Object.entries(TIEMPOS).map(([k,v])=>'<button data-xtiempo="'+k+'" aria-pressed="'+((V.xtiempo||'')===k)+'">'+v+'</button>').join('')+'</div></div></div>'+bar('Siguiente','x-next')}
+  const sel=V.aud||[];
+  return back('formacion','Volver a formación')+st+'<h1>¿Quién lo ve?</h1><p class="lead">Elige uno o varios. Solo tu nivel y los de abajo, dentro de '+esc(ME[S.as].scope)+'.</p><div class="opts form">'+audPosible().map(r=>'<button class="opt" data-aud="'+r+'" aria-pressed="'+sel.includes(r)+'"><span class="dot" style="border-radius:6px"></span><span>'+esc(RANGO[r])+'</span></button>').join('')+'</div>'+bar('Publicar','x-pub');
+ }
+ if(V.prop){const m=S.materiales.find(x=>x.id===V.prop);const dst=subir(m.nivel);
+  return back('formacion','Volver a formación')+'<h1>¿Proponer a '+esc(nombreNivel(dst))+'?</h1><p class="lead">Solo se puede proponer al nivel inmediatamente superior. Si lo aprueban, «'+esc(m.titulo)+'» pasará a '+esc(nombreNivel(dst))+' y seguirá firmado por '+esc(m.firma)+'.</p><div class="acts"><button class="btn main big" data-xdest>Enviar propuesta</button></div>'}
+ const f=V.f||'mi';const ent=matEntrantes();
+ let l=f==='para'?S.materiales.filter(m=>sobreMi(m.nivel)&&m.estado==='pub'&&m.aud.includes(S.as)):f==='apr'?ent:S.materiales.filter(m=>miNivel(m.nivel));
+ const icoT=t=>({pdf:'book',documento:'book',video:'eye',audio:'star',enlace:'flag'})[t]||'book';
+ return back()+'<h1>Formación</h1><p class="lead">Materiales para formar a tu equipo y a los jóvenes. Tú decides quién ve cada uno.</p>'+
+ '<div class="acts" style="margin:0 0 14px"><button class="btn main big" data-xnuevo>＋ Compartir material</button></div>'+
+ '<div class="seg">'+[['para','Para mí'],['mi','Compartidos por mi nivel'],['apr','Para aprobar'+(ent.length?' ('+ent.length+')':'')]].filter(x=>x[0]!=='apr'||S.as!=='B3').map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
+ (l.length?'<div class="list">'+l.map(m=>'<div class="item"><span class="mico">'+ico(icoT(m.tipo))+'</span><div><h3>'+esc(m.titulo)+'</h3>'+(m.desc?'<p>'+esc(m.desc)+'</p>':'')+'<p>Comparte: '+esc(m.firma)+'</p><div class="chips"><span class="chip">'+esc(TIPOM[m.tipo][0])+'</span>'+(m.tiempo?'<span class="chip">'+esc(TIEMPOS[m.tiempo])+'</span>':'')+'<span class="chip">Para: '+m.aud.map(esc).join(', ')+'</span>'+(m.estado==='ocu'?'<span class="chip ocu">Oculto</span>':'')+(f!=='apr'&&m.prop==='pendiente'?'<span class="chip bor">Propuesto a '+esc(nombreNivel(subir(m.nivel)))+'</span>':'')+(m.prop==='aprobada'?'<span class="chip pub">Aprobado</span>':'')+(m.prop==='rechazada'?'<span class="chip al">No aprobado</span>':'')+'</div>'+(m.prop==='rechazada'&&m.motivo?'<p>Motivo: '+esc(m.motivo)+'</p>':'')+
+ '<div class="acts">'+(m.url?'<a class="btn" href="'+esc(m.url)+'" target="_blank" rel="noopener">Abrir</a>':'<span class="chip" style="align-self:center">'+esc(m.archivo)+'</span>')+
+ (f==='apr'?'<button class="btn main" data-xok="'+m.id+'">Aprobar</button><button class="btn warn" data-xno="'+m.id+'">No aprobar</button>':f==='mi'?(m.prop!=='pendiente'&&m.nivel!=='gen'?'<button class="btn" data-xprop="'+m.id+'">Proponer a '+esc(nombreNivel(subir(m.nivel)))+'</button>':'')+'<button class="btn" data-xocu="'+m.id+'">'+(m.estado==='ocu'?'Mostrar':'Ocultar')+'</button>':'')+'</div></div></div>').join('')+'</div>':'<div class="empty">'+(f==='para'?'Aún no te han compartido materiales.':f==='apr'?'Nadie te ha propuesto materiales.':'Todavía no has compartido nada. Empieza con «Compartir material».')+'</div>');
 };
 
 R.grupos=()=>{
@@ -420,6 +465,24 @@ document.addEventListener('click',ev=>{
   const r={texto:t,fecha:V.dia?val('r-f'):'',tiempo:V.tiempo,estado:b.id==='r-pub'?'pub':'bor'};
   if(V.edit==='nuevo')S.retos.push(Object.assign({id:uid(),nivel:miAmbito(),firma:firmaDe(miAmbito()),prop:null,propA:null,motivo:''},r));else Object.assign(S.retos.find(x=>x.id===V.edit),r);
   log((b.id==='r-pub'?'publicaste':'guardaste')+' un reto');save();V={s:'retos'};render();toast(b.id==='r-pub'?'Reto publicado.':'Borrador guardado.');return}
+ if('xnuevo' in d){V={s:'formacion',paso:1,aud:[],xtiempo:''};render();return}
+ if(d.mtipo){V.mtipo=d.mtipo;V.paso=2;render();window.scrollTo(0,0);return}
+ if(d.xtiempo!==undefined){const k={t:val('x-t'),u:val('x-u'),d:val('x-d')};V.xtiempo=d.xtiempo;render();['t','u','d'].forEach(x=>{const el=document.getElementById('x-'+x);if(el)el.value=k[x]});return}
+ if(b.id==='x-next'){const t=val('x-t');if(t.length<3){toast('Ponle un título.');return}
+  const fi=document.getElementById('x-f');let u=val('x-u'),arch='';
+  if(fi){if(!fi.files[0]){toast('Elige el archivo.');return}if(fi.files[0].size>15*1024*1024){toast('El archivo pesa más de 15 MB.');return}arch=fi.files[0].name}
+  else if(!/^https:\/\//.test(u)){toast('El enlace debe empezar por https://');return}
+  V.borr={titulo:t,desc:val('x-d'),url:fi?'':u,archivo:arch};V.paso=3;render();window.scrollTo(0,0);return}
+ if(d.aud){const a=V.aud;const i=a.indexOf(d.aud);if(i<0)a.push(d.aud);else a.splice(i,1);render();return}
+ if(b.id==='x-pub'){if(!V.aud.length){toast('Elige al menos un grupo.');return}
+  S.materiales.push(Object.assign({id:uid(),tipo:V.mtipo,tiempo:V.xtiempo,aud:audPosible().filter(r=>V.aud.includes(r)),nivel:miAmbito(),firma:firmaDe(miAmbito()),estado:'pub',prop:null,motivo:''},V.borr));
+  log('compartiste «'+V.borr.titulo+'»');save();V={s:'formacion',f:'mi'};render();toast('Material compartido.');return}
+ if(d.xprop){V.prop=d.xprop;render();window.scrollTo(0,0);return}
+ if('xdest' in d){const m=S.materiales.find(x=>x.id===V.prop);m.prop='pendiente';m.motivo='';save();V={s:'formacion',f:'mi'};render();toast('Propuesta enviada.');return}
+ if(d.xocu){const m=S.materiales.find(x=>x.id===d.xocu);m.estado=m.estado==='ocu'?'pub':'ocu';save();render();toast(m.estado==='ocu'?'Oculto.':'Visible otra vez.');return}
+ if(d.xok){const m=S.materiales.find(x=>x.id===d.xok);m.nivel=subir(m.nivel);m.prop='aprobada';log('aprobaste «'+m.titulo+'»');save();render();toast('Aprobado. Sigue firmado por '+m.firma+'.');return}
+ if(d.xno){const m=S.materiales.find(x=>x.id===d.xno);const md=document.getElementById('modal');document.getElementById('mbox').innerHTML='<h3 style="margin-top:0">¿Por qué no lo apruebas?</h3><label for="m-mot" style="font-weight:600">Se lo mostramos a quien lo propuso<textarea id="m-mot" maxlength="200" style="min-height:90px"></textarea></label><div class="acts"><button class="btn warn" id="m-yes">No aprobar</button><button class="btn" id="m-no">Cancelar</button></div>';md.classList.add('on');document.getElementById('m-mot').focus();
+  document.getElementById('m-yes').onclick=()=>{m.prop='rechazada';m.motivo=document.getElementById('m-mot').value.trim();md.classList.remove('on');save();render();toast('Respuesta enviada.')};document.getElementById('m-no').onclick=()=>md.classList.remove('on');return}
  if(d.rprop){V.prop=d.rprop;render();window.scrollTo(0,0);return}
  if(d.rdest){const r=S.retos.find(x=>x.id===V.prop);r.prop='pendiente';r.propA=d.rdest;r.motivo='';log('enviaste un reto a '+DEST[d.rdest]);save();V={s:'retos'};render();toast('Enviado. Verás aquí si lo aprueban.');return}
  if(d.rocu){const r=S.retos.find(x=>x.id===d.rocu);r.estado=r.estado==='ocu'?'pub':'ocu';save();render();toast(r.estado==='ocu'?'Reto oculto.':'Reto visible otra vez.');return}
