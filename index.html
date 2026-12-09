@@ -328,7 +328,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 :root[data-flat] .seg button{border-width:1px;min-height:40px;font-weight:600;border-radius:var(--rad,8px)}
 :root[data-flat] .chip{border-width:1px;border-radius:var(--rad,8px)}
 :root[data-flat] select{border-width:1px!important;border-radius:var(--rad,8px)!important}
-:root[data-flat] .mapbox{background:transparent;border:0;padding:0}
+:root[data-flat] .mapbox{border:0}
 :root[data-flat] .panel .kind{border-width:1px}
 :root[data-flat] .reto b{font:800 13px Figtree,sans-serif;text-transform:none;color:var(--soft)}
 /* ===== estilos alternativos (data-flat) y paletas ===== */
@@ -362,7 +362,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 :root[data-bands] :is(#ruta,#unete){background:var(--A)!important;--ink:var(--Ai);--soft:color-mix(in srgb,var(--Ai) 75%,var(--A));--line:color-mix(in srgb,var(--Ai) 25%,var(--A));--edge:var(--Ai);--tint:color-mix(in srgb,var(--Ai) 8%,var(--A));--on:var(--A);color:var(--Ai);border-top:0}
 :root[data-bands] :is(#agenda,#encaja){background:var(--C)!important;--ink:var(--Ci);--soft:color-mix(in srgb,var(--Ci) 75%,var(--C));--line:color-mix(in srgb,var(--Ci) 25%,var(--C));--edge:var(--Ci);--tint:color-mix(in srgb,var(--Ci) 8%,var(--C));--on:var(--C);color:var(--Ci);border-top:0}
 :root[data-bands] .hero .count strong{color:var(--Ai)}
-:root[data-bands] .mapbox{background:var(--pg);border-radius:var(--rad);padding:12px}
+:root[data-bands] .mapbox{border-radius:var(--rad)}
 :root[data-bands] :is(.poster li,.poster li:nth-child(even),.steps li,.steps li:nth-child(even),.reto,.next){background:var(--pg)!important;--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));--line:color-mix(in srgb,var(--pk) 18%,var(--pg));color:var(--pk);border:0;border-radius:var(--rad);padding:16px 18px;margin-bottom:10px}
 :root[data-bands] .poster{border-top:0;gap:10px}
 :root[data-bands] .slist{background:var(--pg);--ink:var(--pk);--soft:color-mix(in srgb,var(--pk) 70%,var(--pg));color:var(--pk);padding:0 16px}
@@ -425,6 +425,11 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 :root[data-style=viaje] .poster{border-top:0;gap:10px}
 :root[data-style=viaje] .sea{border-top:0}
 
+/* océano del mapa: lazur translúcido en todos los estilos */
+.mapbox,.mapbox:is(*),:root[data-flat] .mapbox{background:var(--ocean)!important;padding:12px}
+.mini,:root[data-flat] .mini{background:var(--ocean)!important}
+.map .gal-frame{fill:color-mix(in srgb,#2b9fd8 10%,transparent)}
+:root{--ocean:color-mix(in srgb,#2b9fd8 15%,transparent)}
 .slist{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
 .slist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .slist i{width:12px;height:12px;border-radius:50%}
