@@ -1,6 +1,6 @@
 import json,sys,math
 sys.argv=[sys.argv[0]]+sys.argv[1:]
-exec(open('/tmp/geo/scripts/build.py').read().split("OX,OY=-81.15,1.55")[0])
+exec(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'build.py')).read().split("OX,OY=-81.15,1.55")[0])
 from shapely.geometry import Point
 from shapely.prepared import prep
 OX,OY=-81.15,1.55
@@ -40,6 +40,6 @@ res['labels']=L
 caps={'Esmeraldas':(-79.65,0.97),'Santo Domingo':(-79.17,-0.25),'Portoviejo':(-80.45,-1.05),'Santa Elena':(-80.86,-2.23),'Daule':(-79.98,-1.86),'Guayaquil':(-79.89,-2.19),'Yaguachi':(-79.69,-2.12),'Babahoyo':(-79.53,-1.80)}
 res['caps']={n:[round(v,1) for v in P(x,y,OX,OY)] for n,(x,y) in caps.items()}
 res['area']={k:round(v.area*111*111*math.cos(math.radians(lat0))) for k,v in dio.items()}
-json.dump(res,open('/tmp/geo/hex.json','w'))
+json.dump(res,open('hex.json','w'))
 from collections import Counter
 print(Counter(e.split(',')[2] for e in res['hex'].split(';')), len(res['gal'].split(';')), res['galbox'])
