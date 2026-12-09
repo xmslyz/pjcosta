@@ -11,7 +11,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 207 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 212 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -50,6 +50,10 @@ Ustawa o ochronie danych (LOPDP, art. 21) pozwala młodym od 15 lat samodzielnie
 4. Wiadomości przechowywane przez określony czas i widoczne dla moderatorów; bez znikających wiadomości.
 5. Dla niepełnoletnich bez wysyłania zdjęć, numerów telefonu i linków (filtr po stronie bazy).
 6. Moderatorzy podpisują kodeks postępowania diecezji w sprawie ochrony małoletnich, zanim dostaną rangę.
+
+## Strona diecezji
+
+B1 edytuje w `pj.diocesis` opis (`descripcion`), kontakt (`contacto`) i komunikat wyróżniony: `aviso` (do 90 znaków), opcjonalnie z przyciskiem: `aviso_url` (link `https://`) i `aviso_boton` (napis na przycisku, 2–24 znaki; puste = „Ver más”). Przycisk wymaga linku, link wymaga komunikatu. Nazwę, typ i kolor diecezji zmieniają tylko A1/A2.
 
 ## Retos (wyzwania dnia do „Maná de hoy”)
 

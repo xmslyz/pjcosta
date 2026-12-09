@@ -25,6 +25,11 @@ create table pj.diocesis (
   color        text not null,
   descripcion  text,                          -- texto de la pastoral juvenil de la diócesis
   contacto     jsonb not null default '{}',   -- {"email":..,"telefono":..,"instagram":..}
+  aviso        text check (length(aviso) <= 90),          -- mensaje destacado arriba de la página de la diócesis
+  aviso_url    text check (aviso_url ~ '^https://'),      -- opcional: el aviso se muestra con un botón a este enlace
+  aviso_boton  text check (length(aviso_boton) between 2 and 24), -- texto del botón; vacío = "Ver más"
+  constraint aviso_boton_con_url check (aviso_boton is null or aviso_url is not null),
+  constraint aviso_url_con_aviso check (aviso_url is null or aviso is not null),
   actualizado  timestamptz not null default now()
 );
 

@@ -594,5 +594,15 @@ select prueba.ok('superadmin nombra admin de diócesis',
   $$insert into pj.permisos (persona_id, rol, diocesis_id) select id, 'moderador_diocesano', 'babahoyo' from pj.personas where email = 'nuevo@x'$$);
 reset role;
 
+-- 13b. Mensaje destacado de la diócesis con botón -------------------------------------
+select prueba.como('mod.daule@x');
+select prueba.filas('B1 pone un aviso con botón a un enlace',
+  $$update pj.diocesis set aviso = 'Inscripciones abiertas para el retiro', aviso_url = 'https://ejemplo.org/retiro', aviso_boton = 'Inscríbete' where id = 'daule'$$, 1);
+select prueba.error('el enlace del botón debe ser https', $$update pj.diocesis set aviso_url = 'http://ejemplo.org' where id = 'daule'$$);
+select prueba.error('no hay botón sin enlace', $$update pj.diocesis set aviso_url = null where id = 'daule'$$);
+select prueba.filas('B1 quita el botón y deja solo el aviso', $$update pj.diocesis set aviso_url = null, aviso_boton = null where id = 'daule'$$, 1);
+select prueba.filas('B1 NO pone aviso en otra diócesis', $$update pj.diocesis set aviso = 'x' where id = 'guayaquil'$$, 0);
+reset role;
+
 select 'TODAS LAS PRUEBAS PASARON' as resultado;
 rollback;
