@@ -221,7 +221,7 @@ if(!S.materiales||!S.materiales.some(m=>m.id==='x6'))S.materiales=seed().materia
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const ROLES={B1:'Moderador diocesano',B2:'Moderador zonal',B3:'Moderador parroquial'};
-const ME={B1:{nombre:'María Fernanda Ríos',scope:'Diócesis de Daule'},B2:{nombre:'Carlos Mendoza',scope:'Zona Norte · Daule',zona:'z1'},B3:{nombre:'Andrés Villacís',scope:'Parroquia San Pedro',par:'p3'}};
+const ME={B1:{nombre:'Carolina Bravo',scope:'Diócesis de Daule'},B2:{nombre:'Carlos Mendoza',scope:'Zona Norte · Daule',zona:'z1'},B3:{nombre:'Andrés Villacís',scope:'Parroquia San Pedro',par:'p3'}};
 const par=id=>S.parroquias.find(p=>p.id===id);
 const zona=id=>S.zonas.find(z=>z.id===id);
 const lugarNivel=n=>n==='gen'?'General (toda la Costa)':n==='dio'?'Toda la diócesis':n.startsWith('z')?zona(n)?.nombre:'Parroquia '+(par(n)?.nombre||'');
