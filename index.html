@@ -205,6 +205,11 @@ footer .dioc{max-width:44em}
 .sdet h3{font-size:26px;flex:1 1 260px}
 .sdet .seg a{text-decoration:none}
 /* panel de estilo */
+.nbtns{display:flex;gap:8px}
+.ibtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--hink);background:transparent;color:var(--hink);display:grid;place-items:center;cursor:pointer;padding:0}
+.ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ibtn svg circle[r="1.3"]{fill:currentColor;stroke:none}
+.ibtn:hover{background:color-mix(in srgb,var(--hink) 10%,transparent)}
 .skinbtn{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--hink);background:transparent;color:var(--hink);font:700 15px Figtree,sans-serif;cursor:pointer}
 dialog.skin{border:3px solid var(--edge);border-radius:26px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;background:var(--bg);color:var(--ink);box-shadow:6px 6px 0 var(--edge)}
 dialog.skin::backdrop{background:rgba(10,20,22,.45)}
@@ -306,7 +311,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
-<nav class="topnav"><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#inicio" data-tab="inicio">Inicio</a><a href="#mana" data-tab="mana">Hoy</a><a href="#ruta" data-tab="ruta">Mapa</a><a href="#agenda" data-tab="agenda">Agenda</a><a href="#redes" data-tab="redes">Redes</a><a href="#unete" data-tab="unete">Únete</a></div><button class="skinbtn" id="skinbtn" type="button">Tu estilo</button></div></nav>
+<nav class="topnav"><div class="wrap"><a class="logo" href="#inicio">PJ Costa</a><div class="links"><a href="#inicio" data-tab="inicio">Inicio</a><a href="#mana" data-tab="mana">Hoy</a><a href="#ruta" data-tab="ruta">Mapa</a><a href="#agenda" data-tab="agenda">Agenda</a><a href="#redes" data-tab="redes">Redes</a><a href="#unete" data-tab="unete">Únete</a></div><div class="nbtns"><button class="ibtn" id="skinbtn" type="button" aria-label="Tu estilo" title="Tu estilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button><button class="ibtn" id="loginbtn" type="button" aria-label="Iniciar sesión" title="Iniciar sesión"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg></button></div></div></nav>
 <nav class="tabbar" aria-label="Secciones"><a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></a><a href="#mana" data-tab="mana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Hoy</span></a><a href="#ruta" data-tab="ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg><span>Mapa</span></a><a href="#agenda" data-tab="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Agenda</span></a><a href="#redes" data-tab="redes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M9.6 10.6l4.8-3M9.6 13.4l4.8 3"/></svg><span>Redes</span></a><a href="#unete" data-tab="unete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Únete</span></a></nav>
 
 <header class="hero home" id="inicio">
@@ -473,6 +478,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
   </div>
 </footer>
 
+<dialog class="skin" id="login" aria-labelledby="login-t"><form method="dialog" style="padding:22px"><h2 id="login-t">Tu cuenta</h2><p style="color:var(--soft)">Muy pronto podrás entrar para guardar tu estilo, tu diócesis, tu parroquia y los retos que cumples.</p><button class="btn" value="ok">Entendido</button></form></dialog>
 <dialog class="skin" id="skin" aria-labelledby="skin-t">
   <form method="dialog" id="skinf">
     <h2 id="skin-t">Tu estilo</h2>
@@ -641,6 +647,7 @@ setSkin(sk0);setText(tx0);
 skf.querySelector(`input[value="${sk0}"]`).checked=true;
 skf.addEventListener("change",e=>{if(e.target.name==="sk")setSkin(e.target.value)});
 $("#tsz").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setText(b.dataset.t)});
+$("#loginbtn").addEventListener("click",()=>{const l=$("#login");try{l.showModal()}catch(e){l.setAttribute("open","")}});
 $("#skinbtn").addEventListener("click",()=>{try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}});
 
 /* redes: siatka hex */
