@@ -86,8 +86,10 @@ nav .links a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .map .dio .top{transition:transform .2s}
 .map .dio:hover .top{transform:translateY(-2px)}
 
-.map .dio.dim{opacity:.3}
-.map .dio.on .top{transform:translateY(-3px);stroke:var(--edge);stroke-width:1.2}
+.map .dio.dim{opacity:.32}
+.map .dio.on .top{transform:translateY(-2px)}
+.map .edge{stroke:var(--edge);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;display:none;pointer-events:none}
+.map .dio.on .edge{display:inline}
 @media(prefers-reduced-motion:reduce){.map .dio .top{transition:none}}
 .map text{font:800 13px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .map .cap{fill:#14110f;stroke:#fff;stroke-width:2}
@@ -333,23 +335,25 @@ const byId=id=>D.find(x=>x.id===id);
 /* mapa de hexágonos */
 const ORD=["esmeraldas","santo-domingo","portoviejo","santa-elena","daule","guayaquil","san-jacinto","babahoyo","galapagos"];
 const hexPts=r=>Array.from({length:6},(_,i)=>{const a=Math.PI/180*(60*i-30);return (r*Math.cos(a)).toFixed(2)+","+(r*Math.sin(a)).toFixed(2)}).join(" ");
+const outline=(hs,r)=>{const w=Math.sqrt(3)*r,K=(x,y)=>Math.round(x/(w/2))+":"+Math.round((y-r)/(1.5*r)),set=new Set(hs.map(h=>K(h[0],h[1])));let d="";
+  for(const [x,y] of hs)for(let i=0;i<6;i++){const t=Math.PI/180*60*i;if(set.has(K(x+w*Math.cos(t),y+w*Math.sin(t))))continue;const a=t-Math.PI/6,b=t+Math.PI/6;d+=`M${(x+r*Math.cos(a)).toFixed(1)} ${(y+r*Math.sin(a)).toFixed(1)}L${(x+r*Math.cos(b)).toFixed(1)} ${(y+r*Math.sin(b)).toFixed(1)}`}return d};
 const parseHex=s=>s.split(";").map(e=>e.split(",").map(Number));
 const HEX=parseHex(MAP.hex),GAL=parseHex(MAP.gal);
 const mapSVG=(sel,mini,nodim)=>{
   const [W,H]=MAP.vb,r=MAP.r;
   const dim=id=>!nodim&&sel&&sel!==id?"dim":"";
-  const group=(list,ref,depth)=>ORD.map((id,i)=>{
+  const group=(list,ref,depth,rr)=>ORD.map((id,i)=>{
     const hs=list.filter(h=>h[2]===i);if(!hs.length)return "";
     const d=byId(id);
     const u=(dy)=>hs.map(h=>`<use href="#${ref}" x="${h[0]}" y="${h[1]+dy}"/>`).join("");
-    return `<g class="dio ${dim(id)} ${sel===id?"on":""}" data-id="${id}"><title>${d.n}</title><g style="fill:color-mix(in srgb,${d.c} 62%,#14110f)">${u(depth)}</g><g class="top" fill="${d.c}">${u(0)}</g></g>`;
+    return `<g class="dio ${dim(id)} ${sel===id?"on":""}" data-id="${id}"><title>${d.n}</title><g style="fill:color-mix(in srgb,${d.c} 66%,#14110f)">${u(depth)}</g><g class="top" fill="${d.c}">${u(0)}</g><path class="top edge" fill="none" d="${outline(hs,rr)}"/></g>`;
   }).join("");
   let o=`<defs><polygon id="hx" points="${hexPts(r*.9)}"/><polygon id="hxg" points="${hexPts(r*.6*.9)}"/></defs>`;
   o+=`<g class="land">${HEX.filter(h=>h[2]===-1).map(h=>`<use href="#hx" x="${h[0]}" y="${h[1]}"/>`).join("")}</g>`;
   if(!mini)o+=`<text class="sea-l" x="40" y="640" transform="rotate(-90 40 640)">OCÉANO PACÍFICO</text>`;
-  o+=group(HEX,"hx",3);
+  o+=group(HEX,"hx",2.5,r);
   const [bw,bh]=MAP.galbox;
-  o+=`<g transform="translate(14 22)"><rect class="gal-frame" x="-6" y="-6" width="${bw+12}" height="${bh+12}" rx="14"/>${group(GAL,"hxg",2)}${mini?"":`<text x="${bw/2}" y="${bh+26}" text-anchor="middle">Galápagos</text>`}</g>`;
+  o+=`<g transform="translate(14 22)"><rect class="gal-frame" x="-6" y="-6" width="${bw+12}" height="${bh+12}" rx="14"/>${group(GAL,"hxg",1,r*.6)}${mini?"":`<text x="${bw/2}" y="${bh+26}" text-anchor="middle">Galápagos</text>`}</g>`;
   if(!mini){
     o+=Object.values(MAP.caps).map(([x,y])=>`<circle class="cap" cx="${x}" cy="${y}" r="4"/>`).join("");
     const short={"san-jacinto":"San Jacinto","santo-domingo":"Santo Domingo","santa-elena":"Santa Elena"};
