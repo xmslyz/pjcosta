@@ -255,6 +255,14 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 .reto b{flex:none;font:italic 900 18px Fraunces,serif}
 .retos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:24px}
 .retos .reto{flex-direction:column;gap:6px}
+.ract{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
+.racc{border:2px solid #14110f;background:#14110f;color:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.racc.gh{background:transparent;color:inherit;border-color:currentColor}
+.rundo{border:0;background:none;color:inherit;opacity:.7;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0}
+.rme{font-weight:800;font-size:14px;flex-basis:100%}
+.rnum{font-size:12.5px;font-weight:600;opacity:.85}
+:root[data-flat] .racc{background:var(--pk);border-color:var(--pk);color:var(--pg)}
+:root[data-flat] .racc.gh{background:transparent;color:var(--ink);border-color:var(--line)}
 .rby{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:4px}
 .week{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:8px;margin-top:26px}
 .week .nav{font:800 24px Figtree,sans-serif;border-width:0;background:none;color:var(--ink);min-height:44px}
@@ -1101,7 +1109,7 @@ skf.addEventListener("change",e=>{
   if(e.target.name==="st"){curSt=e.target.value;ls("pjc-style",curSt);applyLook();drawCols()}
   if(e.target.name==="sk"){ls(colKey(),e.target.value);applyLook()}});
 $("#tsz").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setText(b.dataset.t)});
-const BADGE={A:["A","Administración zonal (Costa)"],B1:["MD","Moderador diocesano"],B2:["MZ","Moderador zonal"],B3:["MP","Moderador parroquial"],general:["A","Administración zonal (Costa)"],diocesis:["MD","Moderador diocesano"],zona:["MZ","Moderador zonal"],parroquia:["MP","Moderador parroquial"]};
+const BADGE={A:["A","Administración zonal (Costa)"],B1:["MD","Moderador diocesano"],B2:["MZ","Moderador zonal"],B3:["MP","Moderador parroquial"],general:["A","Administración zonal (Costa)"],diocesis:["MD","Moderador diocesano"],zona:["A","Administración zonal (Costa)"],parroquia:["MP","Moderador parroquial"]};
 window.badge=k=>{const b=BADGE[k];return b?`<span class="mbadge m-${b[0]}" title="${b[1]}">${b[0]}</span>`:""};
 /* cuenta demo: moderadora diocesana */
 const DEMO={id:"carolina",n:"Carolina Bravo",ini:"CB",rol:"B1",cargo:"Moderadora diocesana",dio:"daule",dn:"Diócesis de Daule"};
@@ -1234,8 +1242,27 @@ const RETOS=[
 {n:"diocesis",d:"babahoyo",x:"Reza cada día de esta semana por la JNJ Babahoyo y por quienes la preparan.",a:"Equipo diocesano de PJ de Babahoyo"},
 {n:"diocesis",d:"galapagos",x:"Recoge diez plásticos en tu playa y súbelo a las redes del grupo.",a:"Equipo de PJ del Vicariato de Galápagos"},
 {n:"parroquia",d:"santa-elena",x:"Trae a un amigo nuevo al grupo del viernes.",a:"Grupo juvenil Santa Teresita, Salinas",up:1}];
-const retoCard=(lvl,x,a,up,c)=>`<div class="reto"${c?` style="background:${c}"`:""}><b>Reto</b><span>${x}<small class="rby">${NIV[lvl]}${up?" · aprobado para toda la zona":""} · propone: ${a} ${badge(up?"parroquia":lvl)}</small></span></div>`;
-const retosHTML=(e,doy,R)=>{
+/* aceptar un reto y marcar si se cumplió (demo: se guarda en este navegador; números de ejemplo).
+   En la base: pj.retos_hechos (aceptar = fila con logrado null; "ok" = logrado true, "no" = logrado false) y pj.total_reto(id) -> aceptaron, lograron. */
+let RDAY="";const RST=(()=>{try{return JSON.parse(localStorage.getItem("pjc-retos"))||{}}catch(e){return{}}})();
+const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const RLV={general:0,zona:0,diocesis:1,parroquia:3},RRK={A:0,B1:1,B2:2,B3:3};
+const retoAct=(k,lvl)=>{const st=RST[k],h=hsh(k);let aceptaron=8+h%37,lograron=Math.round(aceptaron*(.35+(h>>5)%40/100));if(st)aceptaron++;if(st==="ok")lograron++;const acc=aceptaron,ok=lograron;
+  let rol="D";try{rol=localStorage.getItem("pjc-rol")||"D"}catch(e){}
+  let dio="";try{dio=localStorage.getItem("pjc-dioc")||"guayaquil"}catch(e){}
+  const mod=rol in RRK&&RRK[rol]<=RLV[lvl]&&(rol==="A"||lvl!=="diocesis"||dio===DEMO.dio);
+  const nums=mod?`<span class="rnum" title="Lo ves por ser moderador de este reto"><b>${acc}</b> lo aceptaron · <b>${ok}</b> lo cumplieron (${Math.round(ok/acc*100)} %)</span>`:`<span class="rnum"><b>${acc}</b> jóvenes ya lo aceptaron</span>`;
+  const btn=!st?`<button type="button" class="racc" data-rk="${k}" data-rs="si">Acepto el reto</button>`
+   :st==="si"?`<span class="rme">Lo aceptaste. ¿Cómo te fue?</span><button type="button" class="racc" data-rk="${k}" data-rs="ok">¡Lo cumplí!</button><button type="button" class="racc gh" data-rk="${k}" data-rs="no">No pude</button>`
+   :st==="ok"?`<span class="rme">✓ ¡Reto cumplido!</span><button type="button" class="rundo" data-rk="${k}" data-rs="si">deshacer</button>`
+   :`<span class="rme">Otra vez será. Mañana hay otro.</span><button type="button" class="rundo" data-rk="${k}" data-rs="si">deshacer</button>`;
+  return `<div class="ract">${btn}</div>${nums}`};
+const retoCard=(lvl,x,a,up,c)=>{const k=RDAY+"|"+lvl+"|"+hsh(x);return `<div class="reto"${c?` style="background:${c}"`:""}><b>Reto</b><span>${x}<small class="rby">${NIV[lvl]}${up?" · aprobado para toda la zona":""} · propone: ${a} ${badge(up?"parroquia":lvl)}</small></span>${retoAct(k,up?"parroquia":lvl)}</div>`};
+let RRE=()=>{};
+document.addEventListener("click",ev=>{const t=ev.target.closest("#mretos [data-rk]");if(!t)return;const k=t.dataset.rk,v=t.dataset.rs;
+  if(v==="si"&&t.classList.contains("rundo"))RST[k]="si";else RST[k]=v;try{localStorage.setItem("pjc-retos",JSON.stringify(RST))}catch(_){}RRE();
+  const n=document.querySelector(`#mretos [data-rk="${CSS.escape(k)}"]`);if(n)n.focus()});
+const retosHTML=(e,doy,R)=>{RDAY=ymd(mSel);
   let dio="guayaquil";try{dio=localStorage.getItem("pjc-dioc")||dio}catch(_){}
   const d=byId(dio)||byId("guayaquil");
   const zona=RETOS.filter(r=>r.n==="zona"||r.up),dl=RETOS.filter(r=>r.n==="diocesis"&&r.d===d.id);
@@ -1254,7 +1281,7 @@ const drawMana=async()=>{
     pg.innerHTML=`<div class="top">${DIA[mSel.getDay()]}</div><div class="day">${mSel.getDate()}</div><div class="mon">${MES[mSel.getMonth()]} ${mSel.getFullYear()}</div><span class="lit">${TIEMPO[e.s]||""}${e.w?` · semana ${e.w}`:""}${e.p?` · salterio ${["","I","II","III","IV"][e.p]||e.p}`:""}</span>`;
     const R=RETO[e.s]||RETO.ordinary,doy=Math.round((mSel-new Date(mSel.getFullYear(),0,1))/864e5);
     $("#mtxt").innerHTML=`<blockquote>${esc(e.n)}</blockquote><cite>${e.sub?esc(e.sub)+" · ":""}${e.propio&&NOMBRE[e.propio]?`Propio de la ${NOMBRE[e.propio]} · `:""}${GRADO[e.t]||""}</cite><ul class="reads"><li style="background:${c[0]};color:${c[1]}">Color ${c[2].toLowerCase()}</li><li>${TIEMPO[e.s]||""}</li>${(e.op||[]).map(o=>`<li>También: ${esc(o)}</li>`).join("")}</ul>`;
-    $("#mretos").innerHTML=retosHTML(e,doy,R);
+    $("#mretos").innerHTML=retosHTML(e,doy,R);RRE=()=>{$("#mretos").innerHTML=retosHTML(e,doy,R)};
   }
   $("#mweek").innerHTML=`<button type="button" class="nav" data-m="-7" aria-label="Semana anterior">‹</button>`+Array.from({length:7},(_,i)=>{const d=addD(ws,i),x=dato(d),k=ymd(d);return `<button type="button" data-k="${k}" style="--lc:${x?(LCOL[x.c]||LCOL.green)[0]:"transparent"}" aria-pressed="${k===ymd(mSel)}" aria-label="${d.getDate()} de ${MES[d.getMonth()]}">${DIA[d.getDay()].slice(0,3)}<b>${d.getDate()}</b><i></i></button>`}).join("")+`<button type="button" class="nav" data-m="7" aria-label="Semana siguiente">›</button>`;
 };
