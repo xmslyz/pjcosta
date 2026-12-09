@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pastoral Juvenil Costa</title>
-<meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se consulta el calendario litúrgico del día con su color y un reto, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo visual (también uno sobrio), se navega con una barra de pestañas, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
+<meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se consulta el calendario litúrgico del día con su color y un reto, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo joven o sobrio y unos colores, se navega con una barra de pestañas, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -230,10 +230,10 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 :root[data-skin=sereno] .scene,:root[data-skin=sereno] .map .dio,:root[data-skin=sereno] .shead,:root[data-skin=sereno] .poster li,:root[data-skin=sereno] .steps li,:root[data-skin=sereno] .vive li,:root[data-skin=sereno] .chipl li,:root[data-skin=sereno] .hxt,:root[data-skin=sereno] .kind{filter:saturate(.5)}
 :root[data-skin=sereno] .stk,:root[data-skin=sereno] .poster li,:root[data-skin=sereno] .steps li,:root[data-skin=sereno] .mini{box-shadow:none;border-width:1.5px}
 :root[data-skin=clasico]{--sky1:light-dark(#ffffff,#111315);--sky2:light-dark(#f1f3f5,#1b1e21);--hink:light-dark(#111111,#ffffff);--coral:light-dark(#1f4fd1,#6d8ff0);--mango:light-dark(#1f4fd1,#9fb5f5);--sea2:light-dark(#16181b,#0b0c0d);--sun:light-dark(#e9edf2,#e9edf2)}
-:root[data-skin=clasico] h1,:root[data-skin=clasico] h2,:root[data-skin=clasico] h3,:root[data-skin=clasico] .logo,:root[data-skin=clasico] .burst b,:root[data-skin=clasico] .steps .n,:root[data-skin=clasico] .next b,:root[data-skin=clasico] .hxt .av,:root[data-skin=clasico] footer b{font-family:Figtree,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
+:root[data-style=sobrio] h1,:root[data-style=sobrio] h2,:root[data-style=sobrio] h3,:root[data-style=sobrio] .logo,:root[data-style=sobrio] .burst b,:root[data-style=sobrio] .steps .n,:root[data-style=sobrio] .next b,:root[data-style=sobrio] .hxt .av,:root[data-style=sobrio] footer b{font-family:Figtree,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
 :root[data-skin=clasico] .scene,:root[data-skin=clasico] .map .dio,:root[data-skin=clasico] .shead,:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .vive li,:root[data-skin=clasico] .chipl li,:root[data-skin=clasico] .hxt,:root[data-skin=clasico] .kind{filter:saturate(.22)}
-:root[data-skin=clasico] .stk,:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .mini,:root[data-skin=clasico] .back{box-shadow:none;border-width:1px;border-radius:12px}
-:root[data-skin=clasico] .poster li{border-radius:12px}
+:root[data-style=sobrio] .stk,:root[data-style=sobrio] .poster li,:root[data-style=sobrio] .steps li,:root[data-style=sobrio] .mini,:root[data-style=sobrio] .back{box-shadow:none;border-width:1px;border-radius:12px}
+:root[data-style=sobrio] .poster li{border-radius:12px}
 :root[data-skin=noche]{color-scheme:dark;--stars:1}
 :root[data-text=grande] body{font-size:18.5px}
 :root[data-text=grande] .hxt b{font-size:14px}
@@ -277,37 +277,65 @@ dialog.skin::backdrop{background:rgba(10,20,22,.45)}
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 }
 /* modo serio: otro aspecto, no solo color */
-:root[data-skin=clasico] .scene{display:none}
-:root[data-skin=clasico] .htop{padding-bottom:clamp(28px,4vw,48px);align-items:start}
-:root[data-skin=clasico] .hero h1{font-size:clamp(38px,5vw,56px)}
-:root[data-skin=clasico] .nexts{gap:0}
-:root[data-skin=clasico] .next{background:transparent;border:0;border-left:3px solid var(--coral);border-radius:0;padding:6px 16px;margin-bottom:12px}
-:root[data-skin=clasico] .sea,:root[data-skin=clasico] .coral{background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
-:root[data-skin=clasico] .pill h3{color:var(--ink)}
-:root[data-skin=clasico] .pill p,:root[data-skin=clasico] .intro p{color:var(--soft)}
-:root[data-skin=clasico] .pill svg{display:none}
-:root[data-skin=clasico] .chip{border-color:var(--line);color:var(--ink)}
-:root[data-skin=clasico] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-:root[data-skin=clasico] .res{border:1px solid var(--line);border-radius:8px}
-:root[data-skin=clasico] .poster{gap:0;border-top:2px solid var(--ink)}
-:root[data-skin=clasico] .poster li,:root[data-skin=clasico] .poster li:nth-child(even){background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink);grid-template-columns:110px minmax(0,1fr) auto;padding:16px 0}
-:root[data-skin=clasico] .poster li:nth-child(even) .burst,:root[data-skin=clasico] .poster li:nth-child(even) .pt,:root[data-skin=clasico] .poster li:nth-child(even) .tag{order:0;text-align:left}
-:root[data-skin=clasico] .burst{width:auto;height:auto;place-items:start;text-align:left;color:var(--soft)}
-:root[data-skin=clasico] .burst svg{display:none}
-:root[data-skin=clasico] .burst span{padding:0}
-:root[data-skin=clasico] .burst b{color:var(--ink);font-size:24px}
-:root[data-skin=clasico] .pt h3{font-size:20px}
-:root[data-skin=clasico] .tag{border-width:1px}
-:root[data-skin=clasico] .steps li,:root[data-skin=clasico] .steps li:nth-child(even){background:transparent!important;margin-left:0;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);width:100%;padding:14px 0}
-:root[data-skin=clasico] .steps .n{width:40px;height:40px;font-size:18px;background:var(--ink);color:var(--bg)}
-:root[data-skin=clasico] .vive li,:root[data-skin=clasico] .chipl li{background:transparent!important;color:var(--ink)!important;border-width:1px;border-radius:8px}
-:root[data-skin=clasico] .vive li svg{display:none}
-:root[data-skin=clasico] .reto{background:transparent!important;border:0;border-left:3px solid var(--coral);border-radius:0;color:var(--ink)}
-:root[data-skin=clasico] .page{transform:none;box-shadow:none;border-width:1px;border-radius:10px}
-:root[data-skin=clasico] .shead{border-bottom:1px solid var(--line)}
-:root[data-skin=clasico] .shead h1{font-size:clamp(40px,6vw,64px)}
-:root[data-skin=clasico] .seg button,:root[data-skin=clasico] .btn,:root[data-skin=clasico] .back{border-radius:8px}
-:root[data-skin=clasico] .hxt::before{display:none}
+:root[data-style=sobrio] .scene{display:none}
+:root[data-style=sobrio] .htop{padding-bottom:clamp(28px,4vw,48px);align-items:start}
+:root[data-style=sobrio] .hero h1{font-size:clamp(38px,5vw,56px)}
+:root[data-style=sobrio] .nexts{gap:0}
+:root[data-style=sobrio] .next{background:transparent;border:0;border-left:3px solid var(--coral);border-radius:0;padding:6px 16px;margin-bottom:12px}
+:root[data-style=sobrio] .sea,:root[data-style=sobrio] .coral{background:var(--bg);color:var(--ink);border-top:1px solid var(--line)}
+:root[data-style=sobrio] .pill h3{color:var(--ink)}
+:root[data-style=sobrio] .pill p,:root[data-style=sobrio] .intro p{color:var(--soft)}
+:root[data-style=sobrio] .pill svg{display:none}
+:root[data-style=sobrio] .chip{border-color:var(--line);color:var(--ink)}
+:root[data-style=sobrio] .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:root[data-style=sobrio] .res{border:1px solid var(--line);border-radius:8px}
+:root[data-style=sobrio] .poster{gap:0;border-top:2px solid var(--ink)}
+:root[data-style=sobrio] .poster li,:root[data-style=sobrio] .poster li:nth-child(even){background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:var(--ink);grid-template-columns:110px minmax(0,1fr) auto;padding:16px 0}
+:root[data-style=sobrio] .poster li:nth-child(even) .burst,:root[data-style=sobrio] .poster li:nth-child(even) .pt,:root[data-style=sobrio] .poster li:nth-child(even) .tag{order:0;text-align:left}
+:root[data-style=sobrio] .burst{width:auto;height:auto;place-items:start;text-align:left;color:var(--soft)}
+:root[data-style=sobrio] .burst svg{display:none}
+:root[data-style=sobrio] .burst span{padding:0}
+:root[data-style=sobrio] .burst b{color:var(--ink);font-size:24px}
+:root[data-style=sobrio] .pt h3{font-size:20px}
+:root[data-style=sobrio] .tag{border-width:1px}
+:root[data-style=sobrio] .steps li,:root[data-style=sobrio] .steps li:nth-child(even){background:transparent!important;margin-left:0;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);width:100%;padding:14px 0}
+:root[data-style=sobrio] .steps .n{width:40px;height:40px;font-size:18px;background:var(--ink);color:var(--bg)}
+:root[data-style=sobrio] .vive li,:root[data-style=sobrio] .chipl li{background:transparent!important;color:var(--ink)!important;border-width:1px;border-radius:8px}
+:root[data-style=sobrio] .vive li svg{display:none}
+:root[data-style=sobrio] .reto{background:transparent!important;border:0;border-left:3px solid var(--coral);border-radius:0;color:var(--ink)}
+:root[data-style=sobrio] .page{transform:none;box-shadow:none;border-width:1px;border-radius:10px}
+:root[data-style=sobrio] .shead{border-bottom:1px solid var(--line)}
+:root[data-style=sobrio] .shead h1{font-size:clamp(40px,6vw,64px)}
+:root[data-style=sobrio] .seg button,:root[data-style=sobrio] .btn,:root[data-style=sobrio] .back{border-radius:8px}
+:root[data-style=sobrio] .hxt::before{display:none}
+
+:root[data-style=sobrio] h2{font-size:clamp(28px,3.4vw,38px)}
+:root[data-style=sobrio] .wave{animation:none}
+:root[data-style=sobrio] .map .dio>g:not(.top){display:none}
+:root[data-style=sobrio] .map .dio .top{transform:none!important;transition:none}
+:root[data-style=sobrio] .shead{background:var(--bg)!important}
+:root[data-style=sobrio] .mini{box-shadow:none;border-width:1px}
+:root[data-style=sobrio] .page{transform:none!important;box-shadow:none!important;border-width:1px!important;border-radius:12px!important}
+:root[data-style=sobrio] .page .top::after{display:none}
+:root[data-style=sobrio] .page .day,:root[data-style=sobrio] .week button b{font-family:Figtree,sans-serif;font-weight:800}
+:root[data-style=sobrio] .mtxt blockquote{font:800 clamp(22px,2.6vw,30px)/1.2 Figtree,sans-serif}
+:root[data-style=sobrio] .reads{gap:4px 14px}
+:root[data-style=sobrio] .reads li{border:0;padding:0;background:none;font-weight:600;color:var(--soft)}
+:root[data-style=sobrio] .reads li:first-child{padding:2px 10px;border-radius:6px}
+:root[data-style=sobrio] .week button{border-width:1px;border-radius:10px}
+:root[data-style=sobrio] .seg button{border-width:1px;min-height:40px;font-weight:600;border-radius:8px}
+:root[data-style=sobrio] .chip{border-width:1px;border-radius:8px}
+:root[data-style=sobrio] select{border-width:1px!important;border-radius:8px!important}
+:root[data-style=sobrio] .mapbox{background:transparent;border:0;padding:0}
+:root[data-style=sobrio] .panel .kind{border-width:1px}
+:root[data-style=sobrio] .reto b{font:800 13px Figtree,sans-serif;text-transform:none;color:var(--soft)}
+.slist{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
+.slist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.slist i{width:12px;height:12px;border-radius:50%}
+.slist b{font-weight:700}
+.slist small{color:var(--soft);font-weight:600}
+.slist .ic{display:flex;gap:8px;color:var(--soft)}
+.slist .ic svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -483,10 +511,16 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
   <form method="dialog" id="skinf">
     <h2 id="skin-t">Tu estilo</h2>
     <p style="margin:0;color:var(--soft)">Elige cómo quieres ver la página. Cuando inicies sesión, se guardará en tu cuenta. Por ahora queda en este navegador.</p>
+    <h3 style="font:800 17px Figtree,sans-serif;margin:16px 0 0">Estilo</h3>
+    <div class="skins" id="stylef">
+      <label><input type="radio" name="st" value="joven"><span>Joven<small>Dibujos, colores y tarjetas tipo afiche</small></span></label>
+      <label><input type="radio" name="st" value="sobrio"><span>Sobrio<small>Más calma: listas simples, sin dibujos, sombras ni animación</small></span></label>
+    </div>
+    <h3 style="font:800 17px Figtree,sans-serif;margin:8px 0 0">Colores</h3>
     <div class="skins">
       <label><input type="radio" name="sk" value="fiesta"><span><span class="sw"><i style="background:#ffcf7a"></i><i style="background:#f2552c"></i><i style="background:#00707a"></i><i style="background:#ff6fae"></i></span>Fiesta<small>Colores de playa y afiche</small></span></label>
       <label><input type="radio" name="sk" value="sereno"><span><span class="sw"><i style="background:#e8efec"></i><i style="background:#b8664f"></i><i style="background:#33524f"></i><i style="background:#cfae62"></i></span>Sereno<small>Tonos suaves, sin sombras</small></span></label>
-      <label><input type="radio" name="sk" value="clasico"><span><span class="sw"><i style="background:#ffffff"></i><i style="background:#111111"></i><i style="background:#1f4fd1"></i><i style="background:#d5d9de"></i></span>Serio<small>Para jóvenes mayores: sobrio, sin dibujos ni etiquetas</small></span></label>
+      <label><input type="radio" name="sk" value="clasico"><span><span class="sw"><i style="background:#ffffff"></i><i style="background:#111111"></i><i style="background:#1f4fd1"></i><i style="background:#d5d9de"></i></span>Neutro<small>Blanco, negro y un azul</small></span></label>
       <label><input type="radio" name="sk" value="noche"><span><span class="sw"><i style="background:#0b1d3a"></i><i style="background:#061a1f"></i><i style="background:#ff7a52"></i><i style="background:#ffc94d"></i></span>Noche<small>Fondo oscuro</small></span></label>
     </div>
     <div class="row">
@@ -644,8 +678,11 @@ const setSkin=v=>{if(v==="fiesta")root.removeAttribute("data-skin");else root.se
 const setText=v=>{if(v==="grande")root.setAttribute("data-text","grande");else root.removeAttribute("data-text");$("#tsz").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===v));try{localStorage.setItem("pjc-text",v)}catch(e){}};
 let sk0="fiesta",tx0="normal";try{sk0=localStorage.getItem("pjc-skin")||sk0;tx0=localStorage.getItem("pjc-text")||tx0}catch(e){}
 setSkin(sk0);setText(tx0);
-skf.querySelector(`input[value="${sk0}"]`).checked=true;
-skf.addEventListener("change",e=>{if(e.target.name==="sk")setSkin(e.target.value)});
+skf.querySelector(`input[name="sk"][value="${sk0}"]`).checked=true;
+const setStyle=v=>{if(v==="sobrio")root.setAttribute("data-style","sobrio");else root.removeAttribute("data-style");try{localStorage.setItem("pjc-style",v)}catch(e){}if(window.__dc)window.__dc()};
+let st0="joven";try{st0=localStorage.getItem("pjc-style")||st0}catch(e){}
+setStyle(st0);skf.querySelector(`input[name="st"][value="${st0}"]`).checked=true;
+skf.addEventListener("change",e=>{if(e.target.name==="sk")setSkin(e.target.value);if(e.target.name==="st")setStyle(e.target.value)});
 $("#tsz").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setText(b.dataset.t)});
 $("#loginbtn").addEventListener("click",()=>{const l=$("#login");try{l.showModal()}catch(e){l.setAttribute("open","")}});
 $("#skinbtn").addEventListener("click",()=>{try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}});
@@ -681,6 +718,7 @@ const list=()=>S.map((s,i)=>({...s,i})).filter(s=>(fN==="all"||s[fN])&&(fL==="to
 const drawComb=()=>{
   const L=list(),W=comb.clientWidth||600,cols=W<520?3:Math.max(3,Math.floor((W-64)/128)),w=Math.min(128,W/(cols+.5)),h=w*1.1547;comb.classList.toggle("sm",w<118);
   $("#scount").textContent=L.length===1?"1 perfil":`${L.length} perfiles`;
+  if(root.getAttribute("data-style")==="sobrio"){comb.style.height="auto";comb.classList.remove("sm");comb.innerHTML=L.length?`<ul class="slist">${L.map(s=>`<li><i style="background:${s.l==="zona"?"#ffbf2e":byId(s.d).c}"></i><span><b>${s.n}</b> <small>${s.c||LV1[s.l]}</small></span><span class="ic">${Object.keys(NET).filter(k=>s[k]).map(k=>NET[k][1]).join("")}</span></li>`).join("")}</ul>`:`<p class="empty">Ningún perfil con estos filtros todavía.</p>`;return}
   if(!L.length){comb.style.height="auto";comb.innerHTML=`<p class="empty">Ningún perfil con estos filtros todavía.</p>`;return}
   const rows=Math.ceil(L.length/cols);comb.style.height=(h+(rows-1)*h*.75+8)+"px";
   comb.innerHTML=L.map((s,k)=>{const r=Math.floor(k/cols),c=k%cols,x=c*w+(r%2?w/2:0),y=r*h*.75,d=byId(s.d);
