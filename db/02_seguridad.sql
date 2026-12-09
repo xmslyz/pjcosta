@@ -709,11 +709,14 @@ language sql stable security definer set search_path = pj, public as $$
 $$;
 
 -- Siguiente nivel hacia arriba (siempre uno solo): parroquia → zona (o diócesis si no hay zona) → diócesis → general
+-- (Lo propuesto por un joven se queda en su parroquia: lo aprueba el moderador parroquial.)
 create or replace function pj.nivel_superior(m pj.materiales, out d text, out z uuid, out p uuid)
 language sql stable security definer set search_path = pj, public as $$
-  select case when m.parroquia_id is not null or m.zona_id is not null then m.diocesis_id end,
-         case when m.parroquia_id is not null then (select zona_id from pj.parroquias where id = m.parroquia_id) end,
-         null::uuid
+  select case when m.de_joven then m.diocesis_id
+              when m.parroquia_id is not null or m.zona_id is not null then m.diocesis_id end,
+         case when m.de_joven then m.zona_id
+              when m.parroquia_id is not null then (select zona_id from pj.parroquias where id = m.parroquia_id) end,
+         case when m.de_joven then m.parroquia_id end
 $$;
 
 create or replace function pj.preparar_material() returns trigger
@@ -722,10 +725,17 @@ begin
   if tg_op = 'INSERT' then
     new.autor_id := pj.yo(); new.creado := now();
     new.firma := pj.nombre_ambito(new.diocesis_id, new.zona_id, new.parroquia_id);
-    new.propuesta := null; new.motivo := null; new.decidido_por := null;
+    new.propuesta := null; new.motivo := null; new.decidido_por := null; new.audiencia_pedida := null;
+    -- un joven (C) no publica: su material queda pendiente hasta que el moderador parroquial lo apruebe
+    new.de_joven := not pj.es_sistema() and not pj.puede_ambito(new.diocesis_id, new.zona_id, new.parroquia_id);
+    if new.de_joven then
+      new.estado := 'borrador'; new.propuesta := 'pendiente';
+      new.firma := 'Propuesto por jóvenes de ' || new.firma;
+    end if;
   elsif not pj.es_sistema() then
-    new.autor_id := old.autor_id; new.creado := old.creado; new.firma := old.firma;
+    new.autor_id := old.autor_id; new.creado := old.creado; new.firma := old.firma; new.de_joven := old.de_joven;
     new.propuesta := old.propuesta; new.motivo := old.motivo; new.decidido_por := old.decidido_por;
+    new.audiencia_pedida := old.audiencia_pedida;
   end if;
   return new;
 end $$;
@@ -737,7 +747,8 @@ create or replace trigger tocar before update on pj.materiales for each row exec
 create or replace trigger anotar after insert or update or delete on pj.materiales for each row execute function pj.anotar();
 
 -- Proponer al nivel inmediatamente superior (nunca saltando niveles)
-create or replace function pj.proponer_material(material uuid) returns void
+-- pedir: rangos del nivel de arriba que se quieren añadir a la audiencia (p. ej. un zonal pide 'B1')
+create or replace function pj.proponer_material(material uuid, pedir text[] default null) returns void
 language plpgsql security definer set search_path = pj, public as $$
 declare m pj.materiales;
 begin
@@ -747,7 +758,15 @@ begin
   end if;
   if m.nivel = 'general' then raise exception 'Este material ya es general'; end if;
   if m.propuesta = 'pendiente' then raise exception 'Ya está propuesto'; end if;
-  update pj.materiales set propuesta = 'pendiente', motivo = null, decidido_por = null where id = material;
+  -- solo se puede pedir el rango inmediatamente superior al ámbito
+  if pedir is not null and not pedir <@ (case m.nivel when 'parroquia' then array['B2', 'B1'] when 'zona' then array['B1']
+                                                     else array[]::text[] end)
+     or (m.nivel = 'parroquia' and pedir is not null and 'B1' = any(pedir)
+         and (select zona_id from pj.parroquias where id = m.parroquia_id) is not null) then
+    raise exception 'Solo se puede pedir el nivel inmediatamente superior';
+  end if;
+  update pj.materiales set propuesta = 'pendiente', motivo = null, decidido_por = null, audiencia_pedida = pedir
+   where id = material;
 end $$;
 
 create or replace function pj.puede_aprobar_material(m pj.materiales) returns boolean
@@ -767,6 +786,9 @@ begin
   select * into dst from pj.nivel_superior(m);
   if aprobar then
     update pj.materiales set diocesis_id = dst.d, zona_id = dst.z, parroquia_id = dst.p,
+           audiencia = (select array_agg(distinct a order by a) from unnest(audiencia || coalesce(audiencia_pedida, '{}')) a),
+           audiencia_pedida = null,
+           estado = case when de_joven then 'publicado'::pj.estado else estado end,
            propuesta = 'aprobada', decidido_por = pj.yo(), motivo = null where id = material;
   else
     update pj.materiales set propuesta = 'rechazada', decidido_por = pj.yo(), motivo = razon where id = material;
@@ -776,10 +798,14 @@ end $$;
 alter table pj.materiales enable row level security;
 drop policy if exists leer on pj.materiales;
 create policy leer on pj.materiales for select using (
-  pj.es_admin() or pj.veo_material(materiales)
+  pj.es_admin() or pj.veo_material(materiales) or autor_id = pj.yo()
   or pj.puede_ambito(diocesis_id, zona_id, parroquia_id) or pj.puede_aprobar_material(materiales));
 drop policy if exists crear on pj.materiales;
-create policy crear on pj.materiales for insert with check (pj.puede_ambito(diocesis_id, zona_id, parroquia_id));
+create policy crear on pj.materiales for insert with check (
+  pj.puede_ambito(diocesis_id, zona_id, parroquia_id)
+  -- un joven verificado propone a los jóvenes de su propia parroquia
+  or (pj.puede_participar(pj.yo()) and audiencia <@ array['C']
+      and parroquia_id = (select parroquia_id from pj.personas where id = pj.yo())));
 drop policy if exists editar on pj.materiales;
 create policy editar on pj.materiales for update
   using (pj.puede_ambito(diocesis_id, zona_id, parroquia_id))

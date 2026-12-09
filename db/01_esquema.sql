@@ -245,8 +245,9 @@ create index retos_fecha on pj.retos (fecha);
 -- Formación: materiales por rangos ---------------------------------------------------
 -- Ámbito (dónde): general, diócesis, zona o parroquia, como en eventos.
 -- Audiencia (quién lo ve): rangos al nivel del ámbito o por debajo.
---   general/diócesis: B1, B2, B3, C, D · zona: B2, B3, C, D · parroquia: B3, C, D
---   (A1/A2 ven todo; C = jóvenes verificados; D = público sin cuenta)
+--   general/diócesis: B1, B2, B3, C, D · zona: B2, B3, C · parroquia: B3, C
+--   (A1/A2 ven todo; C = jóvenes verificados del territorio del ámbito; D = público sin cuenta,
+--    solo desde el nivel diocesano hacia arriba)
 create table pj.materiales (
   id           uuid primary key default gen_random_uuid(),
   titulo       text not null check (length(titulo) between 3 and 140),
@@ -257,7 +258,9 @@ create table pj.materiales (
   formato      text,
   nombre_archivo text,
   tiempo       text check (tiempo in ('adviento', 'navidad', 'cuaresma', 'pascua', 'ordinario')),
-  audiencia    text[] not null check (cardinality(audiencia) > 0 and audiencia <@ array['B1', 'B2', 'B3', 'C', 'D']),
+  audiencia    text[] not null check (audiencia <@ array['B1', 'B2', 'B3', 'C', 'D']),   -- puede quedar vacía mientras espera aprobación
+  audiencia_pedida text[] check (audiencia_pedida <@ array['B1', 'B2', 'B3', 'C', 'D']),   -- rango de arriba que se pide al proponer
+  de_joven     boolean not null default false,           -- lo propuso un joven (C) a su parroquia
   diocesis_id  text references pj.diocesis(id),
   zona_id      uuid references pj.zonas(id),
   parroquia_id uuid references pj.parroquias(id),
@@ -277,7 +280,7 @@ create table pj.materiales (
   constraint url_o_archivo check ((url is not null) <> (archivo is not null)),
   constraint archivo_tamano check (archivo is null or octet_length(archivo) <= 15 * 1024 * 1024),
   constraint audiencia_segun_ambito check (
-       (parroquia_id is not null and audiencia <@ array['B3', 'C', 'D'])
-    or (parroquia_id is null and zona_id is not null and audiencia <@ array['B2', 'B3', 'C', 'D'])
+       (parroquia_id is not null and audiencia <@ array['B3', 'C'])
+    or (parroquia_id is null and zona_id is not null and audiencia <@ array['B2', 'B3', 'C'])
     or (parroquia_id is null and zona_id is null))
 );

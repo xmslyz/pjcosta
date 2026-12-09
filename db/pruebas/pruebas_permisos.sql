@@ -456,6 +456,9 @@ select prueba.ok('B2 sube un video de Navidad para B2-B3 de su zona',
 select prueba.error('B2 NO publica para B1 (nivel superior)',
   $$insert into pj.materiales (titulo, tipo, url, audiencia, zona_id)
     values ('Para los de arriba', 'enlace', 'https://ejemplo.org', array['B1'], '00000000-0000-0000-0000-0000000000a1')$$);
+select prueba.error('B2 NO publica para visitantes',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, zona_id)
+    values ('Público', 'enlace', 'https://ejemplo.org/p', array['D'], '00000000-0000-0000-0000-0000000000a1')$$);
 select prueba.error('B2 NO publica en otra diócesis',
   $$insert into pj.materiales (titulo, tipo, url, audiencia, diocesis_id) values ('x x x', 'enlace', 'https://ejemplo.org', array['B3'], 'guayaquil')$$);
 select prueba.ok('B2 sube una canción para los jóvenes (C) de su zona',
@@ -476,6 +479,9 @@ select prueba.ok('B3 publica algo solo para los jóvenes (sin B3)',
     values ('Solo para jóvenes', 'enlace', 'https://ejemplo.org/j', array['C'], '00000000-0000-0000-0000-0000000000b1')$$);
 select prueba.cuenta('el propio nivel no lo ve como destinatario, pero B3 sí lo gestiona',
   $$select * from pj.materiales where titulo = 'Solo para jóvenes' and not pj.veo_material(materiales)$$, 1);
+select prueba.error('B3 NO publica para visitantes (solo desde diocesano)',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id)
+    values ('Público', 'enlace', 'https://ejemplo.org/p', array['D'], '00000000-0000-0000-0000-0000000000b1')$$);
 select prueba.error('B3 NO publica para B2',
   $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id)
     values ('Para la zona', 'enlace', 'https://ejemplo.org', array['B2'], '00000000-0000-0000-0000-0000000000b1')$$);
@@ -516,6 +522,43 @@ select prueba.como('admin@x');
 select prueba.ok('A2 la aprueba como general', $$select pj.decidir_material((select id from pj.materiales where titulo like 'Qué es%'), true)$$);
 select prueba.cuenta('ya es general', $$select * from pj.materiales where titulo like 'Qué es%' and nivel = 'general'$$, 1);
 select prueba.cuenta('A2 ve todos los materiales', $$select * from pj.materiales$$, 6);
+reset role;
+
+-- 12b. Pedir el nivel de arriba y propuestas de jóvenes ---------------------------------
+select prueba.como('mod.zonal@x');
+select prueba.ok('B2 crea un material sin audiencia propia (solo quiere a los diocesanos)',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, zona_id)
+    values ('Informe de la zona', 'enlace', 'https://ejemplo.org/inf', '{}', '00000000-0000-0000-0000-0000000000a1')$$);
+select prueba.error('B2 NO pide un rango que no es el inmediato superior',
+  $$select pj.proponer_material((select id from pj.materiales where titulo like 'Informe%'), array['C'])$$);
+select prueba.ok('B2 pide que lo vean los diocesanos', $$select pj.proponer_material((select id from pj.materiales where titulo like 'Informe%'), array['B1'])$$);
+reset role;
+select prueba.como('mod.daule@x');
+select prueba.ok('B1 lo aprueba', $$select pj.decidir_material((select id from pj.materiales where titulo like 'Informe%'), true)$$);
+select prueba.cuenta('ahora es diocesano y lo ven los B1', $$select * from pj.materiales where titulo like 'Informe%' and nivel = 'diocesis' and audiencia = array['B1'] and pj.veo_material(materiales)$$, 1);
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.ok('B3 crea un material para su parroquia', $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id) values ('Para pedir B1', 'enlace', 'https://ejemplo.org/b', array['B3'], '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.error('B3 NO salta la zona pidiendo B1', $$select pj.proponer_material((select id from pj.materiales where titulo = 'Para pedir B1'), array['B1'])$$);
+reset role;
+
+select prueba.como('carla@x');
+select prueba.ok('una joven propone un enlace a su parroquia',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id) values ('Canción que me ayudó', 'audio', 'https://open.spotify.com/track/1', array['C'], '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.cuenta('queda pendiente y ella lo ve', $$select * from pj.materiales where titulo like 'Canción%' and estado = 'borrador' and propuesta = 'pendiente' and de_joven$$, 1);
+select prueba.cuenta('la firma no muestra su nombre', $$select * from pj.materiales where titulo like 'Canción%' and firma = 'Propuesto por jóvenes de Parroquia San José'$$, 1);
+select prueba.error('una joven NO publica para moderadores',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id) values ('xxx', 'enlace', 'https://ejemplo.org', array['B3'], '00000000-0000-0000-0000-0000000000b1')$$);
+select prueba.error('una joven NO propone en otra parroquia',
+  $$insert into pj.materiales (titulo, tipo, url, audiencia, parroquia_id) values ('xxx', 'enlace', 'https://ejemplo.org', array['C'], '00000000-0000-0000-0000-0000000000b2')$$);
+select prueba.filas('una joven NO edita lo que envió', $$update pj.materiales set titulo = 'cambiado' where titulo like 'Canción%'$$, 0);
+reset role;
+select prueba.como('');
+select prueba.cuenta('el público NO ve la propuesta pendiente', $$select * from pj.materiales where titulo like 'Canción%'$$, 0);
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.ok('B3 aprueba la propuesta de la joven', $$select pj.decidir_material((select id from pj.materiales where titulo like 'Canción%'), true)$$);
+select prueba.cuenta('queda publicada en la misma parroquia', $$select * from pj.materiales where titulo like 'Canción%' and estado = 'publicado' and nivel = 'parroquia'$$, 1);
 reset role;
 
 -- 13. Superadmin (A1) -------------------------------------------------------------

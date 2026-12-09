@@ -11,7 +11,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `03_datos_iniciales.sql` | 9 diecezji Zona Costa (te same `id` co `#daule`, `#guayaquil` na stronie) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 181 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 198 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -73,10 +73,10 @@ Każdy pisze retos swojego poziomu (A2: ogólne, B1: diecezjalne, B2: strefowe, 
 Tabela `pj.materiales`: PDF lub inny plik (do 15 MB, w bazie) albo link `https://` (YouTube, Spotify, strona).
 
 - **Gdzie** (`diocesis_id`, `zona_id`, `parroquia_id`, wszystkie puste = ogólne) i **dla kogo** (`audiencia`: tablica z `B1`, `B2`, `B3`, `C`, `D`).
-- Odbiorców wybiera się dowolnie (nie trzeba zaznaczać własnego poziomu, np. parafialny tylko dla C, diecezjalny tylko dla B2), ale tylko na swoim poziomie i niżej: przy diecezji B1–D, przy strefie B2–D, przy parafii B3–D. A1/A2 widzą wszystko.
-- B2 Zony Norte wysyła materiał z `audiencia = {B2,B3}`: widzą go B3 parafii tej strefy, a jej młodzież (C) już nie.
-- C widzi tylko po weryfikacji i tylko w swoim terenie; D to wszyscy bez logowania.
-- `pj.proponer_material(id)` proponuje zawsze o jeden poziom wyżej (parafia → strefa, a bez strefy → diecezja; strefa → diecezja; diecezja → ogólne). `pj.decidir_material(id, true|false, motivo)` zatwierdza ten, kto zarządza wyższym poziomem; podpis (`firma`) zostaje, a zatwierdzający może poszerzyć odbiorców.
+- Odbiorców zaznacza się dowolnie (checkboxy, nie trzeba własnego poziomu, np. parafialny tylko dla C, diecezjalny tylko dla B2): diecezja/ogólne B1, B2, B3, C, D; strefa B2, B3, C; parafia B3, C. Gości (D, publiczne) mogą wybrać tylko diecezjalni i wyżej.
+- C to zawsze młodzi z terenu materiału: materiał parafii widzą tylko jej młodzi, strefy młodzi jej parafii, diecezji młodzi diecezji. Muszą być zweryfikowani.
+- Poziom tuż nad sobą można zaznaczyć jako prośbę: `pj.proponer_material(id, array['B1'])`. Kto zarządza tym poziomem, zatwierdza `pj.decidir_material(id, true)`: materiał przechodzi wyżej, a do odbiorców dochodzi zaznaczony poziom. Bez prośby (`pedir` puste) propozycja to po prostu „o jeden poziom wyżej”.
+- Młody (C) może zaproponować link lub plik dla młodych swojej parafii; do zatwierdzenia przez moderatora parafii (`de_joven`, podpis „Propuesto por jóvenes de…” bez jego nazwiska).
 - Strona dla odbiorców: `select titulo, descripcion, tipo, url, firma, tiempo from pj.materiales` zwraca już tylko to, co zalogowana osoba może zobaczyć.
 
 ## Gość D i formularze
