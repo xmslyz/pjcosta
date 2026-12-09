@@ -517,13 +517,13 @@ a.open{text-decoration:underline}
 .subnav a:hover{background:var(--tint)}
 .qs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,56px);align-items:start}
 .qs p{font-size:18px}
-.metodo{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:m}
+.metodo{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;counter-reset:m}
 .metodo li{counter-increment:m;position:relative;padding:16px 18px;border:2px solid var(--edge);border-radius:20px;background:var(--bg);color:var(--ink)}
 .metodo li::before{content:counter(m);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;margin-bottom:10px}
-.metodo li:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:22px;font-weight:800;color:var(--soft);z-index:1}
+.metodo li:not(:last-child)::after{content:"";position:absolute;left:calc(100% + 4px);top:31px;width:20px;border-top:4px dotted var(--soft)}
 .metodo b{display:block;font:italic 900 24px/1.1 Fraunces,serif;margin-bottom:6px}
 .metodo span{font-size:15px;color:var(--soft);font-weight:600}
-@media(max-width:860px){.qs{grid-template-columns:minmax(0,1fr)}.metodo{grid-template-columns:minmax(0,1fr)}.metodo li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 14px}.metodo li::before{grid-row:span 2;margin:0}.metodo li:not(:last-child)::after{content:"↓";right:auto;left:26px;top:auto;bottom:-16px}}
+@media(max-width:860px){.qs{grid-template-columns:minmax(0,1fr)}.metodo{grid-template-columns:minmax(0,1fr)}.metodo li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 14px}.metodo li::before{grid-row:span 2;margin:0}.metodo li:not(:last-child)::after{left:33px;top:calc(100% + 4px);width:0;height:20px;border-top:0;border-left:4px dotted var(--soft)}}
 .ogrid{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .ogrid li a,.ogrid li>div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:2px 12px;padding:14px 16px;border:2px solid var(--edge);border-radius:18px;text-decoration:none;color:var(--ink);background:var(--bg);height:100%}
 .ogrid i{width:14px;height:14px;border-radius:50%;margin-top:6px;grid-row:span 2}
