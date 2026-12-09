@@ -1180,16 +1180,15 @@ create policy escribir on pj.comentarios for insert with check (true);
 drop policy if exists moderar on pj.comentarios;
 create policy moderar on pj.comentarios for update using (pj.modero_comentario(comentarios)) with check (pj.modero_comentario(comentarios));
 
--- la lista de palabras la ven y la cambian solo los moderadores (la de toda la Costa: A1/A2)
+-- la lista de palabras la ven los moderadores; la cambian solo A1/A2 (decisión de la PJ Costa)
 drop policy if exists leer on pj.palabras;
 create policy leer on pj.palabras for select using (pj.es_admin() or pj.soy_equipo_de(coalesce(diocesis_id,
   (select x.diocesis_id from pj.permisos x where x.persona_id = pj.yo() and x.diocesis_id is not null limit 1))));
 drop policy if exists crear on pj.palabras;
-create policy crear on pj.palabras for insert with check (case when diocesis_id is null then pj.es_admin() else pj.puede_diocesis(diocesis_id) end);
+create policy crear on pj.palabras for insert with check (pj.es_admin());
 drop policy if exists editar on pj.palabras;
 create policy editar on pj.palabras for update
-  using (case when diocesis_id is null then pj.es_admin() else pj.puede_diocesis(diocesis_id) end)
-  with check (case when diocesis_id is null then pj.es_admin() else pj.puede_diocesis(diocesis_id) end);
+  using (pj.es_admin()) with check (pj.es_admin());
 
 drop policy if exists leer on pj.reportes;
 create policy leer on pj.reportes for select using (

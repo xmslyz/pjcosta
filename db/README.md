@@ -12,7 +12,7 @@ Zwykły PostgreSQL 14+, bez rozszerzeń i bez zależności od dostawcy. Ten sam 
 | `05_palabras_iniciales.sql` | propozycja startowej listy słów dla ¡Spontana! (do przejrzenia przed wgraniem) |
 | `04_solo_supabase.sql` | tylko na Supabase: łączy konto logowania z osobą |
 | `plantillas/autorizacion-representante.html` | wzór oświadczenia przedstawiciela do wydruku (szkic do sprawdzenia prawnego) |
-| `pruebas/pruebas_permisos.sql` | 335 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
+| `pruebas/pruebas_permisos.sql` | 336 testów uprawnień; wszystko w transakcji, która na końcu się cofa |
 
 ## Rangi
 
@@ -115,7 +115,7 @@ Nie ma prywatnych wiadomości. Młodzi mają **jeden wspólny czat** dla całej 
 - Moderuje A1/A2 (wszystko) i każdy moderator osoby ze swojego terenu (parafialny swoich młodych, diecezjalny całej diecezji).
 - Podpis zawsze z konta (`firma`), bez nicków: `Imię Nazwisko – Parafia – Diecezja`; poniżej 18 lat `Imię I. – Parafia – Diecezja`. Moderatorzy mają `insignia`: `MP`, `MZ`, `MD` lub `A` (także w `pj.mensajes`).
 - Do 1000 znaków. Antyspam: najwyżej `pj.limite_seguidos()` = 5 wiadomości z rzędu, jeśli nikt nie odpowiedział w ciągu minuty, i `pj.limite_minuto()` = 10 na minutę.
-- **Słowa** (`pj.palabras`): lista w bazie, nie w HTML. A1/A2 dla całej Costy, B1 dla swojej diecezji (działa na wiadomości osób z tej diecezji); w panelu zaznacza/odznacza (`activa`) i dopisuje nowe. `bloquear` = wiadomość się nie wyśle; `revisar` = zapisuje się ukryta, aż moderator ją pokaże. Porównanie bez wielkich liter, akcentów i trików typu „t0nt0”.
+- **Słowa** (`pj.palabras`): lista w bazie, nie w HTML. Zmienia ją **tylko A1/A2** (decyzja mati): w panelu zaznacza/odznacza (`activa`) i dopisuje nowe, dla całej Costy albo jednej diecezji. Moderatorzy B listę tylko widzą. `bloquear` = wiadomość się nie wyśle; `revisar` = zapisuje się ukryta, aż moderator ją pokaże. Porównanie bez wielkich liter, akcentów i trików typu „t0nt0”.
 - **Zgłoszenia** (`pj.reportes`): każdy może zgłosić wiadomość lub komentarz; przy 3 zgłoszeniach ukrywa się sama. Moderator terenu autora (przy komentarzach: terenu materiału) ukrywa i pokazuje; nic się nie kasuje i nie edytuje (archiwum, `bitacora`).
 - Na wspólnym czacie i w komentarzach nikt nie poda numeru telefonu (7 cyfr i więcej), a niepełnoletni nie wkleją linku: żeby kontakt nie przechodził do prywatnych rozmów.
 - Czas rzeczywisty na Supabase: `04` dodaje `pj.chat` i `pj.comentarios` do Realtime (respektuje RLS).

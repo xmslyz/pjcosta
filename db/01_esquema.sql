@@ -410,8 +410,8 @@ create table pj.comentarios (
 );
 create index comentarios_material on pj.comentarios (material_id, creado);
 
--- Palabras no permitidas. Sin diócesis = para toda la Costa. Los moderadores las marcan
--- o desmarcan (activa) y añaden nuevas desde el panel; no están en el HTML.
+-- Palabras no permitidas. Sin diócesis = para toda la Costa (también puede haber de una diócesis).
+-- Solo A1/A2 las marcan o desmarcan (activa) y añaden nuevas desde el panel; no están en el HTML.
 --   bloquear: el mensaje no se envía;  revisar: se guarda oculto hasta que un moderador lo vea.
 create table pj.palabras (
   id           uuid primary key default gen_random_uuid(),
