@@ -577,7 +577,8 @@ dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog
 .sp .sphd{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:2px solid var(--line);font-weight:800}
 .sp .sphd .dot{width:10px;height:10px;border-radius:50%;background:#2bb673;box-shadow:0 0 0 4px color-mix(in srgb,#2bb673 25%,transparent)}
 .sp .sphd small{margin-left:auto;color:var(--soft);font-weight:600}
-.spl{list-style:none;margin:0;padding:0;display:block;max-height:480px;overflow:auto;background:var(--bg)}
+.spl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:480px;overflow:auto;background:var(--bg)}
+.spl li:first-child{margin-top:auto}
 .spl li{--dc:var(--line);position:relative;padding:7px 14px 8px 16px;border-bottom:1px solid var(--line)}
 .spl li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--dc)}
 .spl li.me{background:color-mix(in srgb,var(--coral) 9%,var(--bg))}
@@ -608,8 +609,11 @@ dialog.afdlg form{padding:16px;display:grid;gap:12px;justify-items:center}dialog
 #spontana h2{font-size:24px!important;margin:0;flex:1}
 #spontana .lead,#spontana .note{display:none}
 #spontana .frol{font-size:0;margin:0}#spontana .frol select{font-size:13px;padding:5px 24px 5px 10px;max-width:40vw;min-height:0;height:34px;border-width:2px}
-.sp{display:flex;flex-direction:column;height:calc(100dvh - 66px - 64px - env(safe-area-inset-bottom,0px));border:0!important;border-radius:0!important;box-shadow:none!important;margin:0 -8px}
-html.kb .sp{height:calc(100dvh - 64px)}
+.sp{display:flex;flex-direction:column;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0}
+html.sp-on footer{display:none}
+html.sp-on,html.sp-on body{overflow:hidden;overscroll-behavior:none}
+html.sp-on .sp{position:fixed;left:0;right:0;top:var(--navh,64px);bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:15}
+html.sp-on.kb .sp{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%);z-index:40}
 .sp .sphd{padding:5px 10px;font-size:13px;border-bottom-width:1px}
 .spl{flex:1;max-height:none}
 .spl li{padding:5px 10px 6px 12px}
@@ -1084,6 +1088,7 @@ const ALL=Object.values(TABS).flat();
 const route=()=>{
   const h=location.hash.slice(1);
   let tab;
+  document.documentElement.classList.remove("sp-on");
   if(byId(h)){showSub(h);document.body.classList.add("sub-on");tab="ruta";ALL.forEach(id=>{document.getElementById(id).hidden=true});scrollTo(0,0)}
   else{
     document.body.classList.remove("sub-on");
@@ -1092,6 +1097,7 @@ const route=()=>{
     const el=document.getElementById(h);
     if(el&&h!==TABS[tab][0])el.scrollIntoView();else scrollTo(0,0);
     if(h==="redes"&&window.__dc)window.__dc();
+    document.documentElement.classList.toggle("sp-on",tab==="spontana"&&innerWidth<=760);
   }
   document.querySelectorAll("nav [data-tab]").forEach(a=>{if(a.dataset.tab===tab||(a.dataset.tab==="mas"&&(tab==="unete"||tab==="nosotros"||tab==="spontana")))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 };
@@ -1274,10 +1280,13 @@ sel.addEventListener("change",()=>{as=sel.value;try{localStorage.setItem("pjc-sp
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-09.2047";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-09.2050";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
+ const vset=()=>{if(!vv)return;H.style.setProperty("--vvt",vv.offsetTop+"px");H.style.setProperty("--vvh",vv.height+"px");const n=document.querySelector(".topnav");if(n)H.style.setProperty("--navh",n.offsetHeight+"px");if(H.classList.contains("sp-on")&&H.classList.contains("kb")){const l=document.getElementById("spl");if(l)l.scrollTop=l.scrollHeight}};
+ if(vv){vv.addEventListener("resize",vset);vv.addEventListener("scroll",vset)}vset();
+ document.addEventListener("focusin",()=>setTimeout(vset,50));
  document.addEventListener("focusin",chk);document.addEventListener("focusout",()=>setTimeout(chk,60));if(vv)vv.addEventListener("resize",chk)}
 /* panel de moderación como capa sobre la página */
 document.body.insertAdjacentHTML("beforeend",'<dialog class="fiatdlg" id="fiatdlg" aria-label="Panel de moderación"><iframe id="fiatfr" title="Panel de moderación"></iframe></dialog>');
