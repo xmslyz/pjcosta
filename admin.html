@@ -230,7 +230,11 @@ function seed(){return{
   {id:'h3',hora:'09:02',par:'p3',firma:'Dani M. – San Pedro – Daule',texto:'¿Alguien sabe a qué hora es el ensayo del coro?',fecha:addDays(0),estado:'ok',motivo:'',rep:1},
   {id:'h6',hora:'09:05',par:'p3',firma:'Andrés Villacís – Parroquia San Pedro',ins:'MP',texto:'El sábado a las 16:00 en el templo, ¡los esperamos!',estado:'ok',rep:0},
   {id:'h7',hora:'09:09',par:'p2',firma:'Valeria Mora – Santa Lucía – Daule',texto:'Yo voy con todo el grupo de Santa Lucía 🙋‍♀️',estado:'ok',rep:0}],
- salas:[{id:'gen',nombre:'Moderadores de la Costa',abierta:true,msgs:[{firma:'Administración – Zona Costa',ins:'A',texto:'Bienvenidos. Aquí coordinamos lo que vale para las nueve diócesis.',hora:'07:50'}]},{id:'dio',nombre:'Equipo de la Diócesis de Daule',abierta:true},{id:'z1',nombre:'Equipo de la Zona Norte',abierta:true}],
+ salas:[{id:'gen',nombre:'Moderadores de la Costa',abierta:true,msgs:[{firma:'Administración – Zona Costa',ins:'A',texto:'Bienvenidos. Aquí coordinamos lo que vale para las nueve diócesis.',hora:'07:50'}]},{id:'dio',nombre:'Equipo de la Diócesis de Daule',abierta:true},{id:'z1',nombre:'Equipo de la Zona Norte',abierta:true,msgs:[{firma:'Carlos Mendoza – Zona Norte · Daule',ins:'MZ',texto:'Reunión de animadores el jueves: https://zoom.us/j/8812345',hora:'18:02'}]}],
+ enlaces:[
+  {id:'l1',url:'https://zoom.us/j/8812345',sala:'z1',firma:'Carlos Mendoza – Zona Norte · Daule',fecha:addDays(0),estado:'sin'},
+  {id:'l2',url:'https://www.youtube.com/watch?v=adviento',sala:'chat',par:'p2',firma:'Valeria Mora – Santa Lucía – Daule',fecha:addDays(-1),estado:'sin'},
+  {id:'l3',url:'https://bit.ly/regalo-gratis',sala:'chat',par:'p3',firma:'Kevin Alvarado – San Pedro – Daule',fecha:addDays(0),estado:'sin'}],
  palabras:[
   {id:'w1',palabra:'idiota',accion:'bloquear',activa:true,costa:true},{id:'w2',palabra:'estúpido',accion:'bloquear',activa:true,costa:true},{id:'w3',palabra:'imbécil',accion:'bloquear',activa:true,costa:true},
   {id:'w4',palabra:'whatsapp',accion:'revisar',activa:true},{id:'w5',palabra:'por privado',accion:'revisar',activa:true},{id:'w6',palabra:'mi número',accion:'revisar',activa:true},{id:'w7',palabra:'vago',accion:'revisar',activa:false}],
@@ -265,7 +269,7 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.dio)S=seed();
 if(!S.retos)S.retos=seed().retos;
 if(!S.conv)S.conv=seed().conv;
-if(!S.chat||!S.chat.some(h=>h.id==='h7')){const z=seed();S.chat=z.chat;S.salas=z.salas;S.palabras=z.palabras}
+if(!S.chat||!S.chat.some(h=>h.id==='h7')||!S.enlaces){const z=seed();S.chat=z.chat;S.salas=z.salas;S.palabras=z.palabras;S.enlaces=z.enlaces}
 if(S.retos[0]&&S.retos[0].acc===undefined)S.retos=seed().retos;
 if(!S.materiales.some(m=>m.coms))S.materiales=seed().materiales;
 if(!S.materiales||!S.materiales.some(m=>m.id==='x6'))S.materiales=seed().materiales;
@@ -550,20 +554,23 @@ R.mensajes=()=>{
 
 // --- ¡Spontana!: moderación del chat (sin mensajes privados) ---
 // salas solo para moderadores: la de la Costa y las de los equipos de mi territorio y superiores
-const segSp=f=>{const np=chatPend().length+comPend().length;return '<div class="seg">'+[['rev','Por revisar'+(np?' ('+np+')':'')],['pal','Palabras'],['sal','Salas del equipo']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'};
+// enlaces que verifico: de salas de zona (si soy diocesano) y del chat de los jóvenes de mi territorio
+const enlacesMios=()=>(S.enlaces||[]).filter(e=>e.sala==='chat'?misPar().some(p=>p.id===e.par):S.as==='B1'&&e.sala.startsWith('z'));
+const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g,u=>'<a href="'+(u.startsWith('www.')?'https://'+u:u)+'" target="_blank" rel="noopener">'+u+'</a>');
+const segSp=f=>{const np=chatPend().length+comPend().length;return '<div class="seg">'+[['rev','Por revisar'+(np?' ('+np+')':'')],['enl','Enlaces'+(enlacesMios().filter(e=>e.estado==='sin').length?' ('+enlacesMios().filter(e=>e.estado==='sin').length+')':'')],['pal','Palabras'],['sal','Salas del equipo']].map(x=>'<button data-f="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('')+'</div>'};
 const misSalas=()=>(S.salas||[]).filter(x=>x.id==='gen'||x.id==='dio'||(S.as==='B1'?true:S.as==='B2'?x.id===ME.B2.zona||misPar().some(p=>p.id===x.id):x.id===ME.B3.par||x.id===par(ME.B3.par).zona));
 // el chat de los jóvenes es uno: cada moderador revisa lo de las personas de su territorio
 const chatPend=()=>(S.chat||[]).filter(h=>(h.estado==='rev'||h.estado==='rep')&&misPar().some(p=>p.id===h.par));
 const comPend=()=>S.materiales.filter(m=>miNivel(m.nivel)).flatMap(m=>(m.coms||[]).filter(c=>c.oculto&&!c.visto).map(c=>({m,c})));
 // vista del chat (el mismo que verán los jóvenes en la página; aquí con herramientas de moderador)
 const burbuja=(h,mod)=>{const oc=!!h.estado&&h.estado!=='ok';const mio=h.firma.startsWith(ME[S.as].nombre);
- return '<div class="msg'+(mio?' yo':'')+(oc?' oculto':'')+'"><small><b>'+esc(h.firma)+'</b> '+insig(h.ins)+' · '+esc(h.hora||'')+'</small><p>'+esc(h.texto)+'</p>'+
+ return '<div class="msg'+(mio?' yo':'')+(oc?' oculto':'')+'"><small><b>'+esc(h.firma)+'</b> '+insig(h.ins)+' · '+esc(h.hora||'')+'</small><p>'+linkify(h.texto)+'</p>'+
  (oc?'<small>Oculto para los jóvenes · '+esc(h.motivo||'')+'</small>':'')+
  '<div class="mbar">'+(h.id?'<button class="down" data-hdown="'+h.id+'" aria-pressed="'+!!h.yo+'" aria-label="No me gusta ('+(h.rep||0)+')">👎 '+(h.rep||0)+'</button>':'')+(mod&&h.id?'<button class="linkbtn" data-'+(oc?'hok':'hocu')+'="'+h.id+'">'+(oc?'Mostrar':'Ocultar')+'</button>':'')+'</div></div>'};
 const enviarBox=(id,txt)=>'<div class="form envio"><label for="'+id+'">'+txt+'<textarea id="'+id+'" maxlength="1000" style="min-height:70px"></textarea><small id="'+id+'-n">0 / 1000</small></label><div class="acts"><button class="btn main" data-henviar="'+id+'">Enviar</button></div></div>';
 R.spontana=()=>{
  if(V.sala){const x=S.salas.find(y=>y.id===V.sala);x.msgs=x.msgs||[];
-  return back('spontana','Volver a ¡Spontana!')+'<h1>'+esc(x.nombre)+'</h1><p class="lead">Solo moderadores. Los jóvenes no ven esta sala.</p><div class="hilo">'+(x.msgs.length?x.msgs.map(h=>burbuja(h,false)).join(''):'<div class="empty">Aún no hay mensajes. Escribe el primero.</div>')+'</div>'+(x.abierta?enviarBox('h-sala','Escribir en la sala'):'<div class="empty">La sala está cerrada.</div>')}
+  return back('spontana','Volver a ¡Spontana!')+'<h1>'+esc(x.nombre)+'</h1><p class="lead">Solo moderadores. Los jóvenes no ven esta sala.'+(V.sala.startsWith('p')?' En las salas de parroquia no se comparten enlaces.':' Puedes compartir enlaces (Zoom, YouTube…): quedan registrados y los revisa el nivel de arriba.')+'</p><div class="hilo">'+(x.msgs.length?x.msgs.map(h=>burbuja(h,false)).join(''):'<div class="empty">Aún no hay mensajes. Escribe el primero.</div>')+'</div>'+(x.abierta?enviarBox('h-sala','Escribir en la sala'):'<div class="empty">La sala está cerrada.</div>')}
  const f=V.f||'rev';
  const seg=segSp(f);
  const head=back()+'<h1>¡Spontana!</h1><p class="lead">Un solo chat para todos los jóvenes de la Costa, más los comentarios bajo los materiales. Nunca mensajes privados. Todos escriben con su nombre de cuenta.</p><div class="acts" style="margin:0 0 14px"><a class="btn main big" href="./#spontana">Ver el chat en la página</a></div>'+seg;
@@ -573,6 +580,9 @@ R.spontana=()=>{
   return head+'<p class="lead">'+(edit?'Marca las palabras que el chat debe vigilar y añade las que faltan. El cambio vale al momento en toda la diócesis.':'La lista la decide solo el Administrador zonal (Costa). Aquí ves qué vigila el chat. Si falta una palabra o sobra alguna, escríbele desde Mensajes.')+'</p>'+
   (edit?'<div class="form" style="margin-bottom:16px"><label for="w-n">Nueva palabra o frase<input id="w-n" maxlength="40" placeholder="Por ejemplo: pásame tu número"></label><div class="seg">'+[['bloquear','No se envía'],['revisar','Se oculta hasta revisarla']].map(x=>'<button data-wacc="'+x[0]+'" aria-pressed="'+((V.wacc||'bloquear')===x[0])+'">'+x[1]+'</button>').join('')+'</div><div class="acts"><button class="btn main" data-wadd>Añadir</button></div></div>':'')+
   '<h2>Solo para la Diócesis de Daule</h2><div class="opts form">'+pal.filter(w=>!w.costa).map(fila).join('')+'</div><h2>Para toda la Costa</h2><div class="opts form">'+pal.filter(w=>w.costa).map(fila).join('')+'</div>'}
+ if(f==='enl'){const l=enlacesMios();const ET={sin:['Sin revisar','bor'],ok:['Correcto','pub'],sos:['Sospechoso','al']};
+  return head+'<p class="lead">Todo enlace compartido queda registrado y no se puede borrar. Lo revisa el nivel de arriba: '+(S.as==='B1'?'tú, los de las salas de zona y los del chat de jóvenes de tu diócesis; los de las salas diocesanas, el Administrador zonal (Costa).':'tú, los que comparten en el chat los jóvenes de tu '+(S.as==='B2'?'zona':'parroquia')+'.')+'</p>'+
+  (l.length?'<div class="list">'+l.map(e=>'<div class="item noicon"><div><h3 style="font-size:16px;word-break:break-all"><a href="'+esc(e.url)+'" target="_blank" rel="noopener">'+esc(e.url)+'</a></h3><p>'+esc(e.firma)+' · '+(e.sala==='chat'?'Chat ¡Spontana!':esc((S.salas.find(x=>x.id===e.sala)||{}).nombre||''))+' · '+esc(fechaTxt(e.fecha))+'</p><div class="chips"><span class="chip '+ET[e.estado][1]+'">'+ET[e.estado][0]+'</span></div><div class="acts"><button class="btn main" data-lok="'+e.id+'">Correcto</button><button class="btn warn" data-lsos="'+e.id+'">Sospechoso</button></div></div></div>').join('')+'</div>':'<div class="empty">No hay enlaces que revisar.</div>')}
  if(f==='sal'){const l=misSalas();const nombreMio=S.as==='B1'?'la diócesis':S.as==='B2'?zona(ME.B2.zona).nombre:par(ME.B3.par).nombre;
   return head+'<p class="lead">Salas solo para moderadores, para coordinarse. Los jóvenes no las ven. Una sala cerrada se puede leer, pero no se escribe.</p>'+
   (!l.some(x=>x.id===miAmbito())?'<div class="acts" style="margin:0 0 14px"><button class="btn main big" data-snueva>＋ Abrir la sala del equipo de '+esc(nombreMio)+'</button></div>':'')+
@@ -689,7 +699,11 @@ document.addEventListener('click',ev=>{
  if('equita' in d){const keep={t:val('ev-t'),f:val('ev-f'),h:val('ev-h'),l:val('ev-l'),d:val('ev-d'),u:val('ev-u')};V.afiche=null;render();['t','f','h','l','d','u'].forEach(k=>{const el=document.getElementById('ev-'+k);if(el)el.value=keep[k]});document.getElementById('ev-u')?.dispatchEvent(new Event('input',{bubbles:true}));return}
  if(d.sver){V={s:'spontana',sala:d.sver};render();window.scrollTo(0,0);return}
  if(d.hdown){const h=S.chat.find(x=>x.id===d.hdown);h.yo=!h.yo;h.rep=(h.rep||0)+(h.yo?1:-1);if(h.rep>=3&&h.estado==='ok'){h.estado='rep';h.motivo='Reportado por 3 personas';toast('Con 3 👎 se oculta y pasa a «Por revisar».')}save();render();return}
+ if(d.lok||d.lsos){const e=S.enlaces.find(x=>x.id===(d.lok||d.lsos));e.estado=d.lok?'ok':'sos';log('marcaste un enlace como '+(d.lok?'correcto':'sospechoso'));save();render();toast(d.lok?'Marcado como correcto.':'Marcado como sospechoso. Queda en el historial.');return}
  if(d.henviar){const t=val(d.henviar);if(!t){toast('Escribe el mensaje.');return}
+  const hayLink=/(https?:\/\/|www\.)/i.test(t);
+  if(hayLink&&d.henviar==='h-sala'&&V.sala.startsWith('p')){toast('Los enlaces se comparten en las salas de zona, diócesis o Costa, no en las de parroquia.');return}
+  if(hayLink)(t.match(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi)||[]).forEach(u=>S.enlaces.push({id:uid(),url:u,sala:d.henviar==='h-sala'?V.sala:'chat',par:'yo',firma:ME[S.as].nombre,fecha:ymd(new Date()),estado:'sin'}));
   if(/(\d[\s.-]?){7,}/.test(t)){toast('Por seguridad no se comparten números de teléfono aquí.');return}
   const yo=ME[S.as].nombre,racha=(()=>{let n=0;const l=d.henviar==='h-chat'?S.chat:S.salas.find(x=>x.id===V.sala).msgs;for(let i=l.length-1;i>=0&&l[i].firma.startsWith(yo);i--)n++;return n})();
   if(racha>=5){toast('Espera un momento: ya enviaste 5 mensajes seguidos. Cuando alguien responda podrás seguir.');return}

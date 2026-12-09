@@ -809,6 +809,40 @@ select prueba.como('carla@x');
 select prueba.cuenta('una joven NO ve lo que se habla en las salas de equipo', $$select * from pj.chat where texto in ('Reunión el lunes', 'Saludos de la Zona Norte')$$, 0);
 reset role;
 
+-- enlaces en salas de equipo: desde la zona hacia arriba, registrados y verificados por el nivel de arriba
+select prueba.como('mod.parroquial@x');
+select prueba.error('en la sala de parroquia NO se comparten enlaces', $$insert into pj.chat (sala_id, texto) select id, 'https://zoom.us/j/1' from pj.salas where nombre = 'Equipo San José'$$);
+reset role;
+select prueba.como('mod.zonal@x');
+select prueba.ok('B2 abre la sala de su zona', $$insert into pj.salas (nombre, zona_id) values ('Equipo Zona Norte', '00000000-0000-0000-0000-0000000000a1')$$);
+select prueba.ok('B2 comparte un Zoom en la sala de zona', $$insert into pj.chat (sala_id, texto) select id, 'Reunión: https://zoom.us/j/123 y el video www.youtube.com/watch?v=x' from pj.salas where nombre = 'Equipo Zona Norte'$$);
+select prueba.cuenta('quedan registrados los dos enlaces', $$select * from pj.enlaces where sala_id = (select id from pj.salas where nombre = 'Equipo Zona Norte')$$, 2);
+select prueba.filas('B2 NO verifica sus propios enlaces', $$update pj.enlaces set estado = 'correcto' where url like '%zoom%'$$, 0);
+select prueba.cuenta('el enlace de una joven adulta en el chat lo ve su moderador zonal', $$select * from pj.enlaces where url like '%vatican%'$$, 1);
+reset role;
+select prueba.como('mod.parroquial@x');
+select prueba.cuenta('B3 NO ve el registro de la sala de zona', $$select * from pj.enlaces where url like '%zoom%'$$, 0);
+reset role;
+select prueba.como('mod.daule@x');
+select prueba.cuenta('el diocesano ve los enlaces de la sala de zona', $$select * from pj.enlaces where url like 'https://zoom.us%'$$, 1);
+select prueba.filas('y los verifica', $$update pj.enlaces set estado = 'correcto' where url like 'https://zoom.us%'$$, 1);
+select prueba.cuenta('queda quién y cuándo', $$select * from pj.enlaces where estado = 'correcto' and verificado_por is not null and verificado_en is not null$$, 1);
+select prueba.error('el enlace registrado no se cambia', $$update pj.enlaces set url = 'https://otro.org' where url like '%zoom%'$$);
+select prueba.ok('B1 comparte un enlace en la sala de su diócesis', $$insert into pj.chat (sala_id, texto) select id, 'Video: https://youtu.be/abc' from pj.salas where nombre = 'Equipo Daule'$$);
+select prueba.ok('y en la de la Costa', $$insert into pj.chat (sala_id, texto) select id, 'Material: https://ejemplo.org/guia' from pj.salas where nombre = 'Moderadores de la Costa'$$);
+reset role;
+select prueba.como('mod.gye@x');
+select prueba.cuenta('otra diócesis NO ve esos enlaces', $$select * from pj.enlaces$$, 0);
+reset role;
+select prueba.como('admin@x');
+select prueba.filas('A2 verifica los enlaces de la sala diocesana', $$update pj.enlaces set estado = 'sospechoso', nota = 'Revisar' where url = 'https://youtu.be/abc'$$, 1);
+select prueba.cuenta('A2 NO verifica los de la sala de la Costa (eso es de A1)', $$select * from pj.enlaces where url like 'https://ejemplo.org%'$$, 0);
+reset role;
+select prueba.como('super@x');
+select prueba.cuenta('A1 ve los de la sala de la Costa', $$select * from pj.enlaces where url like 'https://ejemplo.org%'$$, 1);
+reset role;
+
+
 -- 16. Retos aceptados y logrados ------------------------------------------------------
 select prueba.como('mod.daule@x');
 select prueba.ok('B1 publica un reto', $$insert into pj.retos (texto, diocesis_id) values ('Reza un misterio del rosario por tu familia', 'daule')$$);

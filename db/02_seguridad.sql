@@ -1049,6 +1049,11 @@ begin
       raise exception 'Por seguridad los menores de edad no comparten enlaces aquí';
     end if;
   end if;
+  -- salas de equipo: enlaces (Zoom, YouTube…) solo desde la zona hacia arriba; quedan registrados
+  if tg_table_name = 'chat' and s.solo_equipo and s.parroquia_id is not null
+     and new.texto ~* '(https?://|www\.)' then
+    raise exception 'Los enlaces se comparten en las salas de zona, diócesis o Costa, no en las de parroquia';
+  end if;
   filtro := pj.revisar_texto(new.texto, d);
   if filtro = 'bloquear' then
     raise exception 'Tu mensaje tiene palabras que no se permiten aquí';
@@ -1247,6 +1252,49 @@ language sql stable security definer set search_path = pj, public as $$
                                     and (pj.puede_diocesis(u.diocesis_id) or pj.puede_parroquia(u.parroquia_id))))
 $$;
 
+-- Registro de enlaces publicados en el chat y en las salas. Lo verifica el nivel de arriba:
+-- sala de zona → moderador diocesano; sala de diócesis → A1/A2; sala de la Costa → A1;
+-- chat de los jóvenes → A1/A2 y el moderador del territorio de quien lo envió.
+create or replace function pj.verifico_enlace(e pj.enlaces) returns boolean
+language sql stable security definer set search_path = pj, public as $$
+  select e.autor_id is distinct from pj.yo() and exists (
+    select 1 from pj.salas s where s.id = e.sala_id and case
+      when not s.solo_equipo then pj.es_admin() or pj.usuario_en_mi_ambito(e.autor_id)
+      when s.parroquia_id is not null then pj.puede_zona(s.zona_id) or pj.puede_diocesis(s.diocesis_id)
+      when s.zona_id is not null then pj.puede_diocesis(s.diocesis_id)
+      when s.diocesis_id is not null then pj.es_admin()
+      else pj.es_superadmin() end)
+$$;
+
+create or replace function pj.registrar_enlaces() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  insert into pj.enlaces (chat_id, sala_id, url, autor_id, creado)
+  select new.id, new.sala_id, m[1], new.autor_id, new.creado
+    from regexp_matches(new.texto, '((https?://|www\.)[^\s<>"]+)', 'gi') m;
+  return null;
+end $$;
+create or replace trigger registrar_enlaces after insert on pj.chat
+  for each row execute function pj.registrar_enlaces();
+
+create or replace function pj.preparar_enlace() returns trigger
+language plpgsql security definer set search_path = pj, public as $$
+begin
+  if (new.chat_id, new.sala_id, new.url, new.autor_id, new.creado) is distinct from (old.chat_id, old.sala_id, old.url, old.autor_id, old.creado) then
+    raise exception 'Un enlace registrado no se modifica; solo se verifica';
+  end if;
+  new.verificado_por := pj.yo(); new.verificado_en := now();
+  return new;
+end $$;
+create or replace trigger preparar before update on pj.enlaces
+  for each row execute function pj.preparar_enlace();
+
+alter table pj.enlaces enable row level security;
+drop policy if exists leer on pj.enlaces;
+create policy leer on pj.enlaces for select using (autor_id = pj.yo() or pj.verifico_enlace(enlaces));
+drop policy if exists verificar on pj.enlaces;
+create policy verificar on pj.enlaces for update using (pj.verifico_enlace(enlaces)) with check (pj.verifico_enlace(enlaces));
+
 -- Privilegios del rol web ------------------------------------------------------
 grant usage on schema pj to pj_web;
 grant select on all tables in schema pj to pj_web;
@@ -1263,5 +1311,6 @@ grant insert, update, delete on pj.materiales to pj_web;
 grant insert, update on pj.conversaciones to pj_web;
 grant insert on pj.mensajes to pj_web;
 grant insert, update, delete on pj.retos_hechos to pj_web;
+grant update (estado, nota) on pj.enlaces to pj_web;
 grant insert, update on pj.salas, pj.chat, pj.comentarios, pj.palabras, pj.reportes to pj_web;
 grant execute on all functions in schema pj to pj_web;

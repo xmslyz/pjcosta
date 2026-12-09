@@ -450,3 +450,18 @@ create table pj.retos_hechos (
   primary key (reto_id, persona_id)
 );
 create index retos_hechos_reto on pj.retos_hechos (reto_id);
+
+-- Historial de enlaces compartidos (Zoom, YouTube…): no se borran; el nivel de arriba los verifica
+create table pj.enlaces (
+  id            uuid primary key default gen_random_uuid(),
+  chat_id       uuid not null references pj.chat(id),
+  sala_id       uuid not null references pj.salas(id),
+  url           text not null,
+  autor_id      uuid references pj.personas(id),
+  creado        timestamptz not null default now(),
+  estado        text not null default 'sin_revisar' check (estado in ('sin_revisar', 'correcto', 'sospechoso')),
+  nota          text check (length(nota) <= 300),
+  verificado_por uuid references pj.personas(id),
+  verificado_en  timestamptz
+);
+create index enlaces_sala on pj.enlaces (sala_id, creado);
