@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pastoral Juvenil Costa</title>
 <meta name="claude:search" content="Página web para jóvenes de la Pastoral Juvenil de la zona eclesiástica Costa de Ecuador, con sus nueve diócesis de Esmeraldas a Galápagos. Se recorre una ruta costera de diócesis, se descubre dónde servir con un pequeño test, se explora un mapa con los límites de cada diócesis y su propia página, se consulta el calendario litúrgico del día con su color y un reto, se filtran perfiles de Instagram y TikTok en una cuadrícula de hexágonos, se elige un estilo joven o sobrio y unos colores, se navega con una barra de pestañas, se ven cuentas regresivas a la Jornada Nacional y a la Mundial de la Juventud y la agenda de encuentros y se arma una solicitud para unirse a un grupo. Tiene una escena ilustrada de atardecer en el Pacífico con una fogata y una cruz en el cerro, en turquesa, coral y mango.">
@@ -899,6 +900,7 @@ html.kb body{padding-bottom:0!important}
     <p class="dioc">Esmeraldas · Santo Domingo · Portoviejo · Santa Elena · Daule · Guayaquil · San Jacinto de Yaguachi · Babahoyo · Galápagos</p>
     <ul class="fnav fcol"><li><a href="#quienes">Quiénes somos</a></li><li><a href="#organizacion">Organización</a></li><li><a href="#contacto">Contacto</a></li><li><a href="#redes">Redes sociales</a></li><li><button type="button" data-dlg="privacidad">Política de privacidad</button></li><li><button type="button" data-dlg="fotos">Aviso sobre fotografías</button></li></ul>
   </div>
+  <p class="build" id="build" style="opacity:.55;font-size:12px;margin:14px 0 0"></p>
 </footer>
 
 <dialog class="skin" id="privacidad" aria-labelledby="priv-t"><form method="dialog" style="padding:22px">
@@ -1271,6 +1273,8 @@ $("#sp").addEventListener("change",ev=>{if(ev.target.classList.contains("spas2")
 sel.addEventListener("change",()=>{as=sel.value;try{localStorage.setItem("pjc-sp-as",as)}catch(e){}draw()});
 draw();
 }
+/* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
+const BUILD="2026-12-09.2047";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
@@ -1360,7 +1364,7 @@ let curCal="ec";try{curCal=localStorage.getItem("pjc-cal")||"ec"}catch(_){}
 if(!CALS.some(c=>c[0]===curCal))curCal="ec";
 const CACHE={};let chain=Promise.resolve();
 const loadYear=y=>{const f=curCal;CACHE[f]=CACHE[f]||{};if(CACHE[f][y])return Promise.resolve();
-  return chain=chain.then(()=>new Promise(res=>{if(CACHE[f][y])return res();window.CALENDARIO=window.CALENDARIO||{};delete window.CALENDARIO[y];const sc=document.createElement("script");sc.src=`data/calendario/${f}-${y}.js`;sc.onload=()=>{CACHE[f][y]=window.CALENDARIO[y]||{};delete window.CALENDARIO[y];sc.remove();res()};sc.onerror=()=>{CACHE[f][y]={};sc.remove();res()};document.head.appendChild(sc)}));};
+  return chain=chain.then(()=>new Promise(res=>{if(CACHE[f][y])return res();window.CALENDARIO=window.CALENDARIO||{};delete window.CALENDARIO[y];const sc=document.createElement("script");sc.src=`data/calendario/${f}-${y}.js?v=${BUILD}`;sc.onload=()=>{CACHE[f][y]=window.CALENDARIO[y]||{};delete window.CALENDARIO[y];sc.remove();res()};sc.onerror=()=>{CACHE[f][y]={};sc.remove();res()};document.head.appendChild(sc)}));};
 const dato=d=>(CACHE[curCal]||{})[String(d.getFullYear())]?.[ymd(d)];
 const setCal=f=>{curCal=f;$("#mcal").value=f;try{localStorage.setItem("pjc-cal",f)}catch(_){}if(window.__dm)window.__dm()};
 let mSel=new Date();mSel.setHours(0,0,0,0);
