@@ -97,7 +97,7 @@ nav .links a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .map .cap{fill:#14110f;stroke:#fff;stroke-width:2}
 .map .sea-l{font:600 italic 14px Figtree,sans-serif;fill:var(--sea);stroke:none;letter-spacing:.2em}
 .map .isl{font-size:10px;font-weight:600}
-.map .gal-frame{fill:var(--bg);stroke:var(--edge);stroke-width:2;stroke-dasharray:6 5}
+.map .gal-frame{fill:none;stroke:var(--edge);stroke-width:2;stroke-dasharray:6 5}
 .stk{border:3px solid var(--edge);border-radius:24px;box-shadow:6px 6px 0 var(--edge);background:var(--bg);color:var(--ink)}
 .panel{padding:clamp(20px,3vw,34px)}
 @media(min-width:861px){.mapgrid>div:last-child{position:sticky;top:84px}}
@@ -117,12 +117,115 @@ body.sub-on #sub{display:block}
 .shead h1{font-size:clamp(46px,8vw,96px)}
 .shead .meta{font-size:19px;font-weight:600;margin:14px 0 20px;max-width:32em}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--edge);background:#fff;color:#14110f;font-weight:800;text-decoration:none;margin-bottom:18px;box-shadow:3px 3px 0 var(--edge)}
-.mini{background:#fff;border:3px solid var(--edge);border-radius:24px;box-shadow:6px 6px 0 var(--edge);padding:10px;max-width:340px;justify-self:end;width:100%}
+.mini{background:var(--tint);border:3px solid var(--edge);border-radius:24px;box-shadow:6px 6px 0 var(--edge);padding:10px;max-width:340px;justify-self:end;width:100%}
 .mini svg{display:block;width:100%;height:auto}
 .sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .sgrid .stk{padding:clamp(20px,3vw,32px)}
 .sgrid h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
 .chipl{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+/* parroquias de una diócesis (zoom: costa → diócesis → parroquia) */
+#sparr .wrap>h2{font-size:clamp(32px,4.6vw,54px)}
+#sparr .lead{font-size:18px;margin:10px 0 0;max-width:36em}
+.ptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 0}
+.ptools button,.ptools input{font:700 15px Figtree,sans-serif;min-height:44px;border-radius:999px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ptools button i{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--edge);display:inline-block}
+.ptools button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
+.ptools input{cursor:text;font-weight:600;flex:1 1 14em;max-width:22em}
+.ptools .near{background:var(--ink);color:var(--bg)}
+.presults{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.presults button{font:600 14px Figtree,sans-serif;border:1.5px solid var(--edge);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.pout{position:absolute;top:18px;right:18px;z-index:2;font:800 14px Figtree,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+#sp-box>[hidden]{display:none!important}
+.psky text{stroke:none}
+.pviews{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--edge);border-radius:999px;overflow:hidden;width:max-content;max-width:100%}
+.pviews button{font:800 14px Figtree,sans-serif;min-height:42px;padding:6px 14px;border:0;border-right:2px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
+.pviews button:last-child{border-right:0}
+.pviews button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
+@media(max-width:560px){.pviews{border-radius:16px;width:100%}.pviews button{flex:1 1 45%;border-bottom:2px solid var(--edge)}.pviews button:last-child{flex-basis:100%}}
+#sp-box[data-view=cielo]{background:#0c1430;padding:0;border-color:#0c1430}
+#sp-box[data-view=linea],#sp-box[data-view=pueblos]{padding:12px 0 12px 12px}
+/* B línea */
+.plines{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px 10px 0}
+.ln{flex:0 0 min(236px,78%);scroll-snap-align:start;background:var(--bg);border:2px solid var(--edge);border-radius:18px;overflow:hidden;transition:opacity .25s}
+.ln.dim{opacity:.35}
+.ln header{background:var(--c);color:#14110f;padding:10px 14px;border-bottom:2px solid var(--edge)}
+.ln header b{display:block;font:900 20px Figtree,sans-serif}
+.ln header small{font-weight:600;font-size:13px}
+.ln ol{list-style:none;margin:0;padding:10px 12px 14px;max-height:560px;overflow-y:auto;position:relative}
+.ln li{position:relative;padding-left:30px}
+.ln li::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:6px;background:var(--c)}
+.ln li:first-child::before{top:50%}.ln li:last-child::before{bottom:50%}
+.ln .tw{display:block;font:800 11px Figtree,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);padding:10px 0 2px}
+.ln .stop button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:600 15px Figtree,sans-serif;color:var(--ink);background:none;border:0;padding:7px 0;cursor:pointer;min-height:36px}
+.ln .stop .dot,.ln .xfer .dot{position:absolute;left:4px;width:18px;height:18px;border-radius:50%;background:#fff;border:3.5px solid #14110f}
+.ln .stop.on button{font-weight:900}
+.ln .stop.on .dot{background:#14110f;box-shadow:0 0 0 4px var(--c)}
+.ln .hub .tw,.ln .xfer .tw{color:var(--ink)}
+.ln .xfer{padding:6px 0 6px 30px}
+.ln .xfer .dot{top:10px;border-style:dashed}
+.ln .tr{font:800 12px Figtree,sans-serif;border:2px solid #14110f;background:var(--c);color:#14110f;border-radius:999px;padding:2px 9px;margin:2px 4px 4px 0;cursor:pointer}
+/* C constelación */
+.psky .cn{font:900 italic 19px Fraunces,Georgia,serif;letter-spacing:.01em}
+.psky .cz{font:700 11px Figtree,sans-serif;fill:#c7d0ea;letter-spacing:.14em;text-transform:uppercase}
+.psky .cons{transition:opacity .25s}.psky .cons.dim{opacity:.2}
+.psky .star{cursor:pointer;outline:none}
+.psky .star .glow{animation:tw 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.37s)}
+.psky .star:hover .glow,.psky .star:focus-visible .glow,.psky .star.on .glow{opacity:.75;animation:none}
+.psky .star.on path{fill:#ffe9a8}
+.psky .sl{font:800 14px Figtree,sans-serif;fill:#fff;paint-order:stroke;stroke:#0c1430;stroke-width:5px}
+@keyframes tw{50%{opacity:.08}}
+@media(prefers-reduced-motion:reduce){.psky .star .glow{animation:none}}
+/* D pueblos */
+.ptowns{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px 12px 0}
+.tc{flex:0 0 min(230px,76%);scroll-snap-align:start;background:var(--bg);color:var(--ink);border:2px solid var(--edge);border-radius:20px;padding:10px 10px 14px;display:flex;flex-direction:column}
+.tc.on{box-shadow:0 0 0 4px var(--c)}
+.tc .ph{height:150px;border-radius:14px;background:var(--c);background-image:radial-gradient(circle at 20% 25%,rgba(255,255,255,.45) 0 18px,transparent 19px),repeating-linear-gradient(135deg,rgba(0,0,0,.07) 0 10px,transparent 10px 20px);display:grid;place-items:center;border:2px solid var(--edge)}
+.tc .ph span{font:900 italic 74px Fraunces,Georgia,serif;color:#14110f;opacity:.85}
+.tc small{font:800 11px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-top:12px}
+.tc h4{font:900 26px Figtree,sans-serif;margin:2px 0 0}
+.tc>p{margin:2px 0 8px;font-weight:600}
+.tc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tc li button{width:100%;text-align:left;font:700 14px Figtree,sans-serif;border:2px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 10px;cursor:pointer}
+.tc li button[aria-pressed=true]{background:var(--c);color:#14110f}
+.tc .note{margin-top:auto;padding-top:10px}
+/* E círculo */
+.pring .zr{cursor:pointer;outline:none;transition:opacity .25s}
+.pring .zr.dim,.pring .rs.dim{opacity:.28}
+.pring .zt{font:900 13px Figtree,sans-serif;letter-spacing:.08em;fill:#14110f;stroke:none;pointer-events:none}
+.pring .rs{cursor:pointer;outline:none;transition:opacity .25s}
+.pring .rs text{font:700 10.5px Figtree,sans-serif;fill:#14110f;stroke:none;pointer-events:none}
+.pring .rs.on text{fill:#fff}
+.pring .rs:hover path,.pring .rs:focus-visible path{filter:brightness(.9)}
+.pring .ctr{font:800 13px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.pmap .zc{transition:opacity .25s}
+.pmap .zc.dim,.pmap .ph.dim{opacity:.18}
+.pmap .cl{font:800 11.5px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;letter-spacing:.02em}
+.pmap .nb{font:600 italic 13px Figtree,sans-serif;fill:var(--soft);stroke:none;letter-spacing:.12em;text-transform:uppercase}
+.pmap .ph{cursor:pointer;outline:none}
+.pmap .ph .t{fill:#fff;stroke:#14110f;stroke-width:1.6;transition:transform .18s}
+.pmap .ph .k{fill:#14110f;stroke:none;pointer-events:none;transition:transform .18s}
+.pmap .ph:hover .t,.pmap .ph:hover .k,.pmap .ph:focus-visible .t,.pmap .ph:focus-visible .k{transform:translateY(-3px)}
+.pmap .ph.on .t{fill:#14110f;stroke:#fff;transform:translateY(-3px)}
+.pmap .ph.on .k{fill:#fff;transform:translateY(-3px)}
+.pmap .ring{fill:none;stroke:#14110f;stroke-width:2.5;pointer-events:none;animation:ring 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.pmap .tag{font:800 13px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(2.2);opacity:0}}
+.pmap .zoom{transform-origin:50% 45%;animation:zin .8s cubic-bezier(.2,.8,.2,1) both}
+.pmap .ph{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.55s + var(--i)*25ms)}
+@keyframes zin{from{transform:scale(.28);opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.pmap .zoom,.pmap .ph,.pmap .ring{animation:none}}
+.ppanel .kind{display:inline-block;font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;border:2px solid var(--edge);color:#14110f}
+.ppanel h3{font-size:clamp(30px,3.8vw,44px);margin:10px 0 6px}
+.ppanel .where{font-size:18px;font-weight:600;margin:0 0 14px}
+.ppanel .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ppanel .grp{background:var(--tint);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:15px}
+.ppanel .zl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.ppanel .zl li{display:flex;gap:10px;align-items:center;font-size:16px}
+.ppanel .zl i{width:18px;height:18px;border-radius:5px;border:2px solid var(--edge);flex:none}
+.ppanel .msg{font-weight:700;margin-top:10px}
+:root[data-flat] .pmap .dep{display:none}
+:root[data-flat] .pmap .ph .t,:root[data-flat] .pmap .ph .k{transform:none!important}
 .chipl li{padding:6px 14px;border-radius:999px;border:2px solid var(--edge);font-weight:600;font-size:15px}
 .vive{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .vive li{display:flex;gap:12px;align-items:center;font-weight:700;font-size:17px;padding:12px 16px;border-radius:18px;border:2px solid var(--edge)}
@@ -971,6 +1074,21 @@ html.kb body{padding-bottom:0!important}
 </section>
 <main id="sub" aria-live="polite">
   <header class="shead" id="shead"></header>
+  <section class="band" id="sparr" hidden><div class="wrap">
+    <h2 id="sp-h">Una parroquia es la tuya</h2>
+    <p class="lead" id="sp-lead"></p>
+    <div class="pviews" id="sp-views" role="group" aria-label="Cómo ver la diócesis"></div>
+    <div class="ptools" role="group" aria-label="Buscar parroquia">
+      <span id="sp-zonas" style="display:contents"></span>
+      <input id="sp-q" type="search" placeholder="Escribe tu pueblo o tu parroquia" aria-label="Buscar parroquia o pueblo" autocomplete="off">
+      <button type="button" class="near" id="sp-near">📍 Cerca de mí</button>
+    </div>
+    <ul class="presults" id="sp-res" aria-live="polite"></ul>
+    <div class="mapgrid">
+      <div class="mapbox" id="sp-box"><button type="button" class="pout" id="sp-out" data-sp="" hidden>− Ver toda la diócesis</button><svg class="map pmap" id="sp-map" role="group" aria-label="Mapa de las parroquias"></svg><div class="plines" id="sp-line" hidden></div><svg class="map psky" id="sp-sky" role="group" aria-label="Constelaciones de las parroquias" hidden></svg><div class="ptowns" id="sp-towns" hidden></div><svg class="map pring" id="sp-ring" role="group" aria-label="Zonas y parroquias alrededor de la catedral" hidden></svg></div>
+      <div><div class="stk panel ppanel" id="sp-card" aria-live="polite"></div></div>
+    </div>
+  </div></section>
   <section class="band"><div class="wrap sgrid" id="sbody"></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Agenda de la diócesis</h2><ul class="poster" id="sag"></ul><p class="note" style="margin-top:16px">Las fechas marcadas como ejemplo son orientativas. JNJ y JMJ son encuentros reales.</p></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><div class="aghd"><h2>Cerca de ti</h2><div class="seg" id="pzsel" role="group" aria-label="Ver novedades de"><button type="button" data-v="parroquia">Mi parroquia</button><button type="button" data-v="zona">Mi zona</button></div></div><div class="mesbox" id="mesbox"></div><p class="note" style="margin-top:12px">Ejemplo de cómo se verá la página de cada parroquia y de cada zona. Lo llena su moderador desde el panel.</p></div></section>
@@ -1077,7 +1195,7 @@ const D=[
 {id:"santo-domingo",n:"Santo Domingo",k:"Diócesis",p:"Santo Domingo de los Tsáchilas y occidente de Pichincha",z:"Puerta entre Sierra y Costa",c:"#ff8a1f",cant:["Santo Domingo","La Concordia","San Miguel de los Bancos","Pedro Vicente Maldonado","Puerto Quito"],t:"Una ciudad joven que crece rápido, cruce de caminos entre la Sierra y la Costa y casa del pueblo Tsáchila. Su territorio sube hacia el noroccidente de Pichincha.",v:["Pastoral universitaria y de colegios","Retiros de fin de semana","Servicio en barrios nuevos"]},
 {id:"portoviejo",n:"Portoviejo",k:"Arquidiócesis",p:"Manabí",z:"Centro de la costa",c:"#5b8ff9",cant:["Portoviejo","Manta","Montecristi","Jipijapa","Chone","El Carmen","Pedernales","Jama","San Vicente","Sucre","Rocafuerte","Tosagua","Bolívar","Junín","Pichincha","Flavio Alfaro","Santa Ana","24 de Mayo","Olmedo","Paján","Puerto López","Jaramijó"],t:"Manabí: playas, montañas secas, paja toquilla y gente que sabe levantarse. Sus jóvenes han sido protagonistas de la reconstrucción y la solidaridad.",v:["Mingas y voluntariado comunitario","Festivales juveniles en cantones","Escuela de líderes"]},
 {id:"santa-elena",n:"Santa Elena",k:"Diócesis",p:"Santa Elena y Playas (Guayas)",z:"Península",c:"#ffbf2e",cant:["Santa Elena","La Libertad","Salinas","Playas","Posorja","El Morro","Progreso"],t:"Una de las diócesis más jóvenes de la zona, creada en 2022. Comunas pesqueras, la ruta de playas y muchos jóvenes que buscan dónde encontrarse.",v:["Encuentros en la playa al atardecer","Pastoral en comunas pesqueras","Campamentos de temporada"]},
-{id:"daule",n:"Daule",k:"Diócesis",p:"Guayas (norte)",z:"Llanura del arroz",c:"#b8dc4a",cant:["Daule","Balzar","Colimes","El Empalme","Isidro Ayora","Lomas de Sargentillo","Nobol","Palestina","Pedro Carbo","Samborondón","Santa Lucía","Salitre"],t:"Creada en 2022. Arrozales, ríos, el santuario de Santa Narcisa de Jesús en Nobol y una devoción profunda al Señor de los Milagros.",v:["Peregrinación juvenil al Señor de los Milagros","Encuentro juvenil diocesano en Nobol","Grupos en recintos rurales"],ct:"Responsable de Pastoral Juvenil publicado por la diócesis: P. Yovane Cox."},
+{id:"daule",parr:30,n:"Daule",k:"Diócesis",p:"Guayas (norte)",z:"Llanura del arroz",c:"#b8dc4a",cant:["Daule","Balzar","Colimes","El Empalme","Isidro Ayora","Lomas de Sargentillo","Nobol","Palestina","Pedro Carbo","Samborondón","Santa Lucía","Salitre"],t:"Creada en 2022. Arrozales, ríos, el santuario de Santa Narcisa de Jesús en Nobol y una devoción profunda al Señor de los Milagros.",v:["Peregrinación juvenil al Señor de los Milagros","Encuentro juvenil diocesano en Nobol","Grupos en recintos rurales"],ct:"Responsable de Pastoral Juvenil publicado por la diócesis: P. Yovane Cox."},
 {id:"guayaquil",n:"Guayaquil",k:"Arquidiócesis",p:"Guayas",z:"Sede metropolitana",c:"#22c3c9",cant:["Guayaquil (ciudad y parroquias rurales, salvo Puná, Tenguel, Posorja, El Morro y Progreso)"],t:"La ciudad más grande del país, con cientos de parroquias, colegios y movimientos. Aquí la Pastoral Juvenil tiene mil caras: barrios, universidades, música y misión urbana.",v:["Misión urbana en barrios","Festival juvenil arquidiocesano","Pastoral universitaria"],ct:"Enlaces de la Pastoral Juvenil de Guayaquil:",lk:"https://linktr.ee/pjguayaquil"},
 {id:"san-jacinto",n:"San Jacinto de Yaguachi",k:"Diócesis",p:"Guayas (este)",z:"Cuenca del Guayas",c:"#ff6fae",cant:["Yaguachi","Durán","Milagro","Alfredo Baquerizo Moreno","Simón Bolívar","Naranjito","General Antonio Elizalde","El Triunfo","Marcelino Maridueña","Naranjal","Balao","Puná","Tenguel"],t:"Ciudades y campos del este del Guayas, con la histórica devoción a San Jacinto en Yaguachi, que cada agosto convoca a miles de peregrinos.",v:["Peregrinación de San Jacinto","Grupos juveniles parroquiales","Servicio en zonas rurales"]},
 {id:"babahoyo",n:"Babahoyo",k:"Diócesis",p:"Los Ríos",z:"Tierra de ríos",c:"#a98bff",cant:["Babahoyo","Baba","Buena Fe","Mocache","Montalvo","Palenque","Puebloviejo","Quevedo","Quinsaloma","Urdaneta","Valencia","Ventanas","Vinces"],t:"Cacao, banano y ríos que lo marcan todo. Comunidades rurales donde los jóvenes sostienen la vida de sus capillas. Será sede de la próxima Jornada Nacional de la Juventud.",v:["Camino hacia la JNJ Babahoyo","Misiones en recintos","Formación de animadores"]},
@@ -1119,7 +1237,7 @@ const map=$("#map"),pn=$("#panel");
 const pickD=id=>{
   const d=byId(id)||byId("guayaquil");
   const m=mapSVG(d.id,false,true);map.setAttribute("viewBox",m.vb);map.innerHTML=m.html;
-  pn.innerHTML=`<span class="kind" style="background:${d.c};color:#14110f">${d.k}</span><h3>${d.n}</h3><p>${d.t}</p><div class="facts"><div><small>Territorio</small><b>${d.p}</b></div><div><small>Sede</small><b>${d.id==="galapagos"?"Puerto Baquerizo Moreno":d.id==="san-jacinto"?"Yaguachi":d.n}</b></div></div><a class="btn" href="#${d.id}">Entrar a la página de ${d.n}</a>`;
+  pn.innerHTML=`<span class="kind" style="background:${d.c};color:#14110f">${d.k}</span><h3>${d.n}</h3><p>${d.t}</p><div class="facts"><div><small>Territorio</small><b>${d.p}</b></div><div><small>Sede</small><b>${d.id==="galapagos"?"Puerto Baquerizo Moreno":d.id==="san-jacinto"?"Yaguachi":d.n}</b></div></div><a class="btn" href="#${d.id}">${d.parr?`Entrar a ${d.n} y ver sus ${d.parr} parroquias`:`Entrar a la página de ${d.n}`}</a>`;
   try{localStorage.setItem("pjc-dioc",d.id)}catch(e){}
   if(window.__dm)window.__dm();
 };
@@ -1215,7 +1333,162 @@ const showSub=id=>{
   drawNov(d);
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li style="background:${i%2?"#fff":d.c}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join("");
   fd.value=d.id;
+  parrSub(d.id);
 };
+/* parroquias de la diócesis: segundo nivel del mapa (datos en data/parroquias/<id>.js) */
+const PARR_DIO=["daule"];
+const parrLoad=id=>new Promise((ok,ko)=>{if(window.PARR&&window.PARR[id])return ok(window.PARR[id]);let v="";try{v=BUILD}catch(e){}
+  const s=document.createElement("script");s.src=`data/parroquias/${id}.js?v=${v}`;s.onload=()=>window.PARR&&window.PARR[id]?ok(window.PARR[id]):ko();s.onerror=ko;document.head.appendChild(s)});
+const SP={id:null,data:null,zona:null,sel:null};
+const spNorm=t=>String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const spZona=(z,P)=>P.zonas[z]||[z,"","#ccc"];
+const spDraw=()=>{const P=SP.data,r=P.r,[W,H]=P.vb;
+  const cells=P.hex.split(";").map(e=>e.split(","));
+  const zoneOf=c=>c[3]||P.cant[+c[2]][1];
+  const s=P.p.find(p=>p.id===SP.sel);
+  /* zoom: con una parroquia elegida, la vista se acerca a su pueblo */
+  const zw=W/2.4,zh=zw*H/W;
+  const T=s?[Math.min(Math.max(s.x-zw/2,0),W-zw),Math.min(Math.max(s.y-zh/2,0),H-zh),zw,zh]:[0,0,W,H];
+  const k=W/T[2],fs=b=>(b/Math.pow(k,.55)).toFixed(1),zoom=k>1.2;
+  let o=`<defs><polygon id="phx" points="${hexPts(r*.92)}"/><polygon id="php" points="${hexPts(r*.98)}"/></defs><g class="${SP.anim?"zoom":""}">`;
+  o+=`<g class="land">${cells.filter(c=>c[2]==="-1").map(c=>`<use href="#phx" x="${c[0]}" y="${c[1]}"/>`).join("")}</g>`;
+  o+=Object.keys(P.zonas).map(z=>{const hs=cells.filter(c=>c[2]!=="-1"&&zoneOf(c)===z),col=P.zonas[z][2];
+    const u=dy=>hs.map(c=>`<use href="#phx" x="${c[0]}" y="${+c[1]+dy}"/>`).join("");
+    return `<g class="zc ${SP.zona&&SP.zona!==z?"dim":""}"><g class="dep" style="fill:color-mix(in srgb,${col} 60%,#14110f)">${u(2.2)}</g><g fill="${col}">${u(0)}</g></g>`}).join("");
+  o+=`<path fill="none" stroke="var(--edge)" stroke-width="2" stroke-linejoin="round" d="${outline(cells.filter(c=>c[2]!=="-1").map(c=>[+c[0],+c[1]]),r)}"/>`;
+  if(!zoom){o+=P.vecinos.map(([n,x,y])=>`<text class="nb" x="${x}" y="${y}" text-anchor="middle">${n}</text>`).join("");
+    o+=P.cant.map(([n,z,x,y])=>`<text class="cl" x="${x}" y="${y+r*2.2}" text-anchor="middle">${n}</text>`).join("")}
+  else{const T2={};P.p.forEach(p=>{const q=p.l.split(", "),t=q.length>2?q[1]:q[0];(T2[t]=T2[t]||[]).push(p)});
+    const f=+fs(11.5),box=[];if(s)box.push([s.x-f*s.n.length*.3,s.y-r*1.4-f,s.x+f*s.n.length*.3,s.y-r*1.4]);
+    o+=Object.entries(T2).map(([t,L])=>{const w=f*t.length*.3,x=Math.min(Math.max(L.reduce((a,p)=>a+p.x,0)/L.length,T[0]+w+2),T[0]+T[2]-w-2);
+      /* debajo del pueblo; si choca con otra etiqueta, encima */
+      const lo=Math.max(...L.map(p=>p.y))+r*1.2+f,opts=[lo,Math.min(...L.map(p=>p.y))-r*1.2,lo+f*1.15,lo+f*2.3];let y=opts[0];
+      for(const yy of opts){if(!box.some(b=>x-w<b[2]&&x+w>b[0]&&yy-f<b[3]&&yy>b[1])){y=yy;break}}
+      box.push([x-w,y-f,x+w,y]);
+      return `<text class="cl" style="font-size:${f}px;stroke-width:${fs(3.5)}px" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${escA(t)}</text>`}).join("")}
+  o+=P.p.map((p,i)=>`<g class="ph ${SP.zona&&SP.zona!==p.z?"dim":""} ${SP.sel===p.id?"on":""}" data-p="${p.id}" style="--i:${SP.anim?i:0}" tabindex="0" role="button" aria-label="${escA(p.n)}, ${escA(p.l)}"><title>${escA(p.n)} · ${escA(p.l)}</title><use class="dep" href="#php" x="${p.x}" y="${p.y+2.5}" fill="#14110f"/><use class="t" href="#php" x="${p.x}" y="${p.y}"/><path class="k" d="M${p.x-1} ${p.y-4.5}h2v3h3v2h-3v4h-2v-4h-3v-2h3z"/></g>`).join("");
+  if(s){o+=`<circle class="ring" cx="${s.x}" cy="${s.y}" r="${r}"/><text class="tag" style="font-size:${fs(13)}px;stroke-width:${fs(5)}px" x="${s.x}" y="${s.y-r*1.4}" text-anchor="middle">${escA(s.n)}</text>`}
+  o+="</g>";
+  const m=$("#sp-map");m.innerHTML=o;SP.anim=false;
+  const F=SP.vbNow||[0,0,W,H];SP.vbNow=T;$("#sp-out").hidden=!s;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||F.join()===T.join()){m.setAttribute("viewBox",T.join(" "));return}
+  const t0=performance.now(),D=480,ease=t=>1-Math.pow(1-t,3);cancelAnimationFrame(SP.raf);
+  const step=now=>{const t=ease(Math.min(1,(now-t0)/D));m.setAttribute("viewBox",F.map((v,i)=>(v+(T[i]-v)*t).toFixed(1)).join(" "));if(t<1)SP.raf=requestAnimationFrame(step)};SP.raf=requestAnimationFrame(step);
+};
+/* cuatro maneras de ver la diócesis: A hex, B línea, C constelación, D pueblos */
+const SPV=[["hex","A · Mapa"],["linea","B · Línea"],["cielo","C · Constelación"],["pueblos","D · Pueblos"],["circulo","E · Círculo"]];
+SP.view=(()=>{try{return localStorage.getItem("pjc-pview")||"hex"}catch(e){return"hex"}})();
+const spTown=l=>{const q=l.split(", ");return q.length>2?q[1]:q[0]};
+const spRender=()=>{const v=SP.view;$("#sp-views").innerHTML=SPV.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${v===k}">${n}</button>`).join("");
+  [["sp-map","hex"],["sp-line","linea"],["sp-sky","cielo"],["sp-towns","pueblos"],["sp-ring","circulo"]].forEach(([i,k])=>document.getElementById(i).toggleAttribute("hidden",v!==k));
+  $("#sp-box").dataset.view=v;
+  if(v==="hex")spDraw();else{$("#sp-out").hidden=true;({linea:spLine,cielo:spSky,pueblos:spTowns,circulo:spRing})[v]()}};
+/* B: cada zona es una línea de metro; cada parroquia, una parada */
+const spLine=()=>{const P=SP.data,Z=P.zonas,el=$("#sp-line");
+  const byL=l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x);
+  el.innerHTML=Object.keys(P.lineas).map(z=>{const col=Z[z][2],n=P.p.filter(p=>p.z===z).length;
+    const st=P.lineas[z].map(s=>{const o=typeof s==="string"?{l:s}:s;
+      const tr=(o.t||[]).map(t=>`<button type="button" class="tr" data-go="${t}" style="--c:${Z[t][2]}" title="Trasbordo a la ${Z[t][0]}">${Z[t][0].replace("Zona ","")}</button>`).join("");
+      if(!o.l)return `<li class="xfer"><span class="dot"></span><span class="tw">${escA(o.x)}</span>${tr}</li>`;
+      return `<li class="town${tr?" hub":""}"><span class="tw">${escA(spTown(o.l))}</span>${tr}</li>`+byL(o.l).map(p=>`<li class="stop ${SP.sel===p.id?"on":""}"><button type="button" data-p="${p.id}"><span class="dot"></span>${escA(p.n)}</button></li>`).join("")}).join("");
+    return `<section class="ln ${SP.zona&&SP.zona!==z?"dim":""}" data-ln="${z}" style="--c:${col}"><header><b>Línea ${Z[z][0].replace("Zona ","")}</b><small>${Z[z][1]} · ${n} paradas</small></header><ol>${st}</ol></section>`}).join("");
+  const s=P.p.find(p=>p.id===SP.sel),tz=s?s.z:SP.zona;if(tz){const c=el.querySelector(`[data-ln="${tz}"]`);c&&(el.scrollLeft+=c.getBoundingClientRect().left-el.getBoundingClientRect().left-8);
+    if(s){const b=el.querySelector(`[data-p="${s.id}"]`);if(b&&c){const ol=c.querySelector("ol");ol.scrollTop=b.getBoundingClientRect().top-ol.getBoundingClientRect().top+ol.scrollTop-80}}}};
+/* C: cada zona es una constelación con el nombre de su patrón */
+const spSky=()=>{const P=SP.data,Z=P.zonas,W=560,H=640,zs=Object.keys(P.lineas);
+  const box={norte:[20,20,250,280],centro:[290,20,250,280],oeste:[20,330,250,260],este:[290,330,250,260]};
+  let rnd=11;const r=()=>(rnd=rnd*16807%2147483647)/2147483647;
+  let o=`<rect width="${W}" height="${H}" rx="18" fill="#0c1430"/>`+Array.from({length:140},()=>`<circle cx="${(r()*W).toFixed(0)}" cy="${(r()*H).toFixed(0)}" r="${(r()*1.1+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.5+.2).toFixed(2)}"/>`).join("");
+  const pos={};
+  zs.forEach(z=>{const L=P.p.filter(p=>p.z===z),[bx,by,bw,bh]=box[z];
+    /* posiciones reales, estiradas a su recuadro; las del mismo pueblo, en corona */
+    const T={};L.forEach(p=>{const t=p.l;(T[t]=T[t]||[]).push(p)});
+    const C=Object.entries(T).map(([t,ps])=>[t,ps,ps.reduce((a,p)=>a+p.x,0)/ps.length,ps.reduce((a,p)=>a+p.y,0)/ps.length]);
+    const xs=C.map(c=>c[2]),ys=C.map(c=>c[3]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const k=Math.min((bw-60)/Math.max(x1-x0,1),(bh-90)/Math.max(y1-y0,1));
+    const ox=bx+30+((bw-60)-(x1-x0)*k)/2,oy=by+40+((bh-90)-(y1-y0)*k)/2;
+    C.forEach(([t,ps,cx,cy])=>{const X=ox+(cx-x0)*k,Y=oy+(cy-y0)*k;ps.forEach((p,i)=>{const a=i/ps.length*Math.PI*2-Math.PI/2,rr=ps.length>1?15:0;pos[p.id]=[X+rr*Math.cos(a),Y+rr*Math.sin(a)]})})});
+  zs.forEach(z=>{const col=Z[z][2],[bx,by,bw,bh]=box[z],dim=SP.zona&&SP.zona!==z;
+    const seq=P.lineas[z].filter(s=>typeof s==="string"||s.l).map(s=>typeof s==="string"?s:s.l).flatMap(l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x));
+    o+=`<g class="cons ${dim?"dim":""}"><polyline points="${seq.map(p=>pos[p.id].map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="1.4" stroke-opacity=".75" stroke-dasharray="3 4"/>`;
+    o+=`<text class="cn" x="${bx+bw/2}" y="${by+bh-8}" text-anchor="middle" style="fill:${col}">${Z[z][1]}</text><text class="cz" x="${bx+bw/2}" y="${by+bh+10}" text-anchor="middle">${Z[z][0]}</text>`;
+    o+=seq.map((p,i)=>{const [x,y]=pos[p.id],on=SP.sel===p.id,R=p.nota?6.5:4.5;return `<g class="star ${on?"on":""}" data-p="${p.id}" tabindex="0" role="button" aria-label="${escA(p.n)}, ${escA(p.l)}" style="--i:${i}"><title>${escA(p.n)} · ${escA(p.l)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="transparent"/><circle class="glow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R*2.4}" fill="${col}" opacity=".28"/><path d="M${x} ${y-R*1.6}L${x+R*.45} ${y-R*.45}L${x+R*1.6} ${y}L${x+R*.45} ${y+R*.45}L${x} ${y+R*1.6}L${x-R*.45} ${y+R*.45}L${x-R*1.6} ${y}L${x-R*.45} ${y-R*.45}Z" fill="#fff"/></g>`}).join("")+"</g>"});
+  const s=P.p.find(p=>p.id===SP.sel);if(s){const [x,y]=pos[s.id],right=x>W*.6;o+=`<text class="sl" x="${x+(right?-16:16)}" y="${y+4}" text-anchor="${right?"end":"start"}">${escA(s.n)}</text>`}
+  const m=$("#sp-sky");m.setAttribute("viewBox",`0 0 ${W} ${H}`);m.innerHTML=o};
+/* D: un pueblo por tarjeta, como historias */
+const spTowns=()=>{const P=SP.data,Z=P.zonas,el=$("#sp-towns");
+  const order=Object.keys(P.lineas).flatMap(z=>P.lineas[z].filter(s=>typeof s==="string"||s.l).map(s=>typeof s==="string"?s:s.l).map(l=>[z,l]));
+  const T=[];order.forEach(([z,l])=>{const t=spTown(l);let e=T.find(x=>x.t===t&&x.z===z);if(!e)T.push(e={t,z,ps:[]});e.ps.push(...P.p.filter(p=>p.l===l))});
+  el.innerHTML=T.filter(e=>!SP.zona||e.z===SP.zona).map(e=>{const col=Z[e.z][2],on=e.ps.some(p=>p.id===SP.sel);
+    return `<article class="tc ${on?"on":""}" style="--c:${col}" data-town="${escA(e.t)}"><div class="ph" aria-hidden="true"><span>${escA(e.t.slice(0,1))}</span></div><small>${Z[e.z][0]}</small><h4>${escA(e.t)}</h4><p>${e.ps.length===1?"1 parroquia":e.ps.length+" parroquias"}</p><ul>${e.ps.map(p=>`<li><button type="button" data-p="${p.id}" aria-pressed="${SP.sel===p.id}">${escA(p.n)}</button></li>`).join("")}</ul><p class="note">La foto y los planes del grupo los sube el moderador del pueblo.</p></article>`}).join("");
+  const c=el.querySelector(".tc.on");if(c)el.scrollLeft+=c.getBoundingClientRect().left-el.getBoundingClientRect().left-8};
+/* E: círculos alrededor de la catedral: afuera las zonas, en medio las parroquias */
+const CATEDRAL={daule:{n:"Catedral Señor de los Milagros",d:"M-92 92V8h184v84z M-104 10L0-44 104 10z M-26 92V-66h52V92z M-30-64L0-112 30-64z M-4-148h8v12h12v8H4v18h-8v-18h-12v-8h12z",h:"M-13 92V52a13 13 0 0 1 26 0v40z M-7-30a7 7 0 0 1 14 0v14h-14z M-66 30a8 8 0 0 1 16 0v26h-16z M50 30a8 8 0 0 1 16 0v26h-16z"}};
+const spShort=n=>n.replace(/^Nuestra Señora (de )?(la |los |las |del )?/,"N.ª S.ª ").replace("Santísima Trinidad y Perpetuo Socorro","Stma. Trinidad").replace("Sagrado Corazón de Jesús","Sgdo. Corazón").replace("Señor de la Buena Esperanza","Buena Esperanza").replace("Señor de los Milagros","Señor de los Milagros").replace("Santísima","Stma.");
+const spRing=()=>{const P=SP.data,Z=P.zonas,S=600,c=S/2,d=byId(SP.id);
+  const zs=["norte","este","centro","oeste"].filter(z=>P.lineas[z]);
+  const L=zs.flatMap(z=>P.lineas[z].filter(s=>typeof s==="string"||s.l).map(s=>typeof s==="string"?s:s.l).flatMap(l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x)));
+  const n=L.length,step=360/n,nN=L.filter(p=>p.z===zs[0]).length,a0=-90-nN*step/2;
+  const pt=(r,a)=>[c+r*Math.cos(a*Math.PI/180),c+r*Math.sin(a*Math.PI/180)];
+  const seg=(r1,r2,a1,a2)=>{const [x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1),lg=a2-a1>180?1:0;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r2} ${r2} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}L${x3.toFixed(1)} ${y3.toFixed(1)}A${r1} ${r1} 0 ${lg} 0 ${x4.toFixed(1)} ${y4.toFixed(1)}Z`};
+  const R0=112,R1=124,R2=232,R3=244,R4=292,G=.9;
+  let o=`<defs>`,i=0,zr="";
+  zs.forEach(z=>{const k=L.filter(p=>p.z===z).length,a1=a0+i*step,a2=a1+k*step,mid=(a1+a2)/2,bottom=mid>0&&mid<180;
+    const rr=(R3+R4)/2+(bottom?5:-5),[sx,sy]=pt(rr,bottom?a2-1:a1+1),[ex,ey]=pt(rr,bottom?a1+1:a2-1);
+    o+=`<path id="zt-${z}" d="M${sx.toFixed(1)} ${sy.toFixed(1)}A${rr} ${rr} 0 0 ${bottom?0:1} ${ex.toFixed(1)} ${ey.toFixed(1)}"/>`;
+    zr+=`<g class="zr ${SP.zona&&SP.zona!==z?"dim":""}" data-z="${SP.zona===z?"":z}" role="button" tabindex="0" aria-label="${Z[z][0]}"><path d="${seg(R3,R4,a1+G/2,a2-G/2)}" fill="${Z[z][2]}" stroke="var(--edge)" stroke-width="2"/><text class="zt"><textPath href="#zt-${z}" startOffset="50%" text-anchor="middle">${Z[z][0].toUpperCase()} · ${Z[z][1]}</textPath></text></g>`;i+=k});
+  o+=`</defs><circle cx="${c}" cy="${c}" r="${R4+6}" fill="var(--bg)"/>`+zr;
+  o+=L.map((p,j)=>{const a1=a0+j*step+G/2,a2=a0+(j+1)*step-G/2,m=(a1+a2)/2,mm=((m%360)+360)%360,col=Z[p.z][2],on=SP.sel===p.id,flip=mm>90&&mm<270,[tx,ty]=pt(R1+8,m);
+    return `<g class="rs ${on?"on":""} ${SP.zona&&SP.zona!==p.z?"dim":""}" data-p="${p.id}" tabindex="0" role="button" aria-label="${escA(p.n)}, ${escA(p.l)}"><title>${escA(p.n)} · ${escA(p.l)}</title><path d="${seg(R1,R2,a1,a2)}" style="fill:${on?"#14110f":`color-mix(in srgb,${col} ${j%2?52:38}%,#fff)`}" stroke="var(--edge)" stroke-width="1.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${(flip?m+180:m).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" text-anchor="${flip?"end":"start"}" dominant-baseline="central">${escA(spShort(p.n))}</text></g>`}).join("");
+  const cat=CATEDRAL[SP.id],s=P.p.find(p=>p.id===SP.sel);
+  o+=`<circle cx="${c}" cy="${c}" r="${R0}" fill="${d.c}" stroke="var(--edge)" stroke-width="3"/>`;
+  if(cat)o+=`<g transform="translate(${c} ${c+4}) scale(.62)"><path d="${cat.d}" fill="#14110f"/><path d="${cat.h}" fill="${d.c}"/></g>`;
+  o+=`<text class="ctr" x="${c}" y="${c+R0-16}" text-anchor="middle">${escA(s?spShort(s.n):cat?cat.n.replace("Catedral ","Catedral · "):d.n)}</text>`;
+  const m=$("#sp-ring");m.setAttribute("viewBox",`0 0 ${S} ${S}`);m.innerHTML=o};
+const spCard=()=>{const P=SP.data,d=byId(SP.id),c=$("#sp-card"),s=P.p.find(p=>p.id===SP.sel);
+  if(!s){const n=P.p.length,zs=Object.keys(P.zonas);
+    c.innerHTML=`<span class="kind" style="background:${d.c}">${n} parroquias · ${zs.length} zonas</span><h3>¿Dónde está tu gente?</h3><p>Cada hexágono blanco es una parroquia: ahí se reúne o puede nacer un grupo juvenil. Toca la tuya, escribe tu pueblo o usa <b>Cerca de mí</b>.</p><ul class="zl">${zs.map(z=>`<li><i style="background:${P.zonas[z][2]}"></i><span><b>${P.zonas[z][0]}</b> · ${P.zonas[z][1]} · ${P.p.filter(p=>p.z===z).length} parroquias</span></li>`).join("")}</ul>`;return}
+  const z=spZona(s.z,P),hermanas=P.p.filter(p=>p.l===s.l&&p.id!==s.id);
+  c.innerHTML=`<span class="kind" style="background:${z[2]}">${z[0]} · ${z[1]}</span><h3>${escA(s.n)}</h3><p class="where">${escA(s.l)}${s.l===s.c?"":" · cantón "+escA(s.c)}${s.nota?` · <b>${escA(s.nota)}</b>`:""}</p>
+  <div class="grp"><b>Grupo juvenil:</b> pronto lo contará aquí su moderador parroquial: cuándo se reúnen, dónde y su Instagram.</div>
+  ${hermanas.length?`<p class="note" style="margin-top:12px">En ${escA(s.l.split(",")[0])} también: ${hermanas.map(h=>`<a href="#" data-sp="${h.id}">${escA(h.n)}</a>`).join(", ")}.</p>`:""}
+  <div class="acts"><a class="btn" href="#unete" data-sp-join="${s.id}">Quiero ir con los jóvenes de aquí</a>${s.fb&&/^https:\/\//.test(s.fb)?`<a class="pbtn dk" href="${escA(s.fb)}" target="_blank" rel="noopener">Síguela en Facebook →</a>`:""}</div>
+  <p class="note" style="margin-top:14px"><a href="#" data-sp="">← Ver todas</a></p>`;
+};
+const spPick=id=>{SP.sel=id||null;const s=SP.data.p.find(p=>p.id===id);if(s&&SP.zona&&SP.zona!==s.z)SP.zona=null;spZbtn();spRender();spCard()};
+const spZbtn=()=>{const P=SP.data;$("#sp-zonas").innerHTML=`<button type="button" data-z="" aria-pressed="${!SP.zona}">Todas</button>`+Object.keys(P.zonas).map(z=>`<button type="button" data-z="${z}" aria-pressed="${SP.zona===z}"><i style="background:${P.zonas[z][2]}"></i>${P.zonas[z][0].replace("Zona ","")}</button>`).join("")};
+const spSearch=()=>{const q=spNorm($("#sp-q").value.trim()),R=$("#sp-res");if(q.length<2){R.innerHTML="";return}
+  const L=SP.data.p.filter(p=>spNorm(p.n+" "+p.l+" "+p.c).includes(q));
+  R.innerHTML=L.length?L.slice(0,8).map(p=>`<li><button type="button" data-sp="${p.id}">${escA(p.n)} · ${escA(p.l.split(",")[0])}</button></li>`).join(""):`<li class="note">No la encontramos. Prueba con el nombre del cantón.</li>`};
+const spNear=()=>{const c=$("#sp-card");if(!navigator.geolocation){c.insertAdjacentHTML("beforeend",`<p class="msg">Tu navegador no comparte la ubicación.</p>`);return}
+  $("#sp-near").textContent="📍 Buscando…";
+  navigator.geolocation.getCurrentPosition(pos=>{const {latitude:la,longitude:lo}=pos.coords;$("#sp-near").textContent="📍 Cerca de mí";
+    const km=([x,y])=>{const R=6371,t=Math.PI/180,a=Math.sin((y-la)*t/2)**2+Math.cos(la*t)*Math.cos(y*t)*Math.sin((x-lo)*t/2)**2;return 2*R*Math.asin(Math.sqrt(a))};
+    const best=SP.data.p.map(p=>[km(p.ll),p]).sort((a,b)=>a[0]-b[0])[0];
+    if(best[0]>40){spPick(null);c.insertAdjacentHTML("beforeend",`<p class="msg">Parece que estás lejos de ${byId(SP.id).n} (a unos ${Math.round(best[0])} km). Busca tu diócesis en el mapa de la costa.</p>`);return}
+    spPick(best[1].id);c.insertAdjacentHTML("beforeend",`<p class="msg">Te queda a unos ${Math.max(1,Math.round(best[0]))} km.</p>`)},
+  ()=>{$("#sp-near").textContent="📍 Cerca de mí";c.insertAdjacentHTML("beforeend",`<p class="msg">No pudimos ver tu ubicación. Escribe tu pueblo en el buscador.</p>`)},{timeout:9000,maximumAge:6e5})};
+const parrSub=id=>{const sec=$("#sparr");if(!PARR_DIO.includes(id)){sec.hidden=true;return}
+  parrLoad(id).then(P=>{const d=byId(id);if(location.hash.slice(1)!==id)return;
+    const keep=SP.id===id;SP.id=id;SP.data=P;if(!keep){SP.zona=null;SP.sel=null;$("#sp-q").value="";$("#sp-res").innerHTML=""}
+    $("#sp-h").textContent=`${P.p.length} parroquias. Una es la tuya.`;
+    $("#sp-lead").textContent=`Acércate a ${d.n}: ${P.cant.length} cantones en ${Object.keys(P.zonas).length} zonas pastorales. Busca dónde se reúnen los jóvenes cerca de tu casa.`;
+    sec.hidden=false;if(!keep){SP.anim=true;SP.vbNow=null}spZbtn();spRender();spCard()}).catch(()=>{sec.hidden=true})};
+$("#sparr").addEventListener("click",e=>{
+  const z=e.target.closest("[data-z]");if(z){SP.zona=z.dataset.z||null;const s=SP.data.p.find(p=>p.id===SP.sel);if(s&&SP.zona&&s.z!==SP.zona)SP.sel=null;spZbtn();spRender();spCard();return}
+  const v=e.target.closest("[data-v]");if(v){SP.view=v.dataset.v;try{localStorage.setItem("pjc-pview",SP.view)}catch(e){}if(SP.view==="hex")SP.anim=true;spRender();return}
+  const g=e.target.closest("[data-go]");if(g){const c=$(`#sp-line [data-ln="${g.dataset.go}"]`);c&&$("#sp-line").scrollTo({left:c.offsetLeft-$("#sp-line").offsetLeft-8,behavior:"smooth"});return}
+  const p=e.target.closest("[data-p]");if(p){spPick(SP.sel===p.dataset.p?null:p.dataset.p);return}
+  const mp=e.target.closest("#sp-map");if(mp){const pt=mp.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(mp.getScreenCTM().inverse()),r=SP.data.r;
+    const n=SP.data.p.filter(p=>!SP.zona||p.z===SP.zona).map(p=>[Math.hypot(p.x-q.x,p.y-q.y),p]).sort((a,b)=>a[0]-b[0])[0];if(n&&n[0]<r*4)spPick(n[1].id);return}
+  const a=e.target.closest("[data-sp]");if(a){e.preventDefault();spPick(a.dataset.sp);if(a.closest("#sp-res")){$("#sp-res").innerHTML="";$("#sp-card").scrollIntoView({block:"nearest",behavior:"smooth"})}return}
+  const j=e.target.closest("[data-sp-join]");if(j){const s=SP.data.p.find(p=>p.id===j.dataset.spJoin);fd.value=SP.id;$("#fp").value=`${s.n} (${s.l})`;try{localStorage.setItem("pjc-dioc",SP.id)}catch(e){}}
+  if(e.target.closest("#sp-near"))spNear();
+});
+$("#sp-map").addEventListener("keydown",e=>{const p=e.target.closest("[data-p]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();spPick(p.dataset.p);$(`#sp-map [data-p="${p.dataset.p}"]`)?.focus()}});
+$("#sp-q").addEventListener("input",spSearch);
+["#sp-sky","#sp-ring"].forEach(id=>$(id).addEventListener("keydown",e=>{const z=e.target.closest("[data-z]");if(z&&(e.key==="Enter"||e.key===" ")){e.preventDefault();z.dispatchEvent(new MouseEvent("click",{bubbles:true}));return}const p=e.target.closest("[data-p]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();spPick(p.dataset.p);$(`${id} [data-p="${p.dataset.p}"]`)?.focus()}}));
 const TABS={inicio:["inicio","proximas","vive","encaja"],mana:["mana"],ruta:["ruta"],agenda:["agenda"],formacion:["formacion"],spontana:["spontana"],unete:["unete"],nosotros:["nosotros","quienes","metodo","organizacion","contacto","redes"]};
 const ALL=Object.values(TABS).flat();
 const route=()=>{
@@ -1460,7 +1733,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.1850";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.1900";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
