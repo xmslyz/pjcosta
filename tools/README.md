@@ -43,3 +43,9 @@ Cuando la diócesis dé sus zonas o vicarías, cambiar el agrupamiento.
 `python3 tools/parroquias_guayaquil.py ruta/ecuador-transverse_mercator-50k.json` escribe `data/parroquias/guayaquil.js`.
 Posiciones leídas del PDF «Vicarías episcopales de Guayaquil» (dic. 2023): cada número de parroquia sobre la página
 de su vicaría, llevado al plano general y de ahí a lon/lat (detalles en el propio script). `aprox:1` = sin número legible.
+
+## Diócesis con zonas y coordenadas (Santo Domingo)
+
+`python3 tools/parroquias_zonas.py ruta/ecuador-transverse_mercator-50k.json santo-domingo` lee
+`tools/parroquias-santo-domingo.json` (zonas pastorales de diocesisdestodgo.org y coordenadas de cada iglesia
+del mapa de la diócesis en Google My Maps). Sirve para cualquier diócesis con el mismo formato.
