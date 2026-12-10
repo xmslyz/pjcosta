@@ -75,6 +75,8 @@ while y < H:
             if pc[k].contains(p): hit = i; break
         if hit is not None:
             z = next((PZONA[q] for q in pciv if pciv[q].contains(p)), None)
+            # punta sur del cantón Daule (junto a La Aurora): también zona Este (mati 2026-12-10)
+            if z is None and keys[hit] == '0906' and y >= 700: z = 'este'
             cells.append([round(x, 1), round(y, 1), hit, z])
         elif pctx.contains(p):
             cells.append([round(x, 1), round(y, 1), -1, None])

@@ -169,6 +169,7 @@ body.sub-on #sub{display:block}
 .ln .xfer .dot{top:10px;border-style:dashed}
 .ln .tr{font:800 12px Figtree,sans-serif;border:2px solid #14110f;background:var(--c);color:#14110f;border-radius:999px;padding:2px 9px;margin:2px 4px 4px 0;cursor:pointer}
 /* C constelación */
+.psky .fig{fill:none;stroke:#b9c6f0;stroke-opacity:.26;stroke-width:1.3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .psky .cn{font:900 italic 19px Fraunces,Georgia,serif;letter-spacing:.01em}
 .psky .cz{font:700 11px Figtree,sans-serif;fill:#c7d0ea;letter-spacing:.14em;text-transform:uppercase}
 .psky .cons{transition:opacity .25s}.psky .cons.dim{opacity:.2}
@@ -1399,6 +1400,14 @@ const spLine=()=>{const P=SP.data,Z=P.zonas,el=$("#sp-line"),s0=P.p.find(p=>p.id
     const op=z===openZ;
     return `<section class="ln ${op?"open":""}" data-ln="${z}" style="--c:${col}"><header><button type="button" data-z="${op?"":z}" aria-expanded="${op}"><b>Línea ${Z[z][0].replace("Zona ","")}</b><small>${Z[z][1]} · ${n} paradas</small><span class="chev" aria-hidden="true">${op?"−":"+"}</span></button></header>${op?`<ol>${st}</ol>`:""}</section>`}).join("");
   const s=P.p.find(p=>p.id===SP.sel);if(s){const b=el.querySelector(`[data-p="${s.id}"]`);b&&b.scrollIntoView({block:"nearest"})}};
+/* dibujo tenue del patrón de cada zona, como en los atlas de estrellas */
+const FIG={
+ norte:"M50 36a8 8 0 1 0 0-16a8 8 0 1 0 0 16 M38 36Q38 12 50 12Q62 12 62 36L70 96 M38 36L30 96 M30 96Q50 104 70 96 M45 54L50 44L55 54 M45 40Q50 72 46 96 M55 40Q50 72 54 96 M28 104Q50 120 72 104Q50 112 28 104",
+ centro:"M44 34a8 8 0 1 0 0-16a8 8 0 1 0 0 16 M38 30Q44 42 50 30 M36 38L28 102L62 102L54 38 M70 16L66 106 M70 16C62 10 64 2 70 6C76 2 78 10 70 16 M70 6L70 -2 M52 52Q60 56 67 52 M44 34Q40 60 44 102",
+ este:"M50 36a7 7 0 1 0 0-14a7 7 0 1 0 0 14 M45 38Q22 18 12 48Q24 44 28 56Q34 46 44 48 M55 38Q78 18 88 48Q76 44 72 56Q66 46 56 48 M43 40L36 100L64 100L57 40 M62 46L82 4 M59 40L71 46 M40 72a9 9 0 1 0 0-18a9 9 0 1 0 0 18 M20 106Q30 98 40 106T60 106T84 100",
+ oeste:"M50 42a7 7 0 1 0 0-14a7 7 0 1 0 0 14 M30 32Q50 16 72 30 M72 30a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M34 32L30 40 M68 32L72 40 M41 44L34 102L66 102L59 44 M22 106L22 30Q22 16 34 16Q44 16 42 28 M42 60L22 58"};
+const figDraw=(z,[bx,by,bw,bh])=>{if(!FIG[z])return"";const k=Math.min(bw/100,(bh-24)/124)*.92,ox=bx+(bw-100*k)/2,oy=by+6+((bh-24)-124*k)/2+4*k;
+  return `<path class="fig" d="${FIG[z]}" transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${k.toFixed(3)})"/>`};
 /* C: cada zona es una constelación con el nombre de su patrón */
 const spSky=()=>{const P=SP.data,Z=P.zonas,W=560,H=640,zs=Object.keys(P.lineas);
   const box={norte:[20,20,250,280],centro:[290,20,250,280],oeste:[20,330,250,260],este:[290,330,250,260]};
@@ -1413,6 +1422,7 @@ const spSky=()=>{const P=SP.data,Z=P.zonas,W=560,H=640,zs=Object.keys(P.lineas);
     const k=Math.min((bw-60)/Math.max(x1-x0,1),(bh-90)/Math.max(y1-y0,1));
     const ox=bx+30+((bw-60)-(x1-x0)*k)/2,oy=by+40+((bh-90)-(y1-y0)*k)/2;
     C.forEach(([t,ps,cx,cy])=>{const X=ox+(cx-x0)*k,Y=oy+(cy-y0)*k;ps.forEach((p,i)=>{const a=i/ps.length*Math.PI*2-Math.PI/2,rr=ps.length>1?15:0;pos[p.id]=[X+rr*Math.cos(a),Y+rr*Math.sin(a)]})})});
+  o+=zs.map(z=>figDraw(z,box[z])).join("");
   zs.forEach(z=>{const col=Z[z][2],[bx,by,bw,bh]=box[z],dim=SP.zona&&SP.zona!==z;
     const seq=P.lineas[z].filter(s=>typeof s==="string"||s.l).map(s=>typeof s==="string"?s:s.l).flatMap(l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x));
     o+=`<g class="cons ${dim?"dim":""}"><polyline points="${seq.map(p=>pos[p.id].map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="1.4" stroke-opacity=".75" stroke-dasharray="3 4"/>`;
@@ -1738,7 +1748,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.2125";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.2140";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
