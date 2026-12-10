@@ -109,7 +109,7 @@ labs = []
 for k in keys:
     pt = cant[k].representative_point()
     labs.append([CANT[k][0], CANT[k][1]] + [round(v, 1) for v in P(pt.x, pt.y)])
-res = {'r': R, 'vb': [W, H], 'hex': hexs, 'cant': labs, 'zonas': cfg['zonas'], 'p': out,
+res = {'r': R, 'vb': [W, H], 'hex': hexs, 'cant': labs, 'zonas': cfg['zonas'], 'p': out, 'lineas': cfg.get('lineas', {}),
        'vecinos': [[n]+[round(v, 1) for v in P(*xy)] for n, xy in
                    [('Guayaquil', (-79.93, -2.13)), ('Manabí', (-80.33, -1.25)), ('Los Ríos', (-79.55, -1.55))]]}
 os.makedirs(os.path.join(HERE, '..', 'data', 'parroquias'), exist_ok=True)
