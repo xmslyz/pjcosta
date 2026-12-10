@@ -136,6 +136,7 @@ body.sub-on #sub{display:block}
 .presults button{font:600 14px Figtree,sans-serif;border:1.5px solid var(--edge);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
 .pout{position:absolute;top:18px;right:18px;z-index:2;font:800 14px Figtree,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
 #sp-box>[hidden]{display:none!important}
+.mapgrid:has(#sp-box[data-view=pueblos]){grid-template-columns:minmax(0,1fr)}
 .psky text{stroke:none}
 .pviews{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 0;border:2px solid var(--edge);border-radius:999px;overflow:hidden;width:max-content;max-width:100%}
 .pviews button{font:800 14px Figtree,sans-serif;min-height:42px;padding:6px 14px;border:0;border-right:2px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -145,13 +146,16 @@ body.sub-on #sub{display:block}
 #sp-box[data-view=cielo]{background:#0c1430;padding:0;border-color:#0c1430}
 #sp-box[data-view=linea],#sp-box[data-view=pueblos]{padding:12px 0 12px 12px}
 /* B línea */
-.plines{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px 10px 0}
-.ln{flex:0 0 min(236px,78%);scroll-snap-align:start;background:var(--bg);border:2px solid var(--edge);border-radius:18px;overflow:hidden;transition:opacity .25s}
-.ln.dim{opacity:.35}
-.ln header{background:var(--c);color:#14110f;padding:10px 14px;border-bottom:2px solid var(--edge)}
+.plines{display:flex;flex-direction:column;gap:10px;padding:0 12px 0 0}
+.ln{background:var(--bg);border:2px solid var(--edge);border-radius:18px;overflow:hidden}
+.ln header{background:var(--c);color:#14110f;padding:0}
+.ln.open header{border-bottom:2px solid var(--edge)}
+.ln header button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;padding:10px 14px;cursor:pointer}
+.ln header button:focus-visible{outline:3px solid var(--edge);outline-offset:-5px}
 .ln header b{display:block;font:900 20px Figtree,sans-serif}
-.ln header small{font-weight:600;font-size:13px}
-.ln ol{list-style:none;margin:0;padding:10px 12px 14px;max-height:560px;overflow-y:auto;position:relative}
+.ln header small{font-weight:600;font-size:13px;grid-column:1}
+.ln .chev{grid-row:1/3;grid-column:2;font:900 26px Figtree,sans-serif;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #14110f;display:grid;place-items:center;line-height:1}
+.ln ol{list-style:none;margin:0;padding:10px 12px 14px;position:relative}
 .ln li{position:relative;padding-left:30px}
 .ln li::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:6px;background:var(--c)}
 .ln li:first-child::before{top:50%}.ln li:last-child::before{bottom:50%}
@@ -196,7 +200,7 @@ body.sub-on #sub{display:block}
 .pring .rs text{font:700 10.5px Figtree,sans-serif;fill:#14110f;stroke:none;pointer-events:none}
 .pring .rs.on text{fill:#fff}
 .pring .rs:hover path,.pring .rs:focus-visible path{filter:brightness(.9)}
-.pring .ctr{font:800 13px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.pring .ctr{font:800 12px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:4px}
 .pmap .zc{transition:opacity .25s}
 .pmap .zc.dim,.pmap .ph.dim{opacity:.18}
 .pmap .cl{font:800 11.5px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;letter-spacing:.02em}
@@ -1382,18 +1386,19 @@ const spTown=l=>{const q=l.split(", ");return q.length>2?q[1]:q[0]};
 const spRender=()=>{const v=SP.view;$("#sp-views").innerHTML=SPV.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${v===k}">${n}</button>`).join("");
   [["sp-map","hex"],["sp-line","linea"],["sp-sky","cielo"],["sp-towns","pueblos"],["sp-ring","circulo"]].forEach(([i,k])=>document.getElementById(i).toggleAttribute("hidden",v!==k));
   $("#sp-box").dataset.view=v;
+  if(!SP.sel&&$("#sp-card").innerHTML)spCard();
   if(v==="hex")spDraw();else{$("#sp-out").hidden=true;({linea:spLine,cielo:spSky,pueblos:spTowns,circulo:spRing})[v]()}};
 /* B: cada zona es una línea de metro; cada parroquia, una parada */
-const spLine=()=>{const P=SP.data,Z=P.zonas,el=$("#sp-line");
+const spLine=()=>{const P=SP.data,Z=P.zonas,el=$("#sp-line"),s0=P.p.find(p=>p.id===SP.sel),openZ=s0?s0.z:SP.zona;
   const byL=l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x);
   el.innerHTML=Object.keys(P.lineas).map(z=>{const col=Z[z][2],n=P.p.filter(p=>p.z===z).length;
     const st=P.lineas[z].map(s=>{const o=typeof s==="string"?{l:s}:s;
-      const tr=(o.t||[]).map(t=>`<button type="button" class="tr" data-go="${t}" style="--c:${Z[t][2]}" title="Trasbordo a la ${Z[t][0]}">${Z[t][0].replace("Zona ","")}</button>`).join("");
+      const tr=(o.t||[]).map(t=>`<button type="button" class="tr" data-z="${t}" style="--c:${Z[t][2]}" title="Trasbordo a la ${Z[t][0]}">${Z[t][0].replace("Zona ","")}</button>`).join("");
       if(!o.l)return `<li class="xfer"><span class="dot"></span><span class="tw">${escA(o.x)}</span>${tr}</li>`;
       return `<li class="town${tr?" hub":""}"><span class="tw">${escA(spTown(o.l))}</span>${tr}</li>`+byL(o.l).map(p=>`<li class="stop ${SP.sel===p.id?"on":""}"><button type="button" data-p="${p.id}"><span class="dot"></span>${escA(p.n)}</button></li>`).join("")}).join("");
-    return `<section class="ln ${SP.zona&&SP.zona!==z?"dim":""}" data-ln="${z}" style="--c:${col}"><header><b>Línea ${Z[z][0].replace("Zona ","")}</b><small>${Z[z][1]} · ${n} paradas</small></header><ol>${st}</ol></section>`}).join("");
-  const s=P.p.find(p=>p.id===SP.sel),tz=s?s.z:SP.zona;if(tz){const c=el.querySelector(`[data-ln="${tz}"]`);c&&(el.scrollLeft+=c.getBoundingClientRect().left-el.getBoundingClientRect().left-8);
-    if(s){const b=el.querySelector(`[data-p="${s.id}"]`);if(b&&c){const ol=c.querySelector("ol");ol.scrollTop=b.getBoundingClientRect().top-ol.getBoundingClientRect().top+ol.scrollTop-80}}}};
+    const op=z===openZ;
+    return `<section class="ln ${op?"open":""}" data-ln="${z}" style="--c:${col}"><header><button type="button" data-z="${op?"":z}" aria-expanded="${op}"><b>Línea ${Z[z][0].replace("Zona ","")}</b><small>${Z[z][1]} · ${n} paradas</small><span class="chev" aria-hidden="true">${op?"−":"+"}</span></button></header>${op?`<ol>${st}</ol>`:""}</section>`}).join("");
+  const s=P.p.find(p=>p.id===SP.sel);if(s){const b=el.querySelector(`[data-p="${s.id}"]`);b&&b.scrollIntoView({block:"nearest"})}};
 /* C: cada zona es una constelación con el nombre de su patrón */
 const spSky=()=>{const P=SP.data,Z=P.zonas,W=560,H=640,zs=Object.keys(P.lineas);
   const box={norte:[20,20,250,280],centro:[290,20,250,280],oeste:[20,330,250,260],este:[290,330,250,260]};
@@ -1444,11 +1449,11 @@ const spRing=()=>{const P=SP.data,Z=P.zonas,S=600,c=S/2,d=byId(SP.id);
   const cat=CATEDRAL[SP.id],s=P.p.find(p=>p.id===SP.sel);
   o+=`<circle cx="${c}" cy="${c}" r="${R0}" fill="${d.c}" stroke="var(--edge)" stroke-width="3"/>`;
   if(cat)o+=`<g transform="translate(${c} ${c+4}) scale(.62)"><path d="${cat.d}" fill="#14110f"/><path d="${cat.h}" fill="${d.c}"/></g>`;
-  o+=`<text class="ctr" x="${c}" y="${c+R0-16}" text-anchor="middle">${escA(s?spShort(s.n):cat?cat.n.replace("Catedral ","Catedral · "):d.n)}</text>`;
+  {const t=s?[spShort(s.n)]:cat?["Catedral",cat.n.replace("Catedral ","")]:[d.n];o+=`<text class="ctr" x="${c}" y="${c+R0-(t.length>1?40:26)}" text-anchor="middle">${t.map((x,i)=>`<tspan x="${c}" dy="${i?15:0}">${escA(x)}</tspan>`).join("")}</text>`}
   const m=$("#sp-ring");m.setAttribute("viewBox",`0 0 ${S} ${S}`);m.innerHTML=o};
 const spCard=()=>{const P=SP.data,d=byId(SP.id),c=$("#sp-card"),s=P.p.find(p=>p.id===SP.sel);
   if(!s){const n=P.p.length,zs=Object.keys(P.zonas);
-    c.innerHTML=`<span class="kind" style="background:${d.c}">${n} parroquias · ${zs.length} zonas</span><h3>¿Dónde está tu gente?</h3><p>Cada hexágono blanco es una parroquia: ahí se reúne o puede nacer un grupo juvenil. Toca la tuya, escribe tu pueblo o usa <b>Cerca de mí</b>.</p><ul class="zl">${zs.map(z=>`<li><i style="background:${P.zonas[z][2]}"></i><span><b>${P.zonas[z][0]}</b> · ${P.zonas[z][1]} · ${P.p.filter(p=>p.z===z).length} parroquias</span></li>`).join("")}</ul>`;return}
+    c.innerHTML=`<span class="kind" style="background:${d.c}">${n} parroquias · ${zs.length} zonas</span><h3>¿Dónde está tu gente?</h3><p>${({hex:"Cada hexágono blanco es una parroquia",linea:"Cada línea es una zona: ábrela y cada parada es una parroquia",cielo:"Cada estrella es una parroquia",pueblos:"Cada tarjeta es un pueblo con sus parroquias",circulo:"Cada casilla del círculo es una parroquia"})[SP.view]||"Cada punto es una parroquia"}: ahí se reúne o puede nacer un grupo juvenil. Toca la tuya, escribe tu pueblo o usa <b>Cerca de mí</b>.</p><p style="margin-top:10px"><a href="#" data-go-nov>Ver lo que viene en tu parroquia ↓</a></p><ul class="zl">${zs.map(z=>`<li><i style="background:${P.zonas[z][2]}"></i><span><b>${P.zonas[z][0]}</b> · ${P.zonas[z][1]} · ${P.p.filter(p=>p.z===z).length} parroquias</span></li>`).join("")}</ul>`;return}
   const z=spZona(s.z,P),hermanas=P.p.filter(p=>p.l===s.l&&p.id!==s.id);
   c.innerHTML=`<span class="kind" style="background:${z[2]}">${z[0]} · ${z[1]}</span><h3>${escA(s.n)}</h3><p class="where">${escA(s.l)}${s.l===s.c?"":" · cantón "+escA(s.c)}${s.nota?` · <b>${escA(s.nota)}</b>`:""}</p>
   <div class="grp"><b>Grupo juvenil:</b> pronto lo contará aquí su moderador parroquial: cuándo se reúnen, dónde y su Instagram.</div>
@@ -1478,7 +1483,7 @@ const parrSub=id=>{const sec=$("#sparr");if(!PARR_DIO.includes(id)){sec.hidden=t
 $("#sparr").addEventListener("click",e=>{
   const z=e.target.closest("[data-z]");if(z){SP.zona=z.dataset.z||null;const s=SP.data.p.find(p=>p.id===SP.sel);if(s&&SP.zona&&s.z!==SP.zona)SP.sel=null;spZbtn();spRender();spCard();return}
   const v=e.target.closest("[data-v]");if(v){SP.view=v.dataset.v;try{localStorage.setItem("pjc-pview",SP.view)}catch(e){}if(SP.view==="hex")SP.anim=true;spRender();return}
-  const g=e.target.closest("[data-go]");if(g){const c=$(`#sp-line [data-ln="${g.dataset.go}"]`);c&&$("#sp-line").scrollTo({left:c.offsetLeft-$("#sp-line").offsetLeft-8,behavior:"smooth"});return}
+  if(e.target.closest("[data-go-nov]")){e.preventDefault();$("#mesbox").scrollIntoView({behavior:"smooth",block:"start"});return}
   const p=e.target.closest("[data-p]");if(p){spPick(SP.sel===p.dataset.p?null:p.dataset.p);return}
   const mp=e.target.closest("#sp-map");if(mp){const pt=mp.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(mp.getScreenCTM().inverse()),r=SP.data.r;
     const n=SP.data.p.filter(p=>!SP.zona||p.z===SP.zona).map(p=>[Math.hypot(p.x-q.x,p.y-q.y),p]).sort((a,b)=>a[0]-b[0])[0];if(n&&n[0]<r*4)spPick(n[1].id);return}
@@ -1733,7 +1738,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.1900";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.2125";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
