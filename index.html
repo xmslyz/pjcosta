@@ -1422,7 +1422,7 @@ const spSky=()=>{const P=SP.data,Z=P.zonas,W=560,H=640,zs=Object.keys(P.lineas);
     const k=Math.min((bw-60)/Math.max(x1-x0,1),(bh-90)/Math.max(y1-y0,1));
     const ox=bx+30+((bw-60)-(x1-x0)*k)/2,oy=by+40+((bh-90)-(y1-y0)*k)/2;
     C.forEach(([t,ps,cx,cy])=>{const X=ox+(cx-x0)*k,Y=oy+(cy-y0)*k;ps.forEach((p,i)=>{const a=i/ps.length*Math.PI*2-Math.PI/2,rr=ps.length>1?15:0;pos[p.id]=[X+rr*Math.cos(a),Y+rr*Math.sin(a)]})})});
-  o+=zs.map(z=>figDraw(z,box[z])).join("");
+  o+=zs.filter(z=>z!=="este").map(z=>figDraw(z,box[z])).join("");
   zs.forEach(z=>{const col=Z[z][2],[bx,by,bw,bh]=box[z],dim=SP.zona&&SP.zona!==z;
     const seq=P.lineas[z].filter(s=>typeof s==="string"||s.l).map(s=>typeof s==="string"?s:s.l).flatMap(l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x));
     o+=`<g class="cons ${dim?"dim":""}"><polyline points="${seq.map(p=>pos[p.id].map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="1.4" stroke-opacity=".75" stroke-dasharray="3 4"/>`;
@@ -1748,7 +1748,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.2140";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.2145";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
