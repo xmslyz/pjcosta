@@ -9,6 +9,16 @@ Los datos del mapa (`const MAP=` en `index.html`) salen de estos scripts:
 `build.py` define qué cantones y parroquias van en cada diócesis (`CANT` y `PAR`).
 `hex.py` arma la rejilla de hexágonos; el radio `R` controla el tamaño. Como los datos llegan hasta el nivel de parroquia, después se puede hacer zoom por diócesis y parroquia.
 
+# Parroquias de una diócesis (segundo nivel del mapa)
+
+Por ahora solo Daule: `data/parroquias/daule.js` (hexágonos de la diócesis por cantón y zona pastoral + las 30 parroquias).
+
+- `parroquias-daule-lista.json`: las parroquias, copiadas de `xmslyz/diocesisdedaule` (`data/parroquias.json`).
+- `parroquias-daule.json`: colores de las zonas y coordenadas (lon, lat) de cada pueblo. Un código INEC (p. ej. `"091651"`) usa el centro de esa parroquia civil. Si una parroquia queda en el sitio equivocado, se corrige aquí.
+- `python3 tools/parroquias.py ruta/ecuador-transverse_mercator-50k.json` vuelve a generar el archivo.
+
+La página carga el archivo al entrar en `#daule` (lista `PARR_DIO` en `index.html`). Para otra diócesis: sus dos JSON, añadirla en el script y en `PARR_DIO`, y `parr:N` en su entrada de `D`.
+
 # Generar los calendarios litúrgicos
 
 `data/calendario/<código>-AAAA.js` (Ecuador `ec` y diócesis `ec-xxx`, códigos de LitCal) + `data/calendario/index.json`.

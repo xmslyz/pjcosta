@@ -123,6 +123,47 @@ body.sub-on #sub{display:block}
 .sgrid .stk{padding:clamp(20px,3vw,32px)}
 .sgrid h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:14px}
 .chipl{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+/* parroquias de una diócesis (zoom: costa → diócesis → parroquia) */
+#sparr .wrap>h2{font-size:clamp(32px,4.6vw,54px)}
+#sparr .lead{font-size:18px;margin:10px 0 0;max-width:36em}
+.ptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 0}
+.ptools button,.ptools input{font:700 15px Figtree,sans-serif;min-height:44px;border-radius:999px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ptools button i{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--edge);display:inline-block}
+.ptools button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
+.ptools input{cursor:text;font-weight:600;flex:1 1 14em;max-width:22em}
+.ptools .near{background:var(--ink);color:var(--bg)}
+.presults{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.presults button{font:600 14px Figtree,sans-serif;border:1.5px solid var(--edge);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.pout{position:absolute;top:18px;right:18px;z-index:2;font:800 14px Figtree,sans-serif;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+.pmap .zc{transition:opacity .25s}
+.pmap .zc.dim,.pmap .ph.dim{opacity:.18}
+.pmap .cl{font:800 11.5px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;letter-spacing:.02em}
+.pmap .nb{font:600 italic 13px Figtree,sans-serif;fill:var(--soft);stroke:none;letter-spacing:.12em;text-transform:uppercase}
+.pmap .ph{cursor:pointer;outline:none}
+.pmap .ph .t{fill:#fff;stroke:#14110f;stroke-width:1.6;transition:transform .18s}
+.pmap .ph .k{fill:#14110f;stroke:none;pointer-events:none;transition:transform .18s}
+.pmap .ph:hover .t,.pmap .ph:hover .k,.pmap .ph:focus-visible .t,.pmap .ph:focus-visible .k{transform:translateY(-3px)}
+.pmap .ph.on .t{fill:#14110f;stroke:#fff;transform:translateY(-3px)}
+.pmap .ph.on .k{fill:#fff;transform:translateY(-3px)}
+.pmap .ring{fill:none;stroke:#14110f;stroke-width:2.5;pointer-events:none;animation:ring 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.pmap .tag{font:800 13px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(2.2);opacity:0}}
+.pmap .zoom{transform-origin:50% 45%;animation:zin .8s cubic-bezier(.2,.8,.2,1) both}
+.pmap .ph{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.55s + var(--i)*25ms)}
+@keyframes zin{from{transform:scale(.28);opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.pmap .zoom,.pmap .ph,.pmap .ring{animation:none}}
+.ppanel .kind{display:inline-block;font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;border:2px solid var(--edge);color:#14110f}
+.ppanel h3{font-size:clamp(30px,3.8vw,44px);margin:10px 0 6px}
+.ppanel .where{font-size:18px;font-weight:600;margin:0 0 14px}
+.ppanel .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ppanel .grp{background:var(--tint);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:15px}
+.ppanel .zl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.ppanel .zl li{display:flex;gap:10px;align-items:center;font-size:16px}
+.ppanel .zl i{width:18px;height:18px;border-radius:5px;border:2px solid var(--edge);flex:none}
+.ppanel .msg{font-weight:700;margin-top:10px}
+:root[data-flat] .pmap .dep{display:none}
+:root[data-flat] .pmap .ph .t,:root[data-flat] .pmap .ph .k{transform:none!important}
 .chipl li{padding:6px 14px;border-radius:999px;border:2px solid var(--edge);font-weight:600;font-size:15px}
 .vive{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .vive li{display:flex;gap:12px;align-items:center;font-weight:700;font-size:17px;padding:12px 16px;border-radius:18px;border:2px solid var(--edge)}
@@ -925,6 +966,20 @@ html.kb body{padding-bottom:0!important}
 </section>
 <main id="sub" aria-live="polite">
   <header class="shead" id="shead"></header>
+  <section class="band" id="sparr" hidden><div class="wrap">
+    <h2 id="sp-h">Una parroquia es la tuya</h2>
+    <p class="lead" id="sp-lead"></p>
+    <div class="ptools" role="group" aria-label="Buscar parroquia">
+      <span id="sp-zonas" style="display:contents"></span>
+      <input id="sp-q" type="search" placeholder="Escribe tu pueblo o tu parroquia" aria-label="Buscar parroquia o pueblo" autocomplete="off">
+      <button type="button" class="near" id="sp-near">📍 Cerca de mí</button>
+    </div>
+    <ul class="presults" id="sp-res" aria-live="polite"></ul>
+    <div class="mapgrid">
+      <div class="mapbox"><button type="button" class="pout" id="sp-out" data-sp="" hidden>− Ver toda la diócesis</button><svg class="map pmap" id="sp-map" role="group" aria-label="Mapa de las parroquias"></svg></div>
+      <div><div class="stk panel ppanel" id="sp-card" aria-live="polite"></div></div>
+    </div>
+  </div></section>
   <section class="band"><div class="wrap sgrid" id="sbody"></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Agenda de la diócesis</h2><ul class="poster" id="sag"></ul><p class="note" style="margin-top:16px">Las fechas marcadas como ejemplo son orientativas. JNJ y JMJ son encuentros reales.</p></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Tu camino en la Pastoral Juvenil</h2><ol class="steps" id="steps"></ol></div></section>
@@ -1030,7 +1085,7 @@ const D=[
 {id:"santo-domingo",n:"Santo Domingo",k:"Diócesis",p:"Santo Domingo de los Tsáchilas y occidente de Pichincha",z:"Puerta entre Sierra y Costa",c:"#ff8a1f",cant:["Santo Domingo","La Concordia","San Miguel de los Bancos","Pedro Vicente Maldonado","Puerto Quito"],t:"Una ciudad joven que crece rápido, cruce de caminos entre la Sierra y la Costa y casa del pueblo Tsáchila. Su territorio sube hacia el noroccidente de Pichincha.",v:["Pastoral universitaria y de colegios","Retiros de fin de semana","Servicio en barrios nuevos"]},
 {id:"portoviejo",n:"Portoviejo",k:"Arquidiócesis",p:"Manabí",z:"Centro de la costa",c:"#5b8ff9",cant:["Portoviejo","Manta","Montecristi","Jipijapa","Chone","El Carmen","Pedernales","Jama","San Vicente","Sucre","Rocafuerte","Tosagua","Bolívar","Junín","Pichincha","Flavio Alfaro","Santa Ana","24 de Mayo","Olmedo","Paján","Puerto López","Jaramijó"],t:"Manabí: playas, montañas secas, paja toquilla y gente que sabe levantarse. Sus jóvenes han sido protagonistas de la reconstrucción y la solidaridad.",v:["Mingas y voluntariado comunitario","Festivales juveniles en cantones","Escuela de líderes"]},
 {id:"santa-elena",n:"Santa Elena",k:"Diócesis",p:"Santa Elena y Playas (Guayas)",z:"Península",c:"#ffbf2e",cant:["Santa Elena","La Libertad","Salinas","Playas","Posorja","El Morro","Progreso"],t:"Una de las diócesis más jóvenes de la zona, creada en 2022. Comunas pesqueras, la ruta de playas y muchos jóvenes que buscan dónde encontrarse.",v:["Encuentros en la playa al atardecer","Pastoral en comunas pesqueras","Campamentos de temporada"]},
-{id:"daule",n:"Daule",k:"Diócesis",p:"Guayas (norte)",z:"Llanura del arroz",c:"#b8dc4a",cant:["Daule","Balzar","Colimes","El Empalme","Isidro Ayora","Lomas de Sargentillo","Nobol","Palestina","Pedro Carbo","Samborondón","Santa Lucía","Salitre"],t:"Creada en 2022. Arrozales, ríos, el santuario de Santa Narcisa de Jesús en Nobol y una devoción profunda al Señor de los Milagros.",v:["Peregrinación juvenil al Señor de los Milagros","Encuentro juvenil diocesano en Nobol","Grupos en recintos rurales"],ct:"Responsable de Pastoral Juvenil publicado por la diócesis: P. Yovane Cox."},
+{id:"daule",parr:30,n:"Daule",k:"Diócesis",p:"Guayas (norte)",z:"Llanura del arroz",c:"#b8dc4a",cant:["Daule","Balzar","Colimes","El Empalme","Isidro Ayora","Lomas de Sargentillo","Nobol","Palestina","Pedro Carbo","Samborondón","Santa Lucía","Salitre"],t:"Creada en 2022. Arrozales, ríos, el santuario de Santa Narcisa de Jesús en Nobol y una devoción profunda al Señor de los Milagros.",v:["Peregrinación juvenil al Señor de los Milagros","Encuentro juvenil diocesano en Nobol","Grupos en recintos rurales"],ct:"Responsable de Pastoral Juvenil publicado por la diócesis: P. Yovane Cox."},
 {id:"guayaquil",n:"Guayaquil",k:"Arquidiócesis",p:"Guayas",z:"Sede metropolitana",c:"#22c3c9",cant:["Guayaquil (ciudad y parroquias rurales, salvo Puná, Tenguel, Posorja, El Morro y Progreso)"],t:"La ciudad más grande del país, con cientos de parroquias, colegios y movimientos. Aquí la Pastoral Juvenil tiene mil caras: barrios, universidades, música y misión urbana.",v:["Misión urbana en barrios","Festival juvenil arquidiocesano","Pastoral universitaria"],ct:"Enlaces de la Pastoral Juvenil de Guayaquil:",lk:"https://linktr.ee/pjguayaquil"},
 {id:"san-jacinto",n:"San Jacinto de Yaguachi",k:"Diócesis",p:"Guayas (este)",z:"Cuenca del Guayas",c:"#ff6fae",cant:["Yaguachi","Durán","Milagro","Alfredo Baquerizo Moreno","Simón Bolívar","Naranjito","General Antonio Elizalde","El Triunfo","Marcelino Maridueña","Naranjal","Balao","Puná","Tenguel"],t:"Ciudades y campos del este del Guayas, con la histórica devoción a San Jacinto en Yaguachi, que cada agosto convoca a miles de peregrinos.",v:["Peregrinación de San Jacinto","Grupos juveniles parroquiales","Servicio en zonas rurales"]},
 {id:"babahoyo",n:"Babahoyo",k:"Diócesis",p:"Los Ríos",z:"Tierra de ríos",c:"#a98bff",cant:["Babahoyo","Baba","Buena Fe","Mocache","Montalvo","Palenque","Puebloviejo","Quevedo","Quinsaloma","Urdaneta","Valencia","Ventanas","Vinces"],t:"Cacao, banano y ríos que lo marcan todo. Comunidades rurales donde los jóvenes sostienen la vida de sus capillas. Será sede de la próxima Jornada Nacional de la Juventud.",v:["Camino hacia la JNJ Babahoyo","Misiones en recintos","Formación de animadores"]},
@@ -1072,7 +1127,7 @@ const map=$("#map"),pn=$("#panel");
 const pickD=id=>{
   const d=byId(id)||byId("guayaquil");
   const m=mapSVG(d.id,false,true);map.setAttribute("viewBox",m.vb);map.innerHTML=m.html;
-  pn.innerHTML=`<span class="kind" style="background:${d.c};color:#14110f">${d.k}</span><h3>${d.n}</h3><p>${d.t}</p><div class="facts"><div><small>Territorio</small><b>${d.p}</b></div><div><small>Sede</small><b>${d.id==="galapagos"?"Puerto Baquerizo Moreno":d.id==="san-jacinto"?"Yaguachi":d.n}</b></div></div><a class="btn" href="#${d.id}">Entrar a la página de ${d.n}</a>`;
+  pn.innerHTML=`<span class="kind" style="background:${d.c};color:#14110f">${d.k}</span><h3>${d.n}</h3><p>${d.t}</p><div class="facts"><div><small>Territorio</small><b>${d.p}</b></div><div><small>Sede</small><b>${d.id==="galapagos"?"Puerto Baquerizo Moreno":d.id==="san-jacinto"?"Yaguachi":d.n}</b></div></div><a class="btn" href="#${d.id}">${d.parr?`Entrar a ${d.n} y ver sus ${d.parr} parroquias`:`Entrar a la página de ${d.n}`}</a>`;
   try{localStorage.setItem("pjc-dioc",d.id)}catch(e){}
   if(window.__dm)window.__dm();
 };
@@ -1133,7 +1188,88 @@ const showSub=id=>{
   poster("#sag",[{m:"ene",d:"16",h:`Encuentro diocesano de jóvenes de ${d.n}`,p:"Todas las parroquias, un mismo día de fe y fiesta.",r:0},{m:"mar",d:"21–28",h:"Misiones de Semana Santa",p:"Grupos juveniles salen a recintos, comunas y barrios.",r:0}].concat(BIG),[d.c,"#fff"].concat(CYC));
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li style="background:${i%2?"#fff":d.c}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join("");
   fd.value=d.id;
+  parrSub(d.id);
 };
+/* parroquias de la diócesis: segundo nivel del mapa (datos en data/parroquias/<id>.js) */
+const PARR_DIO=["daule"];
+const parrLoad=id=>new Promise((ok,ko)=>{if(window.PARR&&window.PARR[id])return ok(window.PARR[id]);let v="";try{v=BUILD}catch(e){}
+  const s=document.createElement("script");s.src=`data/parroquias/${id}.js?v=${v}`;s.onload=()=>window.PARR&&window.PARR[id]?ok(window.PARR[id]):ko();s.onerror=ko;document.head.appendChild(s)});
+const SP={id:null,data:null,zona:null,sel:null};
+const spNorm=t=>String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const spZona=(z,P)=>P.zonas[z]||[z,"","#ccc"];
+const spDraw=()=>{const P=SP.data,r=P.r,[W,H]=P.vb;
+  const cells=P.hex.split(";").map(e=>e.split(","));
+  const zoneOf=c=>c[3]||P.cant[+c[2]][1];
+  const s=P.p.find(p=>p.id===SP.sel);
+  /* zoom: con una parroquia elegida, la vista se acerca a su pueblo */
+  const zw=W/2.4,zh=zw*H/W;
+  const T=s?[Math.min(Math.max(s.x-zw/2,0),W-zw),Math.min(Math.max(s.y-zh/2,0),H-zh),zw,zh]:[0,0,W,H];
+  const k=W/T[2],fs=b=>(b/Math.pow(k,.55)).toFixed(1),zoom=k>1.2;
+  let o=`<defs><polygon id="phx" points="${hexPts(r*.92)}"/><polygon id="php" points="${hexPts(r*.98)}"/></defs><g class="${SP.anim?"zoom":""}">`;
+  o+=`<g class="land">${cells.filter(c=>c[2]==="-1").map(c=>`<use href="#phx" x="${c[0]}" y="${c[1]}"/>`).join("")}</g>`;
+  o+=Object.keys(P.zonas).map(z=>{const hs=cells.filter(c=>c[2]!=="-1"&&zoneOf(c)===z),col=P.zonas[z][2];
+    const u=dy=>hs.map(c=>`<use href="#phx" x="${c[0]}" y="${+c[1]+dy}"/>`).join("");
+    return `<g class="zc ${SP.zona&&SP.zona!==z?"dim":""}"><g class="dep" style="fill:color-mix(in srgb,${col} 60%,#14110f)">${u(2.2)}</g><g fill="${col}">${u(0)}</g></g>`}).join("");
+  o+=`<path fill="none" stroke="var(--edge)" stroke-width="2" stroke-linejoin="round" d="${outline(cells.filter(c=>c[2]!=="-1").map(c=>[+c[0],+c[1]]),r)}"/>`;
+  if(!zoom){o+=P.vecinos.map(([n,x,y])=>`<text class="nb" x="${x}" y="${y}" text-anchor="middle">${n}</text>`).join("");
+    o+=P.cant.map(([n,z,x,y])=>`<text class="cl" x="${x}" y="${y+r*2.2}" text-anchor="middle">${n}</text>`).join("")}
+  else{const T2={};P.p.forEach(p=>{const q=p.l.split(", "),t=q.length>2?q[1]:q[0];(T2[t]=T2[t]||[]).push(p)});
+    const f=+fs(11.5),box=[];if(s)box.push([s.x-f*s.n.length*.3,s.y-r*1.4-f,s.x+f*s.n.length*.3,s.y-r*1.4]);
+    o+=Object.entries(T2).map(([t,L])=>{const w=f*t.length*.3,x=Math.min(Math.max(L.reduce((a,p)=>a+p.x,0)/L.length,T[0]+w+2),T[0]+T[2]-w-2);
+      /* debajo del pueblo; si choca con otra etiqueta, encima */
+      const lo=Math.max(...L.map(p=>p.y))+r*1.2+f,opts=[lo,Math.min(...L.map(p=>p.y))-r*1.2,lo+f*1.15,lo+f*2.3];let y=opts[0];
+      for(const yy of opts){if(!box.some(b=>x-w<b[2]&&x+w>b[0]&&yy-f<b[3]&&yy>b[1])){y=yy;break}}
+      box.push([x-w,y-f,x+w,y]);
+      return `<text class="cl" style="font-size:${f}px;stroke-width:${fs(3.5)}px" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${escA(t)}</text>`}).join("")}
+  o+=P.p.map((p,i)=>`<g class="ph ${SP.zona&&SP.zona!==p.z?"dim":""} ${SP.sel===p.id?"on":""}" data-p="${p.id}" style="--i:${SP.anim?i:0}" tabindex="0" role="button" aria-label="${escA(p.n)}, ${escA(p.l)}"><title>${escA(p.n)} · ${escA(p.l)}</title><use class="dep" href="#php" x="${p.x}" y="${p.y+2.5}" fill="#14110f"/><use class="t" href="#php" x="${p.x}" y="${p.y}"/><path class="k" d="M${p.x-1} ${p.y-4.5}h2v3h3v2h-3v4h-2v-4h-3v-2h3z"/></g>`).join("");
+  if(s){o+=`<circle class="ring" cx="${s.x}" cy="${s.y}" r="${r}"/><text class="tag" style="font-size:${fs(13)}px;stroke-width:${fs(5)}px" x="${s.x}" y="${s.y-r*1.4}" text-anchor="middle">${escA(s.n)}</text>`}
+  o+="</g>";
+  const m=$("#sp-map");m.innerHTML=o;SP.anim=false;
+  const F=SP.vbNow||[0,0,W,H];SP.vbNow=T;$("#sp-out").hidden=!s;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||F.join()===T.join()){m.setAttribute("viewBox",T.join(" "));return}
+  const t0=performance.now(),D=480,ease=t=>1-Math.pow(1-t,3);cancelAnimationFrame(SP.raf);
+  const step=now=>{const t=ease(Math.min(1,(now-t0)/D));m.setAttribute("viewBox",F.map((v,i)=>(v+(T[i]-v)*t).toFixed(1)).join(" "));if(t<1)SP.raf=requestAnimationFrame(step)};SP.raf=requestAnimationFrame(step);
+};
+const spCard=()=>{const P=SP.data,d=byId(SP.id),c=$("#sp-card"),s=P.p.find(p=>p.id===SP.sel);
+  if(!s){const n=P.p.length,zs=Object.keys(P.zonas);
+    c.innerHTML=`<span class="kind" style="background:${d.c}">${n} parroquias · ${zs.length} zonas</span><h3>¿Dónde está tu gente?</h3><p>Cada hexágono blanco es una parroquia: ahí se reúne o puede nacer un grupo juvenil. Toca la tuya, escribe tu pueblo o usa <b>Cerca de mí</b>.</p><ul class="zl">${zs.map(z=>`<li><i style="background:${P.zonas[z][2]}"></i><span><b>${P.zonas[z][0]}</b> · ${P.zonas[z][1]} · ${P.p.filter(p=>p.z===z).length} parroquias</span></li>`).join("")}</ul>`;return}
+  const z=spZona(s.z,P),hermanas=P.p.filter(p=>p.l===s.l&&p.id!==s.id);
+  c.innerHTML=`<span class="kind" style="background:${z[2]}">${z[0]} · ${z[1]}</span><h3>${escA(s.n)}</h3><p class="where">${escA(s.l)}${s.l===s.c?"":" · cantón "+escA(s.c)}${s.nota?` · <b>${escA(s.nota)}</b>`:""}</p>
+  <div class="grp"><b>Grupo juvenil:</b> pronto lo contará aquí su moderador parroquial: cuándo se reúnen, dónde y su Instagram.</div>
+  ${hermanas.length?`<p class="note" style="margin-top:12px">En ${escA(s.l.split(",")[0])} también: ${hermanas.map(h=>`<a href="#" data-sp="${h.id}">${escA(h.n)}</a>`).join(", ")}.</p>`:""}
+  <div class="acts"><a class="btn" href="#unete" data-sp-join="${s.id}">Quiero ir con los jóvenes de aquí</a>${s.fb&&/^https:\/\//.test(s.fb)?`<a class="pbtn dk" href="${escA(s.fb)}" target="_blank" rel="noopener">Síguela en Facebook →</a>`:""}</div>
+  <p class="note" style="margin-top:14px"><a href="#" data-sp="">← Ver todas</a></p>`;
+};
+const spPick=id=>{SP.sel=id||null;const s=SP.data.p.find(p=>p.id===id);if(s&&SP.zona&&SP.zona!==s.z)SP.zona=null;spZbtn();spDraw();spCard()};
+const spZbtn=()=>{const P=SP.data;$("#sp-zonas").innerHTML=`<button type="button" data-z="" aria-pressed="${!SP.zona}">Todas</button>`+Object.keys(P.zonas).map(z=>`<button type="button" data-z="${z}" aria-pressed="${SP.zona===z}"><i style="background:${P.zonas[z][2]}"></i>${P.zonas[z][0].replace("Zona ","")}</button>`).join("")};
+const spSearch=()=>{const q=spNorm($("#sp-q").value.trim()),R=$("#sp-res");if(q.length<2){R.innerHTML="";return}
+  const L=SP.data.p.filter(p=>spNorm(p.n+" "+p.l+" "+p.c).includes(q));
+  R.innerHTML=L.length?L.slice(0,8).map(p=>`<li><button type="button" data-sp="${p.id}">${escA(p.n)} · ${escA(p.l.split(",")[0])}</button></li>`).join(""):`<li class="note">No la encontramos. Prueba con el nombre del cantón.</li>`};
+const spNear=()=>{const c=$("#sp-card");if(!navigator.geolocation){c.insertAdjacentHTML("beforeend",`<p class="msg">Tu navegador no comparte la ubicación.</p>`);return}
+  $("#sp-near").textContent="📍 Buscando…";
+  navigator.geolocation.getCurrentPosition(pos=>{const {latitude:la,longitude:lo}=pos.coords;$("#sp-near").textContent="📍 Cerca de mí";
+    const km=([x,y])=>{const R=6371,t=Math.PI/180,a=Math.sin((y-la)*t/2)**2+Math.cos(la*t)*Math.cos(y*t)*Math.sin((x-lo)*t/2)**2;return 2*R*Math.asin(Math.sqrt(a))};
+    const best=SP.data.p.map(p=>[km(p.ll),p]).sort((a,b)=>a[0]-b[0])[0];
+    if(best[0]>40){spPick(null);c.insertAdjacentHTML("beforeend",`<p class="msg">Parece que estás lejos de ${byId(SP.id).n} (a unos ${Math.round(best[0])} km). Busca tu diócesis en el mapa de la costa.</p>`);return}
+    spPick(best[1].id);c.insertAdjacentHTML("beforeend",`<p class="msg">Te queda a unos ${Math.max(1,Math.round(best[0]))} km.</p>`)},
+  ()=>{$("#sp-near").textContent="📍 Cerca de mí";c.insertAdjacentHTML("beforeend",`<p class="msg">No pudimos ver tu ubicación. Escribe tu pueblo en el buscador.</p>`)},{timeout:9000,maximumAge:6e5})};
+const parrSub=id=>{const sec=$("#sparr");if(!PARR_DIO.includes(id)){sec.hidden=true;return}
+  parrLoad(id).then(P=>{const d=byId(id);if(location.hash.slice(1)!==id)return;
+    const keep=SP.id===id;SP.id=id;SP.data=P;if(!keep){SP.zona=null;SP.sel=null;$("#sp-q").value="";$("#sp-res").innerHTML=""}
+    $("#sp-h").textContent=`${P.p.length} parroquias. Una es la tuya.`;
+    $("#sp-lead").textContent=`Acércate a ${d.n}: ${P.cant.length} cantones en ${Object.keys(P.zonas).length} zonas pastorales. Busca dónde se reúnen los jóvenes cerca de tu casa.`;
+    sec.hidden=false;if(!keep){SP.anim=true;SP.vbNow=null}spZbtn();spDraw();spCard()}).catch(()=>{sec.hidden=true})};
+$("#sparr").addEventListener("click",e=>{
+  const z=e.target.closest("[data-z]");if(z){SP.zona=z.dataset.z||null;const s=SP.data.p.find(p=>p.id===SP.sel);if(s&&SP.zona&&s.z!==SP.zona)SP.sel=null;spZbtn();spDraw();spCard();return}
+  const p=e.target.closest("[data-p]");if(p){spPick(SP.sel===p.dataset.p?null:p.dataset.p);return}
+  const mp=e.target.closest("#sp-map");if(mp){const pt=mp.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(mp.getScreenCTM().inverse()),r=SP.data.r;
+    const n=SP.data.p.filter(p=>!SP.zona||p.z===SP.zona).map(p=>[Math.hypot(p.x-q.x,p.y-q.y),p]).sort((a,b)=>a[0]-b[0])[0];if(n&&n[0]<r*4)spPick(n[1].id);return}
+  const a=e.target.closest("[data-sp]");if(a){e.preventDefault();spPick(a.dataset.sp);if(a.closest("#sp-res")){$("#sp-res").innerHTML="";$("#sp-card").scrollIntoView({block:"nearest",behavior:"smooth"})}return}
+  const j=e.target.closest("[data-sp-join]");if(j){const s=SP.data.p.find(p=>p.id===j.dataset.spJoin);fd.value=SP.id;$("#fp").value=`${s.n} (${s.l})`;try{localStorage.setItem("pjc-dioc",SP.id)}catch(e){}}
+  if(e.target.closest("#sp-near"))spNear();
+});
+$("#sp-map").addEventListener("keydown",e=>{const p=e.target.closest("[data-p]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();spPick(p.dataset.p);$(`#sp-map [data-p="${p.dataset.p}"]`)?.focus()}});
+$("#sp-q").addEventListener("input",spSearch);
 const TABS={inicio:["inicio","proximas","vive","encaja"],mana:["mana"],ruta:["ruta"],agenda:["agenda"],formacion:["formacion"],spontana:["spontana"],unete:["unete"],nosotros:["nosotros","quienes","metodo","organizacion","contacto","redes"]};
 const ALL=Object.values(TABS).flat();
 const route=()=>{
@@ -1378,7 +1514,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.0240";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.0320";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};

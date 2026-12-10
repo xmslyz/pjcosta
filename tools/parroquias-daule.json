@@ -1,0 +1,31 @@
+{
+ "_nota": "Coordenadas aproximadas (lon, lat) del pueblo o barrio de cada parroquia. null = centro de la parroquia civil del INEC. Corregir aquí y volver a correr tools/parroquias.py.",
+ "zonas": {
+  "norte":  ["Zona Norte",  "María Inmaculada",   "#3FA2E0"],
+  "centro": ["Zona Centro", "San José",           "#2E9A4A"],
+  "este":   ["Zona Este",   "San Miguel Arcángel","#E2472F"],
+  "oeste":  ["Zona Oeste",  "Buen Pastor",        "#E0B43C"]
+ },
+ "lugares": {
+  "El Empalme": [-79.636, -1.044],
+  "La Guayas, El Empalme": "090851",
+  "Balzar": [-79.906, -1.365],
+  "Daule": [-79.977, -1.862],
+  "El Laurel, Daule": "090653",
+  "Nobol": [-80.005, -1.913],
+  "Santa Lucía": [-79.983, -1.713],
+  "Palestina": [-79.968, -1.636],
+  "Colimes": [-80.013, -1.546],
+  "Samborondón": [-79.726, -1.962],
+  "Tarifa, Samborondón": "091651",
+  "La Aurora, Daule": [-79.880, -2.027],
+  "Los Lojas, La Aurora, Daule": [-79.905, -2.015],
+  "Salitre": [-79.817, -1.828],
+  "General Vernaza, Salitre": "091951",
+  "La Victoria, Salitre": "091952",
+  "Pedro Carbo": [-80.235, -1.817],
+  "Sabanilla, Pedro Carbo": "091452",
+  "Isidro Ayora": [-80.142, -1.882],
+  "Lomas de Sargentillo": [-80.083, -1.883]
+ }
+}
