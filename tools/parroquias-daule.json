@@ -120,8 +120,8 @@
    "Nobol"
   ],
   "oeste": [
-   "Sabanilla, Pedro Carbo",
    "Pedro Carbo",
+   "Sabanilla, Pedro Carbo",
    "Isidro Ayora",
    "Lomas de Sargentillo",
    {
@@ -147,6 +147,25 @@
    "Los Lojas, La Aurora, Daule",
    "Tarifa, Samborondón",
    "Samborondón"
+  ]
+ },
+ "_puntos": "Coordenadas de una parroquia concreta (\"nombre|lugar\"), cuando hay varias en un pueblo y importa el orden (mati: de Manabí hacia el este Santa Cruz, Sagrado Corazón, San Pedro, Sabanilla).",
+ "puntos": {
+  "Santa Cruz|Pedro Carbo": [
+   -80.274,
+   -1.817
+  ],
+  "Sagrado Corazón de Jesús|Pedro Carbo": [
+   -80.249,
+   -1.817
+  ],
+  "San Pedro Apóstol|Pedro Carbo": [
+   -80.224,
+   -1.817
+  ],
+  "María Auxiliadora|Sabanilla, Pedro Carbo": [
+   -80.199,
+   -1.817
   ]
  }
 }

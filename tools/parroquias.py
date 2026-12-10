@@ -87,8 +87,8 @@ out = []
 def slug(s):
     s = unicodedata.normalize('NFD', s.lower()); s = ''.join(ch for ch in s if unicodedata.category(ch) != 'Mn')
     return ''.join(ch if ch.isalnum() else '-' for ch in s).strip('-')
-for p in lista:
-    loc = cfg['lugares'][p['lugar']]
+for p in sorted(lista, key=lambda q: (q['nombre']+'|'+q['lugar']) not in cfg.get('puntos', {})):
+    loc = cfg.get('puntos', {}).get(p['nombre']+'|'+p['lugar']) or cfg['lugares'][p['lugar']]
     if isinstance(loc, str):
         pt = civ[loc].representative_point(); loc = [pt.x, pt.y]
     px, py = P(*loc)

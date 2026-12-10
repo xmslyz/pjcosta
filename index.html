@@ -1294,7 +1294,7 @@ const spRender=()=>{const v=SP.view;$("#sp-views").innerHTML=SPV.map(([k,n])=>`<
   if(v==="hex")spDraw();else{$("#sp-out").hidden=true;({linea:spLine,cielo:spSky,pueblos:spTowns})[v]()}};
 /* B: cada zona es una línea de metro; cada parroquia, una parada */
 const spLine=()=>{const P=SP.data,Z=P.zonas,el=$("#sp-line");
-  const byL=l=>P.p.filter(p=>p.l===l);
+  const byL=l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x);
   el.innerHTML=Object.keys(P.lineas).map(z=>{const col=Z[z][2],n=P.p.filter(p=>p.z===z).length;
     const st=P.lineas[z].map(s=>{const o=typeof s==="string"?{l:s}:s;
       const tr=(o.t||[]).map(t=>`<button type="button" class="tr" data-go="${t}" style="--c:${Z[t][2]}" title="Trasbordo a la ${Z[t][0]}">${Z[t][0].replace("Zona ","")}</button>`).join("");
@@ -1318,7 +1318,7 @@ const spSky=()=>{const P=SP.data,Z=P.zonas,W=560,H=640,zs=Object.keys(P.lineas);
     const ox=bx+30+((bw-60)-(x1-x0)*k)/2,oy=by+40+((bh-90)-(y1-y0)*k)/2;
     C.forEach(([t,ps,cx,cy])=>{const X=ox+(cx-x0)*k,Y=oy+(cy-y0)*k;ps.forEach((p,i)=>{const a=i/ps.length*Math.PI*2-Math.PI/2,rr=ps.length>1?15:0;pos[p.id]=[X+rr*Math.cos(a),Y+rr*Math.sin(a)]})})});
   zs.forEach(z=>{const col=Z[z][2],[bx,by,bw,bh]=box[z],dim=SP.zona&&SP.zona!==z;
-    const seq=P.lineas[z].filter(s=>typeof s==="string"||s.l).map(s=>typeof s==="string"?s:s.l).flatMap(l=>P.p.filter(p=>p.l===l));
+    const seq=P.lineas[z].filter(s=>typeof s==="string"||s.l).map(s=>typeof s==="string"?s:s.l).flatMap(l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x));
     o+=`<g class="cons ${dim?"dim":""}"><polyline points="${seq.map(p=>pos[p.id].map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="1.4" stroke-opacity=".75" stroke-dasharray="3 4"/>`;
     o+=`<text class="cn" x="${bx+bw/2}" y="${by+bh-8}" text-anchor="middle" style="fill:${col}">${Z[z][1]}</text><text class="cz" x="${bx+bw/2}" y="${by+bh+10}" text-anchor="middle">${Z[z][0]}</text>`;
     o+=seq.map((p,i)=>{const [x,y]=pos[p.id],on=SP.sel===p.id,R=p.nota?6.5:4.5;return `<g class="star ${on?"on":""}" data-p="${p.id}" tabindex="0" role="button" aria-label="${escA(p.n)}, ${escA(p.l)}" style="--i:${i}"><title>${escA(p.n)} · ${escA(p.l)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="transparent"/><circle class="glow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R*2.4}" fill="${col}" opacity=".28"/><path d="M${x} ${y-R*1.6}L${x+R*.45} ${y-R*.45}L${x+R*1.6} ${y}L${x+R*.45} ${y+R*.45}L${x} ${y+R*1.6}L${x-R*.45} ${y+R*.45}L${x-R*1.6} ${y}L${x-R*.45} ${y-R*.45}Z" fill="#fff"/></g>`}).join("")+"</g>"});
@@ -1618,7 +1618,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.0430";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.0520";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
