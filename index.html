@@ -97,7 +97,7 @@ nav .links a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .map .cap{fill:#14110f;stroke:#fff;stroke-width:2}
 .map .sea-l{font:600 italic 14px Figtree,sans-serif;fill:var(--sea);stroke:none;letter-spacing:.2em}
 .map .isl{font-size:10px;font-weight:600}
-.map .gal-frame{fill:var(--bg);stroke:var(--edge);stroke-width:2;stroke-dasharray:6 5}
+.map .gal-frame{fill:none;stroke:var(--edge);stroke-width:2;stroke-dasharray:6 5}
 .stk{border:3px solid var(--edge);border-radius:24px;box-shadow:6px 6px 0 var(--edge);background:var(--bg);color:var(--ink)}
 .panel{padding:clamp(20px,3vw,34px)}
 @media(min-width:861px){.mapgrid>div:last-child{position:sticky;top:84px}}
@@ -117,7 +117,7 @@ body.sub-on #sub{display:block}
 .shead h1{font-size:clamp(46px,8vw,96px)}
 .shead .meta{font-size:19px;font-weight:600;margin:14px 0 20px;max-width:32em}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--edge);background:#fff;color:#14110f;font-weight:800;text-decoration:none;margin-bottom:18px;box-shadow:3px 3px 0 var(--edge)}
-.mini{background:#fff;border:3px solid var(--edge);border-radius:24px;box-shadow:6px 6px 0 var(--edge);padding:10px;max-width:340px;justify-self:end;width:100%}
+.mini{background:var(--tint);border:3px solid var(--edge);border-radius:24px;box-shadow:6px 6px 0 var(--edge);padding:10px;max-width:340px;justify-self:end;width:100%}
 .mini svg{display:block;width:100%;height:auto}
 .sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .sgrid .stk{padding:clamp(20px,3vw,32px)}
@@ -1514,7 +1514,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.0320";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.0400";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
