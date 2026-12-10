@@ -37,3 +37,9 @@ escribe `data/parroquias/<id>.js` desde `tools/parroquias-manna.md`. Sin zonas p
 (o parroquia civil con parroquias propias, p. ej. Posorja, Puná) hace de «zona» (`unidad:"cantones"`).
 Los pueblos que el INEC no nombra tienen coordenadas en `tools/parroquias-lugares.json`.
 Cuando la diócesis dé sus zonas o vicarías, cambiar el agrupamiento.
+
+## Guayaquil (vicarías)
+
+`python3 tools/parroquias_guayaquil.py ruta/ecuador-transverse_mercator-50k.json` escribe `data/parroquias/guayaquil.js`.
+Posiciones leídas del PDF «Vicarías episcopales de Guayaquil» (dic. 2023): cada número de parroquia sobre la página
+de su vicaría, llevado al plano general y de ahí a lon/lat (detalles en el propio script). `aprox:1` = sin número legible.
