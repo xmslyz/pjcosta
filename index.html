@@ -652,6 +652,33 @@ html.kb body{padding-bottom:0!important}
 :root[data-flat] .casa b,:root[data-flat] .pjnums b{font-family:var(--hf,Figtree);font-weight:var(--hw,800);font-style:normal}
 :root[data-flat] .casa>a,:root[data-flat] .casa>div{border-width:1px;border-radius:var(--rad)}
 @media(max-width:760px){.pjq{grid-template-columns:minmax(0,1fr)}.pjstrip{grid-template-columns:repeat(3,minmax(0,1fr))}.pjstrip a{min-height:56px}.pjnums b{font-size:34px}}
+.vj{margin-top:22px;padding:0;overflow:hidden}
+.vjh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:16px 20px;background:#2a1f5c;color:#fff}
+.vjh .k{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.vjh h3{margin:2px 0 0;font:italic 900 26px/1.1 Fraunces,serif;color:#fff;font-variation-settings:"SOFT" 100,"WONK" 0}
+.luces{display:flex;gap:8px;margin-left:auto}
+.luces button{width:34px;height:34px;border-radius:50%;border:2px solid #ffd23f;background:transparent;color:#ffd23f;font-size:16px;cursor:pointer;padding:0;display:grid;place-items:center}
+.luces button.on{background:#ffd23f;color:#2a1f5c;box-shadow:0 0 14px #ffd23f}
+.luces button[aria-current=step]{outline:3px solid #fff;outline-offset:2px}
+.luces button:disabled{opacity:.35;cursor:default}
+.vjb{padding:20px}
+.vjb h4{margin:0 0 6px;font-size:22px}.vjb .q{margin:0 0 14px;color:var(--soft)}
+.vjb textarea,.vjb input[type=text]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.vjb textarea{min-height:84px}
+.vjop{display:grid;gap:8px;margin:10px 0}
+.vjop button{text-align:left;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.vjop button[aria-pressed=true]{border-color:var(--ink);background:var(--tint)}
+.vjv{margin:4px 0 14px;padding:14px 18px;border-left:5px solid #ffd23f;background:var(--tint);border-radius:0 14px 14px 0;font:italic 600 19px/1.4 Fraunces,serif}
+.vjv small{display:block;font:600 13px Figtree,sans-serif;color:var(--soft);margin-top:4px;font-style:normal}
+.vjact{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.vjfoto{display:flex;align-items:center;gap:12px;margin:8px 0}
+.vjfoto img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid var(--line)}
+.mural{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:16px}
+.mural div{min-height:90px;padding:10px;border-radius:12px;color:#14110f;font-weight:700;font-size:13px;display:flex;flex-direction:column;justify-content:flex-end}
+.mural small{font-weight:600;opacity:.75}
+.vjfin{text-align:center;padding:10px 0}.vjfin .med{font-size:64px;line-height:1}
+.vjfin b{display:block;font:italic 900 28px Fraunces,serif;margin:8px 0}
+@media(max-width:760px){.luces{margin-left:0}.vjh h3{font-size:22px}.luces button{width:30px;height:30px}}
 .ibtn.ava{position:relative}.ibtn.ava .mbadge{position:absolute;right:-8px;bottom:-6px;min-width:22px;height:16px;font-size:10px;box-shadow:0 0 0 2px var(--bg)}
 .ibtn.ava{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:800;font-size:15px}
 .ucard{display:flex;gap:14px;align-items:center;margin:4px 0 6px}
@@ -759,6 +786,7 @@ html.kb body{padding-bottom:0!important}
       <div class="mtxt" id="mtxt"></div>
     </div>
     <div id="mretos"></div>
+    <div class="vj stk" id="viaje"></div>
     <div class="week" id="mweek" aria-label="Esta semana"></div>
     <p class="note" style="margin-top:14px">Calendario litúrgico de Ecuador y de cada diócesis de la zona (LitCal), de 2026 a 2036. Elige tu diócesis en el mapa o en la lista. Los retos los proponen los equipos de cada nivel y llevan su firma.</p>
   </div>
@@ -1302,8 +1330,55 @@ $("#sp").addEventListener("change",ev=>{if(ev.target.classList.contains("spas2")
 sel.addEventListener("change",()=>{as=sel.value;try{localStorage.setItem("pjc-sp-as",as)}catch(e){}draw()});
 draw();
 }
+/* Reto de Adviento como viaje de 5 paradas (Ver, Juzgar, Actuar, Revisar, Celebrar, sin nombrarlos). Demo: se guarda en este navegador. */
+{
+const K="pjc-viaje-adv1",box=$("#viaje");
+let V={p:0,ver:"",foto:"",j:null,a:null,r:""};try{V=Object.assign(V,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(V))}catch(e){}};
+const E=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const IC=["📸","📖","🛠️","🔁","🎉"],TT=["Mira tu barrio","¿Qué diría Jesús?","Hazlo","¿Cómo te fue?","Celébralo"];
+const JOP=["Que me quede mirando y no haga nada","Que lleve un poco de luz donde hay oscuridad","Que espere a que otro lo arregle"];
+const AOP=["Visitar a un vecino mayor que está solo y llevarle algo","Organizar con mi grupo una minga para limpiar un rincón del barrio","Escribir a alguien con quien me peleé y hacer las paces"];
+const MUR=[["Las luces del parque llevan meses apagadas","Valeria, Santa Elena","#ffd23f"],["Don Pedro vive solo y casi nadie lo visita","Josué, Portoviejo","#9bd67a"],["La cancha del barrio está llena de basura","Kevin, Daule","#7fe0c3"],["Chicos de mi edad que ya no van al colegio","Ana, Daule","#ff9ec7"]];
+let cur=Math.min(V.p,4);
+const lights=()=>IC.map((ic,i)=>`<button type="button" data-st="${i}" class="${i<V.p||V.p===5?"on":""}"${i===cur?' aria-current="step"':""}${i>V.p?" disabled":""} title="${TT[i]}" aria-label="Parada ${i+1}: ${TT[i]}">${i<V.p||V.p===5?"✓":ic}</button>`).join("");
+const body=()=>{const done=i=>V.p>i;
+ if(cur===0)return `<h4>${IC[0]} ${TT[0]}</h4><p class="q">Sal a tu cuadra. ¿Qué cosa te duele de tu barrio? Algo que está mal, alguien que está solo, algo que nadie arregla.</p>
+  <textarea id="vjver" maxlength="200" placeholder="Lo que vi…">${E(V.ver)}</textarea>
+  <div class="vjfoto">${V.foto?`<img src="${V.foto}" alt="Tu foto">`:""}<label class="btn ghost" style="cursor:pointer">📸 ${V.foto?"Cambiar foto":"Subir una foto"}<input type="file" accept="image/*" id="vjfile" hidden></label></div>
+  <div class="vjact"><button class="btn" type="button" data-next="0">Listo, sigo →</button></div>
+  ${done(0)?`<p class="q" style="margin:18px 0 0"><b>Así lo ven otros jóvenes de la Costa:</b></p><div class="mural">${MUR.map(m=>`<div style="background:${m[2]}">${m[0]}<small>${m[1]}</small></div>`).join("")}</div>`:""}`;
+ if(cur===1)return `<h4>${IC[1]} ${TT[1]}</h4><p class="q">Tú viste: «${E(V.ver||"algo en tu barrio")}». Lee esto con calma:</p>
+  <div class="vjv">«Ustedes son la luz del mundo.»<small>Mateo 5,14</small></div>
+  <p class="q">Frente a lo que viste, ¿qué crees que te pide Jesús?</p>
+  <div class="vjop">${JOP.map((o,i)=>`<button type="button" data-j="${i}" aria-pressed="${V.j===i}">${o}</button>`).join("")}</div>
+  ${V.j!==null&&V.j!==1?`<p class="q">Piensa otra vez en la frase: la luz no se queda escondida.</p>`:""}
+  <div class="vjact"><button class="btn" type="button" data-next="1"${V.j!==1?" disabled":""}>Sigo →</button></div>`;
+ if(cur===2)return `<h4>${IC[2]} ${TT[2]}</h4><p class="q">Elige una cosa concreta para hacer esta semana de Adviento. Mejor si es con tu grupo.</p>
+  <div class="vjop">${AOP.map((o,i)=>`<button type="button" data-a="${i}" aria-pressed="${V.a===i}">${o}</button>`).join("")}</div>
+  <div class="vjact"><button class="btn" type="button" data-next="2"${V.a===null?" disabled":""}>¡Ya lo hice! →</button><span class="q" style="margin:0">Vuelve cuando lo hayas hecho.</span></div>`;
+ if(cur===3)return `<h4>${IC[3]} ${TT[3]}</h4><p class="q">En una línea: ¿qué pasó? ¿Qué harías distinto la próxima vez?</p>
+  <input type="text" id="vjr" maxlength="160" value="${E(V.r)}" placeholder="Me sorprendió que…">
+  <div class="vjact"><button class="btn" type="button" data-next="3">Sigo →</button></div>`;
+ return `<div class="vjfin"><div class="med">🕯️</div><b>¡Eres luz de Adviento!</b><p class="q">Completaste las cinco paradas. Ganaste la insignia <b>Luz en mi barrio</b>.</p>
+  <p class="q">Celébralo con tu grupo: el domingo en la misa joven, enciendan juntos la vela de Adviento y cuenten lo que hicieron.</p>
+  <div class="vjact" style="justify-content:center"><a class="btn" href="#agenda">Ver la misa joven más cercana</a><button class="btn ghost" type="button" id="vjreset">Empezar de nuevo</button></div></div>`};
+const draw=()=>{box.innerHTML=`<div class="vjh"><div><div class="k">Reto de Adviento · 5 paradas</div><h3>Luz en mi barrio</h3></div><div class="luces">${lights()}</div></div><div class="vjb">${body()}</div>`};
+box.addEventListener("click",e=>{const t=e.target;
+ const st=t.closest("[data-st]");if(st&&!st.disabled){cur=+st.dataset.st;draw();return}
+ const j=t.closest("[data-j]");if(j){V.j=+j.dataset.j;sv();draw();return}
+ const a=t.closest("[data-a]");if(a){V.a=+a.dataset.a;sv();draw();return}
+ const n=t.closest("[data-next]");if(n){const i=+n.dataset.next;
+   if(i===0){V.ver=$("#vjver").value.trim();if(!V.ver&&!V.foto){$("#vjver").focus();return}}
+   if(i===3)V.r=$("#vjr").value.trim();
+   V.p=Math.max(V.p,i+1);if(i===3)V.p=5;sv();cur=Math.min(i+1,4);draw();box.scrollIntoView({block:"nearest"});return}
+ if(t.closest("#vjreset")){V={p:0,ver:"",foto:"",j:null,a:null,r:""};sv();cur=0;draw()}});
+box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.target.files[0];if(!f)return;V.ver=$("#vjver").value;
+ const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,240/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);V.foto=c.toDataURL("image/jpeg",.7);sv();draw();URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)});
+draw();
+}
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-09.2155";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.0240";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
