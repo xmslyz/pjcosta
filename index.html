@@ -1381,8 +1381,9 @@ const spDraw=()=>{const P=SP.data,r=P.r,[W,H]=P.vb;
   const step=now=>{const t=ease(Math.min(1,(now-t0)/D));m.setAttribute("viewBox",F.map((v,i)=>(v+(T[i]-v)*t).toFixed(1)).join(" "));if(t<1)SP.raf=requestAnimationFrame(step)};SP.raf=requestAnimationFrame(step);
 };
 /* cuatro maneras de ver la diócesis: A hex, B línea, C constelación, D pueblos */
-const SPV=[["hex","A · Mapa"],["linea","B · Línea"],["cielo","C · Constelación"],["pueblos","D · Pueblos"],["circulo","E · Círculo"]];
-SP.view=(()=>{try{return localStorage.getItem("pjc-pview")||"hex"}catch(e){return"hex"}})();
+/* "pueblos" (D) oculto por ahora (mati 2026-12-10): el código sigue abajo */
+const SPV=[["hex","Mapa"],["linea","Línea"],["cielo","Constelación"],["circulo","Círculo"]];
+SP.view=(()=>{let v="hex";try{v=localStorage.getItem("pjc-pview")||"hex"}catch(e){}return SPV.some(x=>x[0]===v)?v:"hex"})();
 const spTown=l=>{const q=l.split(", ");return q.length>2?q[1]:q[0]};
 const spRender=()=>{const v=SP.view;$("#sp-views").innerHTML=SPV.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${v===k}">${n}</button>`).join("");
   [["sp-map","hex"],["sp-line","linea"],["sp-sky","cielo"],["sp-towns","pueblos"],["sp-ring","circulo"]].forEach(([i,k])=>document.getElementById(i).toggleAttribute("hidden",v!==k));
@@ -1748,7 +1749,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.2145";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.2150";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
