@@ -141,7 +141,7 @@ body.sub-on #sub{display:block}
 .pviews button{font:800 14px Figtree,sans-serif;min-height:42px;padding:6px 14px;border:0;border-right:2px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
 .pviews button:last-child{border-right:0}
 .pviews button[aria-pressed=true]{background:var(--edge);color:var(--bg)}
-@media(max-width:560px){.pviews{border-radius:16px;width:100%}.pviews button{flex:1 1 45%;border-bottom:2px solid var(--edge)}}
+@media(max-width:560px){.pviews{border-radius:16px;width:100%}.pviews button{flex:1 1 45%;border-bottom:2px solid var(--edge)}.pviews button:last-child{flex-basis:100%}}
 #sp-box[data-view=cielo]{background:#0c1430;padding:0;border-color:#0c1430}
 #sp-box[data-view=linea],#sp-box[data-view=pueblos]{padding:12px 0 12px 12px}
 /* B línea */
@@ -188,6 +188,15 @@ body.sub-on #sub{display:block}
 .tc li button{width:100%;text-align:left;font:700 14px Figtree,sans-serif;border:2px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 10px;cursor:pointer}
 .tc li button[aria-pressed=true]{background:var(--c);color:#14110f}
 .tc .note{margin-top:auto;padding-top:10px}
+/* E círculo */
+.pring .zr{cursor:pointer;outline:none;transition:opacity .25s}
+.pring .zr.dim,.pring .rs.dim{opacity:.28}
+.pring .zt{font:900 13px Figtree,sans-serif;letter-spacing:.08em;fill:#14110f;stroke:none;pointer-events:none}
+.pring .rs{cursor:pointer;outline:none;transition:opacity .25s}
+.pring .rs text{font:700 10.5px Figtree,sans-serif;fill:#14110f;stroke:none;pointer-events:none}
+.pring .rs.on text{fill:#fff}
+.pring .rs:hover path,.pring .rs:focus-visible path{filter:brightness(.9)}
+.pring .ctr{font:800 13px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:4px}
 .pmap .zc{transition:opacity .25s}
 .pmap .zc.dim,.pmap .ph.dim{opacity:.18}
 .pmap .cl{font:800 11.5px Figtree,sans-serif;fill:#14110f;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;letter-spacing:.02em}
@@ -1030,7 +1039,7 @@ html.kb body{padding-bottom:0!important}
     </div>
     <ul class="presults" id="sp-res" aria-live="polite"></ul>
     <div class="mapgrid">
-      <div class="mapbox" id="sp-box"><button type="button" class="pout" id="sp-out" data-sp="" hidden>− Ver toda la diócesis</button><svg class="map pmap" id="sp-map" role="group" aria-label="Mapa de las parroquias"></svg><div class="plines" id="sp-line" hidden></div><svg class="map psky" id="sp-sky" role="group" aria-label="Constelaciones de las parroquias" hidden></svg><div class="ptowns" id="sp-towns" hidden></div></div>
+      <div class="mapbox" id="sp-box"><button type="button" class="pout" id="sp-out" data-sp="" hidden>− Ver toda la diócesis</button><svg class="map pmap" id="sp-map" role="group" aria-label="Mapa de las parroquias"></svg><div class="plines" id="sp-line" hidden></div><svg class="map psky" id="sp-sky" role="group" aria-label="Constelaciones de las parroquias" hidden></svg><div class="ptowns" id="sp-towns" hidden></div><svg class="map pring" id="sp-ring" role="group" aria-label="Zonas y parroquias alrededor de la catedral" hidden></svg></div>
       <div><div class="stk panel ppanel" id="sp-card" aria-live="polite"></div></div>
     </div>
   </div></section>
@@ -1285,13 +1294,13 @@ const spDraw=()=>{const P=SP.data,r=P.r,[W,H]=P.vb;
   const step=now=>{const t=ease(Math.min(1,(now-t0)/D));m.setAttribute("viewBox",F.map((v,i)=>(v+(T[i]-v)*t).toFixed(1)).join(" "));if(t<1)SP.raf=requestAnimationFrame(step)};SP.raf=requestAnimationFrame(step);
 };
 /* cuatro maneras de ver la diócesis: A hex, B línea, C constelación, D pueblos */
-const SPV=[["hex","A · Mapa"],["linea","B · Línea"],["cielo","C · Constelación"],["pueblos","D · Pueblos"]];
+const SPV=[["hex","A · Mapa"],["linea","B · Línea"],["cielo","C · Constelación"],["pueblos","D · Pueblos"],["circulo","E · Círculo"]];
 SP.view=(()=>{try{return localStorage.getItem("pjc-pview")||"hex"}catch(e){return"hex"}})();
 const spTown=l=>{const q=l.split(", ");return q.length>2?q[1]:q[0]};
 const spRender=()=>{const v=SP.view;$("#sp-views").innerHTML=SPV.map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${v===k}">${n}</button>`).join("");
-  [["sp-map","hex"],["sp-line","linea"],["sp-sky","cielo"],["sp-towns","pueblos"]].forEach(([i,k])=>document.getElementById(i).toggleAttribute("hidden",v!==k));
+  [["sp-map","hex"],["sp-line","linea"],["sp-sky","cielo"],["sp-towns","pueblos"],["sp-ring","circulo"]].forEach(([i,k])=>document.getElementById(i).toggleAttribute("hidden",v!==k));
   $("#sp-box").dataset.view=v;
-  if(v==="hex")spDraw();else{$("#sp-out").hidden=true;({linea:spLine,cielo:spSky,pueblos:spTowns})[v]()}};
+  if(v==="hex")spDraw();else{$("#sp-out").hidden=true;({linea:spLine,cielo:spSky,pueblos:spTowns,circulo:spRing})[v]()}};
 /* B: cada zona es una línea de metro; cada parroquia, una parada */
 const spLine=()=>{const P=SP.data,Z=P.zonas,el=$("#sp-line");
   const byL=l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x);
@@ -1331,6 +1340,30 @@ const spTowns=()=>{const P=SP.data,Z=P.zonas,el=$("#sp-towns");
   el.innerHTML=T.filter(e=>!SP.zona||e.z===SP.zona).map(e=>{const col=Z[e.z][2],on=e.ps.some(p=>p.id===SP.sel);
     return `<article class="tc ${on?"on":""}" style="--c:${col}" data-town="${escA(e.t)}"><div class="ph" aria-hidden="true"><span>${escA(e.t.slice(0,1))}</span></div><small>${Z[e.z][0]}</small><h4>${escA(e.t)}</h4><p>${e.ps.length===1?"1 parroquia":e.ps.length+" parroquias"}</p><ul>${e.ps.map(p=>`<li><button type="button" data-p="${p.id}" aria-pressed="${SP.sel===p.id}">${escA(p.n)}</button></li>`).join("")}</ul><p class="note">La foto y los planes del grupo los sube el moderador del pueblo.</p></article>`}).join("");
   const c=el.querySelector(".tc.on");if(c)el.scrollLeft+=c.getBoundingClientRect().left-el.getBoundingClientRect().left-8};
+/* E: círculos alrededor de la catedral: afuera las zonas, en medio las parroquias */
+const CATEDRAL={daule:{n:"Catedral Señor de los Milagros",d:"M-92 92V8h184v84z M-104 10L0-44 104 10z M-26 92V-66h52V92z M-30-64L0-112 30-64z M-4-148h8v12h12v8H4v18h-8v-18h-12v-8h12z",h:"M-13 92V52a13 13 0 0 1 26 0v40z M-7-30a7 7 0 0 1 14 0v14h-14z M-66 30a8 8 0 0 1 16 0v26h-16z M50 30a8 8 0 0 1 16 0v26h-16z"}};
+const spShort=n=>n.replace(/^Nuestra Señora (de )?(la |los |las |del )?/,"N.ª S.ª ").replace("Santísima Trinidad y Perpetuo Socorro","Stma. Trinidad").replace("Sagrado Corazón de Jesús","Sgdo. Corazón").replace("Señor de la Buena Esperanza","Buena Esperanza").replace("Señor de los Milagros","Señor de los Milagros").replace("Santísima","Stma.");
+const spRing=()=>{const P=SP.data,Z=P.zonas,S=600,c=S/2,d=byId(SP.id);
+  const zs=["norte","este","centro","oeste"].filter(z=>P.lineas[z]);
+  const L=zs.flatMap(z=>P.lineas[z].filter(s=>typeof s==="string"||s.l).map(s=>typeof s==="string"?s:s.l).flatMap(l=>P.p.filter(p=>p.l===l).sort((a,b)=>a.x-b.x)));
+  const n=L.length,step=360/n,nN=L.filter(p=>p.z===zs[0]).length,a0=-90-nN*step/2;
+  const pt=(r,a)=>[c+r*Math.cos(a*Math.PI/180),c+r*Math.sin(a*Math.PI/180)];
+  const seg=(r1,r2,a1,a2)=>{const [x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=pt(r1,a2),[x4,y4]=pt(r1,a1),lg=a2-a1>180?1:0;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r2} ${r2} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}L${x3.toFixed(1)} ${y3.toFixed(1)}A${r1} ${r1} 0 ${lg} 0 ${x4.toFixed(1)} ${y4.toFixed(1)}Z`};
+  const R0=112,R1=124,R2=232,R3=244,R4=292,G=.9;
+  let o=`<defs>`,i=0,zr="";
+  zs.forEach(z=>{const k=L.filter(p=>p.z===z).length,a1=a0+i*step,a2=a1+k*step,mid=(a1+a2)/2,bottom=mid>0&&mid<180;
+    const rr=(R3+R4)/2+(bottom?5:-5),[sx,sy]=pt(rr,bottom?a2-1:a1+1),[ex,ey]=pt(rr,bottom?a1+1:a2-1);
+    o+=`<path id="zt-${z}" d="M${sx.toFixed(1)} ${sy.toFixed(1)}A${rr} ${rr} 0 0 ${bottom?0:1} ${ex.toFixed(1)} ${ey.toFixed(1)}"/>`;
+    zr+=`<g class="zr ${SP.zona&&SP.zona!==z?"dim":""}" data-z="${SP.zona===z?"":z}" role="button" tabindex="0" aria-label="${Z[z][0]}"><path d="${seg(R3,R4,a1+G/2,a2-G/2)}" fill="${Z[z][2]}" stroke="var(--edge)" stroke-width="2"/><text class="zt"><textPath href="#zt-${z}" startOffset="50%" text-anchor="middle">${Z[z][0].toUpperCase()} · ${Z[z][1]}</textPath></text></g>`;i+=k});
+  o+=`</defs><circle cx="${c}" cy="${c}" r="${R4+6}" fill="var(--bg)"/>`+zr;
+  o+=L.map((p,j)=>{const a1=a0+j*step+G/2,a2=a0+(j+1)*step-G/2,m=(a1+a2)/2,mm=((m%360)+360)%360,col=Z[p.z][2],on=SP.sel===p.id,flip=mm>90&&mm<270,[tx,ty]=pt(R1+8,m);
+    return `<g class="rs ${on?"on":""} ${SP.zona&&SP.zona!==p.z?"dim":""}" data-p="${p.id}" tabindex="0" role="button" aria-label="${escA(p.n)}, ${escA(p.l)}"><title>${escA(p.n)} · ${escA(p.l)}</title><path d="${seg(R1,R2,a1,a2)}" style="fill:${on?"#14110f":`color-mix(in srgb,${col} ${j%2?52:38}%,#fff)`}" stroke="var(--edge)" stroke-width="1.5"/><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" transform="rotate(${(flip?m+180:m).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})" text-anchor="${flip?"end":"start"}" dominant-baseline="central">${escA(spShort(p.n))}</text></g>`}).join("");
+  const cat=CATEDRAL[SP.id],s=P.p.find(p=>p.id===SP.sel);
+  o+=`<circle cx="${c}" cy="${c}" r="${R0}" fill="${d.c}" stroke="var(--edge)" stroke-width="3"/>`;
+  if(cat)o+=`<g transform="translate(${c} ${c+4}) scale(.62)"><path d="${cat.d}" fill="#14110f"/><path d="${cat.h}" fill="${d.c}"/></g>`;
+  o+=`<text class="ctr" x="${c}" y="${c+R0-16}" text-anchor="middle">${escA(s?spShort(s.n):cat?cat.n.replace("Catedral ","Catedral · "):d.n)}</text>`;
+  const m=$("#sp-ring");m.setAttribute("viewBox",`0 0 ${S} ${S}`);m.innerHTML=o};
 const spCard=()=>{const P=SP.data,d=byId(SP.id),c=$("#sp-card"),s=P.p.find(p=>p.id===SP.sel);
   if(!s){const n=P.p.length,zs=Object.keys(P.zonas);
     c.innerHTML=`<span class="kind" style="background:${d.c}">${n} parroquias · ${zs.length} zonas</span><h3>¿Dónde está tu gente?</h3><p>Cada hexágono blanco es una parroquia: ahí se reúne o puede nacer un grupo juvenil. Toca la tuya, escribe tu pueblo o usa <b>Cerca de mí</b>.</p><ul class="zl">${zs.map(z=>`<li><i style="background:${P.zonas[z][2]}"></i><span><b>${P.zonas[z][0]}</b> · ${P.zonas[z][1]} · ${P.p.filter(p=>p.z===z).length} parroquias</span></li>`).join("")}</ul>`;return}
@@ -1373,7 +1406,7 @@ $("#sparr").addEventListener("click",e=>{
 });
 $("#sp-map").addEventListener("keydown",e=>{const p=e.target.closest("[data-p]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();spPick(p.dataset.p);$(`#sp-map [data-p="${p.dataset.p}"]`)?.focus()}});
 $("#sp-q").addEventListener("input",spSearch);
-$("#sp-sky").addEventListener("keydown",e=>{const p=e.target.closest("[data-p]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();spPick(p.dataset.p);$(`#sp-sky [data-p="${p.dataset.p}"]`)?.focus()}});
+["#sp-sky","#sp-ring"].forEach(id=>$(id).addEventListener("keydown",e=>{const z=e.target.closest("[data-z]");if(z&&(e.key==="Enter"||e.key===" ")){e.preventDefault();z.dispatchEvent(new MouseEvent("click",{bubbles:true}));return}const p=e.target.closest("[data-p]");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();spPick(p.dataset.p);$(`${id} [data-p="${p.dataset.p}"]`)?.focus()}}));
 const TABS={inicio:["inicio","proximas","vive","encaja"],mana:["mana"],ruta:["ruta"],agenda:["agenda"],formacion:["formacion"],spontana:["spontana"],unete:["unete"],nosotros:["nosotros","quienes","metodo","organizacion","contacto","redes"]};
 const ALL=Object.values(TABS).flat();
 const route=()=>{
@@ -1618,7 +1651,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.0520";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.1350";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
