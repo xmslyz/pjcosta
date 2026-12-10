@@ -29,3 +29,11 @@ La página carga el archivo al entrar en `#daule` (lista `PARR_DIO` en `index.ht
 
 Formato igual que `daule-AAAA.js`; además `"propio": "ec"` (calendario de Ecuador) o `"propio": "ec-xxx"` (de la diócesis).
 Daule (ec-dau) se escribe como `daule-AAAA.js`, el nombre que carga `index.html`.
+
+## Parroquias de las demás diócesis (lista de Manna)
+
+`python3 tools/parroquias_manna.py ruta/ecuador-transverse_mercator-50k.json [santo-domingo santa-elena san-jacinto]`
+escribe `data/parroquias/<id>.js` desde `tools/parroquias-manna.md`. Sin zonas pastorales, cada cantón
+(o parroquia civil con parroquias propias, p. ej. Posorja, Puná) hace de «zona» (`unidad:"cantones"`).
+Los pueblos que el INEC no nombra tienen coordenadas en `tools/parroquias-lugares.json`.
+Cuando la diócesis dé sus zonas o vicarías, cambiar el agrupamiento.
