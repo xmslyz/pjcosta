@@ -652,6 +652,51 @@ html.kb body{padding-bottom:0!important}
 :root[data-flat] .casa b,:root[data-flat] .pjnums b{font-family:var(--hf,Figtree);font-weight:var(--hw,800);font-style:normal}
 :root[data-flat] .casa>a,:root[data-flat] .casa>div{border-width:1px;border-radius:var(--rad)}
 @media(max-width:760px){.pjq{grid-template-columns:minmax(0,1fr)}.pjstrip{grid-template-columns:repeat(3,minmax(0,1fr))}.pjstrip a{min-height:56px}.pjnums b{font-size:34px}}
+/* novedades de parroquia y zona: cartel por meses */
+.mesbox{margin-top:18px;background:#ff8a1f;border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge);padding:clamp(18px,3vw,30px);color:#fff;position:relative;overflow:hidden}
+.mesbox .mt{font:italic 900 clamp(28px,4.4vw,46px)/1 Fraunces,serif;font-variation-settings:"SOFT" 100,"WONK" 0;color:#f4ff5a;text-shadow:3px 3px 0 #2a1f5c;margin:0;text-align:center}
+.mesbox .ms{font:700 clamp(16px,2vw,20px)/1.35 Figtree,sans-serif;text-align:center;margin:8px 0 0}
+.meses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;align-items:start}
+.mes{padding:26px 20px 24px;clip-path:polygon(4% 3%,96% 0,100% 88%,86% 100%,0 96%);color:#fff;min-height:250px}
+.mes:nth-child(2){clip-path:polygon(0 0,100% 5%,94% 100%,6% 92%);margin-top:10px}
+.mes:nth-child(3){clip-path:polygon(6% 0,100% 4%,96% 96%,0 100%,2% 30%)}
+.mes h3{font:italic 900 30px/1 Fraunces,serif;font-variation-settings:"SOFT" 100,"WONK" 0;margin:0 0 12px;color:inherit}
+.mes ul{margin:0;padding-left:18px;display:grid;gap:8px;font:600 15px/1.35 Figtree,sans-serif}
+.mes li b{font-weight:900}
+.mes .tema{list-style:"✦ ";font-weight:800}
+.mes .tema u{text-decoration-thickness:2px}
+.mesbox .mf{text-align:center;font:800 15px Figtree,sans-serif;margin:20px 0 0}
+:root[data-flat] .mesbox{background:var(--B,#f3efe8);color:var(--Bi,var(--ink));border:1px solid var(--line);box-shadow:none;border-radius:var(--rad,12px)}
+:root[data-flat] .mesbox .mt{font:var(--hw,800) clamp(24px,3vw,34px)/1.1 var(--hf,Figtree),Figtree,sans-serif;font-style:normal;color:inherit;text-shadow:none}
+:root[data-flat] .mes{clip-path:none;margin-top:0;background:var(--pg,#fff)!important;color:var(--pk,var(--ink))!important;border-top:4px solid var(--A,var(--ink));min-height:0}
+:root[data-flat] .mes h3{font:var(--hw,800) 22px/1.1 var(--hf,Figtree),Figtree,sans-serif;font-style:normal}
+@media(max-width:700px){.meses{grid-template-columns:minmax(0,1fr)}.mes,.mes:nth-child(2),.mes:nth-child(3){clip-path:polygon(0 2%,100% 0,98% 100%,2% 97%);margin-top:0;min-height:0}}
+/* Actividades: vista cartel (solo estilo Joven) */
+.aghd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.agvw button{font:700 14px Figtree,sans-serif}
+:root[data-flat] .agvw{display:none}
+.poster[hidden],.agc[hidden]{display:none}
+.agc{grid-auto-flow:dense;list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:3px solid var(--edge);border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 var(--edge)}
+.agc li{position:relative;padding:18px 18px 16px;color:#fff;display:flex;flex-direction:column;gap:6px;min-height:200px;text-align:center;align-items:center}
+.agc li.w2{grid-column:span 2}
+.agc .wk{font:900 15px/1 Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+.agc .dt{font:900 30px/1 Figtree,sans-serif;letter-spacing:-.01em;text-transform:uppercase;text-shadow:2px 2px 0 rgba(0,0,0,.18)}
+.agc .ic{font-size:64px;line-height:1.1;margin:6px 0;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.18))}
+.agc .ic img{width:100%;max-width:170px;max-height:130px;object-fit:cover;border-radius:10px;border:3px solid #fff;display:block}
+.agc h3{font:900 18px/1.15 Figtree,sans-serif;text-transform:uppercase;margin:0}
+.agc p{margin:0;font:500 14px/1.35 Figtree,sans-serif;opacity:.95}
+.agc .tg{font:700 11px Figtree,sans-serif;text-transform:uppercase;letter-spacing:.05em;background:rgba(0,0,0,.18);border-radius:99px;padding:3px 9px;margin-top:auto}
+.agc .tg.real{background:#fff;color:#14110f}
+.agc li.w2{flex-direction:row;text-align:left;align-items:center;gap:18px}
+.agc li.w2 .tx{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1}
+.agc li.w2 .ic{font-size:84px;margin:0}
+.agc li.hd{grid-column:span 2;background:#2a1f5c;align-items:flex-start;text-align:left;justify-content:center;min-height:150px}
+.agc li.hd b{font:italic 900 clamp(32px,5vw,52px)/1 Fraunces,serif;font-variation-settings:"SOFT" 100,"WONK" 0;color:#ffd23f}
+.agc li.inf{background:#ff6fae;justify-content:center}
+.agc li.inf b{font:900 20px/1.2 Figtree,sans-serif}
+.agc .pacts{justify-content:center}
+.agc li.w2 .pacts{justify-content:flex-start}
+@media(max-width:600px){.agc{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:16px}.agc li{min-height:170px;padding:14px 10px}.agc .dt{font-size:24px}.agc .ic{font-size:50px}.agc h3{font-size:15px}.agc p{font-size:13px}.agc li.w2{flex-direction:column;text-align:center;align-items:center}.agc li.w2 .tx{align-items:center}.agc li.w2 .ic{font-size:64px}.agc li.inf{grid-column:span 2;min-height:auto}.agc li.odd{grid-column:span 2}}
 .vj{margin-top:22px;padding:0;overflow:hidden}
 .vjh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:16px 20px;background:#2a1f5c;color:#fff}
 .vjh .k{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
@@ -839,8 +884,9 @@ html.kb body{padding-bottom:0!important}
 
 <section class="band home" id="agenda">
   <div class="wrap">
-    <h2>Actividades</h2>
+    <div class="aghd"><h2>Actividades</h2><div class="seg agvw" id="agvw" role="group" aria-label="Cómo ver las actividades"><button type="button" data-v="lista">☰ Lista</button><button type="button" data-v="cartel">▦ Cartel</button></div></div>
     <ul class="poster" id="ag"></ul>
+    <ul class="agc" id="agc" hidden></ul>
     <p class="note" style="margin-top:14px">Las fechas marcadas como ejemplo son orientativas, para completar con cada diócesis. La JMJ de Seúl tiene fechas oficiales.</p>
   </div>
 </section>
@@ -927,6 +973,7 @@ html.kb body{padding-bottom:0!important}
   <header class="shead" id="shead"></header>
   <section class="band"><div class="wrap sgrid" id="sbody"></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Agenda de la diócesis</h2><ul class="poster" id="sag"></ul><p class="note" style="margin-top:16px">Las fechas marcadas como ejemplo son orientativas. JNJ y JMJ son encuentros reales.</p></div></section>
+  <section class="band" style="padding-top:0"><div class="wrap"><div class="aghd"><h2>Cerca de ti</h2><div class="seg" id="pzsel" role="group" aria-label="Ver novedades de"><button type="button" data-v="parroquia">Mi parroquia</button><button type="button" data-v="zona">Mi zona</button></div></div><div class="mesbox" id="mesbox"></div><p class="note" style="margin-top:12px">Ejemplo de cómo se verá la página de cada parroquia y de cada zona. Lo llena su moderador desde el panel.</p></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Tu camino en la Pastoral Juvenil</h2><ol class="steps" id="steps"></ol></div></section>
 </main>
 
@@ -1105,13 +1152,29 @@ const panelEv=()=>{const Y=d=>d.toISOString().slice(0,10),E=t=>String(t).replace
   const hoy=Y(new Date());const ab=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   const L=S&&S.eventos?S.eventos:[{titulo:"Vigilia de jóvenes de la Zona Norte",fecha:Y(new Date(Date.now()+6*864e5)),hora:"19:00",lugar:"Parroquia San Pedro, Pedro Carbo",estado:"pub",enlace:"https://www.instagram.com/p/ejemplo/",afiche:{nombre:"afiche-vigilia.pdf",tipo:"application/pdf",url:""}}];
   return L.filter(e=>e.estado==="pub"&&e.fecha>=hoy).sort((a,b)=>a.fecha<b.fecha?-1:1).map(e=>{const [y,mo,d]=e.fecha.split("-");
-    return{m:ab[+mo-1],d:String(+d),h:E(e.titulo),p:E([e.lugar,e.hora].filter(Boolean).join(" · ")+(e.desc?". "+e.desc:"")),r:3,src:"Diócesis de Daule",af:e.afiche&&e.afiche.nombre?e.afiche:null,link:e.enlace||""}})};
-const drawAgenda=()=>{AFI.length=0;poster("#ag",panelEv().concat(AGE,BIG))};
-const BIG=[{m:"JNJ",d:"¿?",h:"Jornada Nacional de la Juventud, Babahoyo",p:"Jóvenes de todo Ecuador en la Diócesis de Babahoyo. Fecha por confirmar.",r:2},{m:"ago",d:"3–8",h:"Jornada Mundial de la Juventud, Seúl",p:"El encuentro mundial con el Papa León XIV en Corea del Sur.",r:1}];
+    return{f:e.fecha,m:ab[+mo-1],d:String(+d),h:E(e.titulo),p:E([e.lugar,e.hora].filter(Boolean).join(" · ")+(e.desc?". "+e.desc:"")),r:3,src:"Diócesis de Daule",af:e.afiche&&e.afiche.nombre?e.afiche:null,link:e.enlace||""}})};
+/* vista cartel de actividades (estilo Joven): el joven elige lista o cartel */
+const AGC=["#ff6fae","#ffb020","#3b82f6","#22b07d","#ef5b2b","#8b5cf6","#14b8c4"];
+const icoDe=t=>{t=t.toLowerCase();const R=[[/vigilia|adoraci/,"🕯️"],[/campament/,"⛺"],[/misi/,"🎒"],[/festival|concierto|m[uú]sica/,"🎤"],[/mundial|jmj/,"🌏"],[/nacional|jnj/,"🇪🇨"],[/retiro/,"🏕️"],[/misa|eucarist/,"⛪"],[/playa|mar/,"🌊"],[/deporte|f[uú]tbol|partido/,"⚽"],[/cena|comida|compartir/,"🍲"]];const r=R.find(x=>x[0].test(t));return r?r[1]:"⭐"};
+const relW=f=>{if(!f)return"";const d=new Date(f+"T12:00"),n=new Date();n.setHours(12,0,0,0);const k=Math.round((d-n)/864e5);
+  if(k<0)return"";if(k===0)return"¡Hoy!";if(k===1)return"Mañana";if(k<7)return"Esta semana";if(k<14)return"La próxima semana";if(k<60)return"En "+Math.round(k/7)+" semanas";return"En "+Math.round(k/30.4)+" meses"};
+const cartel=A=>{let o=`<li class="hd"><span class="wk" style="color:#fff">Zona Costa · ${new Date().getFullYear()}–${new Date().getFullYear()+1}</span><b>¿Qué hay para mí?</b></li><li class="inf"><b>Para jóvenes de las 9 iglesias de la Costa</b><p>Toca un plan y ve con tu grupo.</p></li>`;
+  let c=0;o+=A.map(a=>{const big=a.r===1||!!a.af;const col=AGC[c++%AGC.length];const img=a.af&&/^image\//.test(a.af.tipo||"")&&a.af.url;
+    const tag=`<span class="tg ${a.r===1?"real":""}">${a.r===1?"Fecha oficial":a.r===2?"Sede anunciada":a.r===3?a.src:"Ejemplo"}</span>`;
+    const ic=`<div class="ic">${img?`<img src="${a.af.url}" alt="">`:icoDe(a.h)}</div>`;
+    const tx=`<span class="wk">${relW(a.f)||"&nbsp;"}</span><span class="dt">${a.d} ${a.m}</span><h3>${a.h}</h3><p>${a.p}</p>${evExtra(a)}${tag}`;
+    return big?`<li class="w2" style="background:${col}">${ic}<div class="tx">${tx}</div></li>`:`<li style="background:${col}">${tx.replace("</span><h3>","</span>"+ic+"<h3>")}</li>`}).join("");
+  $("#agc").innerHTML=o;const sm=[...$("#agc").querySelectorAll("li:not(.w2):not(.hd):not(.inf)")];if(sm.length%2)sm[sm.length-1].classList.add("odd")};
+let agV="lista";try{agV=localStorage.getItem("pjc-agv")||"lista"}catch(e){}
+const agShow=()=>{$("#agvw").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===agV));const flat=document.documentElement.hasAttribute("data-flat");const c=agV==="cartel"&&!flat;$("#agc").hidden=!c;$("#ag").hidden=c};
+$("#agvw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;agV=b.dataset.v;try{localStorage.setItem("pjc-agv",agV)}catch(e){}drawAgenda()});
+new MutationObserver(agShow).observe(document.documentElement,{attributes:true,attributeFilter:["data-flat"]});
+const drawAgenda=()=>{AFI.length=0;const L=panelEv().concat(AGE,BIG);poster("#ag",L);cartel(L);agShow()};
+const BIG=[{m:"JNJ",d:"¿?",h:"Jornada Nacional de la Juventud, Babahoyo",p:"Jóvenes de todo Ecuador en la Diócesis de Babahoyo. Fecha por confirmar.",r:2},{f:"2027-08-03",m:"ago",d:"3–8",h:"Jornada Mundial de la Juventud, Seúl",p:"El encuentro mundial con el Papa León XIV en Corea del Sur.",r:1}];
 const AGE=[
-{m:"dic",d:"13",h:"Vigilia joven de Adviento",p:"En cada parroquia, con adoración y música.",r:0},
-{m:"ene",d:"10",h:"Campamento de verano costeño",p:"Fin de semana de playa, fe y amistad en Santa Elena.",r:0},
-{m:"mar",d:"21–28",h:"Misiones juveniles de Semana Santa",p:"Jóvenes de toda la zona llegan a recintos y comunas.",r:0},
+{f:"2026-12-13",m:"dic",d:"13",h:"Vigilia joven de Adviento",p:"En cada parroquia, con adoración y música.",r:0},
+{f:"2027-01-10",m:"ene",d:"10",h:"Campamento de verano costeño",p:"Fin de semana de playa, fe y amistad en Santa Elena.",r:0},
+{f:"2027-03-21",m:"mar",d:"21–28",h:"Misiones juveniles de Semana Santa",p:"Jóvenes de toda la zona llegan a recintos y comunas.",r:0},
 {m:"mayo",d:"2027",h:"Festival zonal de la juventud",p:"Música, testimonios y Eucaristía con las nueve diócesis.",r:0}];
 drawAgenda();
 
@@ -1123,6 +1186,24 @@ const escA=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 const avisoHtml=id=>{if(id!=="daule")return"";let a={aviso:"Inscripciones abiertas para la Pascua Juvenil"};try{const S=JSON.parse(localStorage.getItem("pj-panel-demo-v1"));if(S&&S.dio)a=S.dio}catch(e){}
   if(!a.aviso)return"";const l=/^https:\/\//i.test(a.aviso_url||"")?a.aviso_url:"";
   return `<p class="aviso"><span>${escA(a.aviso)}</span>${l?`<a class="btn" href="${escA(l)}" target="_blank" rel="noopener">${escA(a.aviso_boton||"Ver más")} →</a>`:""}</p>`};
+/* novedades de parroquia / zona (ejemplo; las publica su moderador) */
+const MESN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DSN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const NOV={parroquia:[
+  [["2026-12-12","19:00","Vigilia joven de Adviento","con adoración y música"],["2026-12-20","17:00","Posadas por el barrio","llevamos a María y José casa por casa"],["2026-12-24","22:00","Misa de Nochebuena","el coro joven canta"],"María dice sí (Lc 1,38)"],
+  [["2027-01-09","16:00","Volvemos al grupo","con pizza y planes para el año"],["2027-01-23","16:00","Deporte y oración","en la cancha de la parroquia"],"El Bautismo de Jesús"],
+  [["2027-02-06","16:00","Ensayo del coro","para la misa joven"],["2027-02-10","19:00","Miércoles de Ceniza","misa joven"],"Volver a Dios en Cuaresma"]],
+ zona:[
+  [["2026-12-19","16:00","Encuentro de grupos de la zona","cada grupo trae su luz de Adviento"],["2026-12-28","09:00","Visita a los abuelos del asilo","villancicos y compartir"],"María dice sí (Lc 1,38)"],
+  [["2027-01-16","08:00","Retiro de la zona","un día para escuchar a Dios"],["2027-01-30","15:00","Torneo de la zona","fútbol e indor entre parroquias"],"El Bautismo de Jesús"],
+  [["2027-02-07","16:00","Carnaval sano","festival de música de los grupos"],["2027-02-21","08:00","Formación de líderes","para quienes acompañan grupos"],"Volver a Dios en Cuaresma"]]};
+let pzV="parroquia";try{pzV=localStorage.getItem("pjc-pz")||pzV}catch(e){}
+const drawNov=d=>{const nm=d.id==="daule"?{parroquia:"Parroquia San Pedro, Pedro Carbo",zona:"Zona Norte de Daule"}:{parroquia:"Parroquia de ejemplo, "+d.cant[0],zona:"Zona de ejemplo, "+(d.cant[1]||d.cant[0])};
+  $("#pzsel").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===pzV));
+  const C=[["#c8e63c","#14110f"],["#d6237a","#fff"],["#22b39a","#fff"]];
+  $("#mesbox").innerHTML=`<p class="mt">${pzV==="zona"?"Jóvenes de la zona":"Grupo juvenil"}</p><p class="ms">${nm[pzV]}<br>Lo que viene · Todos son bienvenidos</p><div class="meses">${NOV[pzV].map((m,i)=>{const ev=m.slice(0,-1),tm=m[m.length-1],mo=+ev[0][0].slice(5,7)-1;
+    return `<div class="mes" style="background:${C[i][0]};color:${C[i][1]}"><h3>${MESN[mo]}</h3><ul>${ev.map(([f,h,t,x])=>{const dt=new Date(f+"T12:00");return `<li><b>${DSN[dt.getDay()]} ${dt.getDate()}, ${h}.</b> ${t}: ${x}</li>`}).join("")}<li class="tema"><u>Tema de reflexión:</u> ${tm}</li></ul></div>`}).join("")}</div><p class="mf">¿Vienes? Escríbele a tu grupo en <a href="#unete" style="color:inherit">Súmate</a></p>`};
+$("#pzsel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pzV=b.dataset.v;try{localStorage.setItem("pjc-pz",pzV)}catch(e){}const d=byId(location.hash.slice(1));if(d)drawNov(d)});
 const showSub=id=>{
   const d=byId(id);
   const m=mapSVG(d.id,true);
@@ -1131,6 +1212,7 @@ const showSub=id=>{
   const contact=d.ct?`<p>${d.ct}${d.lk?` <a href="${d.lk}" target="_blank" rel="noopener">${d.lk.replace("https://","")}</a>`:""}</p>`:`<p>El contacto de la coordinación diocesana todavía está por confirmar. Mientras tanto, pregunta en tu parroquia o déjanos tus datos abajo.</p>`;
   $("#sbody").innerHTML=`<div class="stk"><h2>Así es ${d.n}</h2><p>${d.t}</p><p style="font-weight:700;margin:16px 0 10px">Su territorio:</p><ul class="chipl">${d.cant.map(c=>`<li style="background:color-mix(in srgb,${d.c} 35%,#fff);color:#14110f">${c}</li>`).join("")}</ul></div><div class="stk"><h2>Qué puedes vivir aquí</h2><ul class="vive">${d.v.map(x=>`<li style="background:${d.c};color:#14110f">${ICON}${x}</li>`).join("")}</ul><p class="note" style="margin-top:12px">Actividades de ejemplo, para confirmar con la diócesis.</p><h2 style="margin-top:22px">Contacto</h2>${contact}</div>`;
   poster("#sag",[{m:"ene",d:"16",h:`Encuentro diocesano de jóvenes de ${d.n}`,p:"Todas las parroquias, un mismo día de fe y fiesta.",r:0},{m:"mar",d:"21–28",h:"Misiones de Semana Santa",p:"Grupos juveniles salen a recintos, comunas y barrios.",r:0}].concat(BIG),[d.c,"#fff"].concat(CYC));
+  drawNov(d);
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li style="background:${i%2?"#fff":d.c}"><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join("");
   fd.value=d.id;
 };
@@ -1378,7 +1460,7 @@ box.addEventListener("change",e=>{if(e.target.id!=="vjfile")return;const f=e.tar
 draw();
 }
 /* versión publicada: se cambia en cada subida; sirve para saber si el móvil tiene la última */
-const BUILD="2026-12-10.0240";$("#build").textContent="Versión "+BUILD;
+const BUILD="2026-12-10.1850";$("#build").textContent="Versión "+BUILD;
 /* teclado del móvil abierto: esconder la barra inferior */
 {const T="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,[contenteditable]",H=document.documentElement;
  const vv=window.visualViewport,chk=()=>{const f=document.activeElement&&document.activeElement.matches&&document.activeElement.matches(T);H.classList.toggle("kb",!!f||(vv&&vv.height<innerHeight*.75))};
